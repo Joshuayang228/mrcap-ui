@@ -1,0 +1,10 @@
+@import "../../styles.css";
+@source "../../src";
+
+html,
+body {
+  margin: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}

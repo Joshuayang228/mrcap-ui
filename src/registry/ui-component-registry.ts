@@ -1,0 +1,108 @@
+/**
+ * mrcap-ui 基础组件资产注册表（单一事实源）。
+ *
+ * 背景：Playground 展厅、AI Skill 与文档都需要知道当前包正式提供哪些 Foundation 组件。
+ * 设计意图：用统一结构登记全部 39 个正式组件（31 个平移 + 8 个扶正），展厅分组与统计只从这里派生。
+ * 关键约束：中文主名 `labelZh` 与英文辅助名 `labelEn` 结构化分离；新增组件必须同步登记。
+ */
+
+export type FoundationGroupId =
+  | 'buttons'
+  | 'input-form'
+  | 'selection'
+  | 'overlay'
+  | 'badge-tag'
+  | 'state-feedback'
+  | 'loading-progress'
+  | 'cards-media'
+  | 'layout-nav'
+
+export interface FoundationGroupDefinition {
+  id: FoundationGroupId
+  labelZh: string
+  descriptionZh: string
+}
+
+export interface FoundationComponentRecord {
+  key: string
+  exportName: string
+  labelZh: string
+  labelEn: string
+  group: FoundationGroupId
+  descriptionZh: string
+}
+
+export const FOUNDATION_GROUPS: readonly FoundationGroupDefinition[] = [
+  { id: 'buttons', labelZh: '按钮', descriptionZh: '主要、次要、图标与轻文字动作按钮' },
+  { id: 'input-form', labelZh: '输入与表单', descriptionZh: '文本框、表单字段、复选框与开关' },
+  { id: 'selection', labelZh: '选择与切换', descriptionZh: '下拉选择、日期、整点时间、标签与分段切换' },
+  { id: 'overlay', labelZh: '浮层与确认', descriptionZh: '模态弹窗、确认面板、弹出层、提示浮层与折叠' },
+  { id: 'badge-tag', labelZh: '徽标与标签', descriptionZh: '状态徽标与可移除分类芯片' },
+  { id: 'state-feedback', labelZh: '状态与反馈', descriptionZh: '空态、错误态、行内提示、全局 Toast 与错误边界' },
+  { id: 'loading-progress', labelZh: '加载与进度', descriptionZh: '加载指示器、骨架屏与任务进度条' },
+  { id: 'cards-media', labelZh: '卡片与媒体', descriptionZh: '语义卡片、画廊卡片、指标条与图片放大预览' },
+  { id: 'layout-nav', labelZh: '布局与工具栏', descriptionZh: '页面标题、详情顶栏、滚动区、分隔线与工作区工具栏' },
+] as const
+
+export const MRCAP_UI_COMPONENTS: readonly FoundationComponentRecord[] = [
+  // 按钮
+  { key: 'action-button', exportName: 'ActionButton', labelZh: '文字动作按钮', labelEn: 'ActionButton', group: 'buttons', descriptionZh: '支持 default / plain / solid 与 accent / neutral / danger 的统一语义动作按钮。' },
+  { key: 'button', exportName: 'Button', labelZh: '基础按钮', labelEn: 'Button', group: 'buttons', descriptionZh: '通用按钮原语，复用统一圆角、焦点环与禁用态契约。' },
+  { key: 'icon-button', exportName: 'IconButton', labelZh: '图标按钮', labelEn: 'IconButton', group: 'buttons', descriptionZh: '固定命中槽位的图标按钮，hover/active 不改变尺寸。' },
+
+  // 输入与表单
+  { key: 'text-field', exportName: 'TextField', labelZh: '输入框', labelEn: 'TextField', group: 'input-form', descriptionZh: '支持单行/多行、outlined 与 embedded 变体及 aria-invalid 错误边线。' },
+  { key: 'form-field', exportName: 'FormField', labelZh: '表单字段', labelEn: 'FormField', group: 'input-form', descriptionZh: '统一包装 label、必填星标、辅助说明与错误提示，自动关联 aria-describedby。' },
+  { key: 'checkbox-field', exportName: 'CheckboxField', labelZh: '复选框', labelEn: 'CheckboxField', group: 'input-form', descriptionZh: '主题化复选框与整行可点击标签。' },
+  { key: 'switch', exportName: 'Switch', labelZh: '开关', labelEn: 'Switch', group: 'input-form', descriptionZh: '具备 role="switch" 语义的即时启停开关。' },
+
+  // 选择与切换
+  { key: 'select-field', exportName: 'SelectField', labelZh: '下拉选择', labelEn: 'SelectField', group: 'selection', descriptionZh: '可见 combobox 触发器 + Portal 主题化浮层 + sr-only 真 select，根治 Win32/WebView 原生缺陷。' },
+  { key: 'date-field', exportName: 'DateField', labelZh: '日期选择', labelEn: 'DateField', group: 'selection', descriptionZh: '主题化日期选择器，替代原生 type="date"。' },
+  { key: 'time-select', exportName: 'TimeSelect', labelZh: '整点时间', labelEn: 'TimeSelect', group: 'selection', descriptionZh: '按整点/时间槽选择的轻量时间选择器。' },
+  { key: 'tab-strip', exportName: 'TabStrip', labelZh: '标签切换', labelEn: 'TabStrip', group: 'selection', descriptionZh: '支持下划线与 surface 两种视觉形态的标签切换条。' },
+  { key: 'segmented-control', exportName: 'SegmentedControl', labelZh: '分段选择', labelEn: 'SegmentedControl', group: 'selection', descriptionZh: '胶囊式分段选择器，兼顾桌面紧凑态与移动端触控热区。' },
+
+  // 浮层与确认
+  { key: 'modal-shell', exportName: 'ModalShell', labelZh: '对话框', labelEn: 'ModalShell', group: 'overlay', descriptionZh: 'Portal 模态容器（含 ConfirmDialog），支持 Esc、遮罩关闭控制与移动端安全区。' },
+  { key: 'confirm-panel', exportName: 'ConfirmPanel', labelZh: '应用内确认面板', labelEn: 'ConfirmPanel', group: 'overlay', descriptionZh: '可内嵌于页面或弹窗的高风险二次确认面板。' },
+  { key: 'popover-surface', exportName: 'PopoverSurface', labelZh: '弹出层', labelEn: 'PopoverSurface', group: 'overlay', descriptionZh: '使用 --dropdown-bg 与 --z-popover 的统一弹出层表面。' },
+  { key: 'tooltip', exportName: 'Tooltip', labelZh: '提示浮层', labelEn: 'Tooltip', group: 'overlay', descriptionZh: '纯信息提示浮层，不承载交互操作。' },
+  { key: 'disclosure', exportName: 'Disclosure', labelZh: '折叠展开', labelEn: 'Disclosure', group: 'overlay', descriptionZh: '带平滑动效的可折叠信息区块。' },
+
+  // 徽标与标签
+  { key: 'badge', exportName: 'Badge', labelZh: '徽标', labelEn: 'Badge', group: 'badge-tag', descriptionZh: '紧凑状态与计数徽标。' },
+  { key: 'tag', exportName: 'Tag', labelZh: '标签', labelEn: 'Tag', group: 'badge-tag', descriptionZh: '语义分类标签与可移除芯片。' },
+
+  // 状态与反馈
+  { key: 'empty-state', exportName: 'EmptyState', labelZh: '空态', labelEn: 'EmptyState', group: 'state-feedback', descriptionZh: '全宽贴顶基线的空状态展示组件。' },
+  { key: 'error-state', exportName: 'ErrorState', labelZh: '错误态', labelEn: 'ErrorState', group: 'state-feedback', descriptionZh: '带可读说明与恢复动作的错误状态卡。' },
+  { key: 'inline-notice', exportName: 'InlineNotice', labelZh: '行内提示条', labelEn: 'InlineNotice', group: 'state-feedback', descriptionZh: '嵌入内容流的信息/成功/警告/错误提示条。' },
+  { key: 'toast', exportName: 'ToastProvider', labelZh: '全局提示条', labelEn: 'Toast', group: 'state-feedback', descriptionZh: '按字数自适应停留时长、hover 暂停倒计时、四态语义色的全局 Toast 体系。' },
+  { key: 'error-boundary', exportName: 'ErrorBoundary', labelZh: '错误边界', labelEn: 'ErrorBoundary', group: 'state-feedback', descriptionZh: '防止子树异常白屏的根级渲染错误兜底容器。' },
+
+  // 加载与进度
+  { key: 'spinner', exportName: 'Spinner', labelZh: '加载指示器', labelEn: 'Spinner', group: 'loading-progress', descriptionZh: '三档尺寸加载指示器，尊重减少动效偏好。' },
+  { key: 'skeleton', exportName: 'Skeleton', labelZh: '骨架屏', labelEn: 'Skeleton', group: 'loading-progress', descriptionZh: '文本/块/圆形占位骨架屏，自适应四套主题。' },
+  { key: 'progress', exportName: 'Progress', labelZh: '进度条', labelEn: 'Progress', group: 'loading-progress', descriptionZh: '确定态与不确定态进度条，带标准 progressbar 语义。' },
+
+  // 卡片与媒体
+  { key: 'surface-card', exportName: 'SurfaceCard', labelZh: '卡片', labelEn: 'SurfaceCard', group: 'cards-media', descriptionZh: '使用 --card-bg 与 --radius-card 的语义容器卡。' },
+  { key: 'media-gallery-card', exportName: 'MediaGalleryCard', labelZh: '媒体画廊卡片', labelEn: 'MediaGalleryCard', group: 'cards-media', descriptionZh: '统一图文画廊展示卡，配合 MEDIA_FRAME_PRESETS 使用。' },
+  { key: 'metric-strip', exportName: 'MetricStrip', labelZh: '指标条', labelEn: 'MetricStrip', group: 'cards-media', descriptionZh: '紧凑横向关键指标摘要条。' },
+  { key: 'image-viewer', exportName: 'ImageViewer', labelZh: '图片预览器', labelEn: 'ImageViewer', group: 'cards-media', descriptionZh: '支持缩放与键盘关闭的全屏图片查看器。' },
+  { key: 'image-preview-image', exportName: 'ImagePreviewImage', labelZh: '可放大图片', labelEn: 'ImagePreviewImage', group: 'cards-media', descriptionZh: '点击即可拉起 ImageViewer 的受控图片组件。' },
+
+  // 布局与工具栏
+  { key: 'page-header', exportName: 'PageHeader', labelZh: '页面标题', labelEn: 'PageHeader', group: 'layout-nav', descriptionZh: '统一页面标题、说明与右侧操作槽。' },
+  { key: 'detail-header', exportName: 'DetailHeader', labelZh: '详情顶栏', labelEn: 'DetailHeader', group: 'layout-nav', descriptionZh: '与正文左边界对齐的详情页返回顶栏。' },
+  { key: 'scroll-area', exportName: 'ScrollArea', labelZh: '滚动区域', labelEn: 'ScrollArea', group: 'layout-nav', descriptionZh: '复用 6px 悬停隐形滚动条与稳定槽位基线的滚动容器。' },
+  { key: 'divider', exportName: 'Divider', labelZh: '分隔线', labelEn: 'Divider', group: 'layout-nav', descriptionZh: '消费 --border-subtle 的水平/垂直分隔线。' },
+  { key: 'workspace-subtoolbar', exportName: 'WorkspaceSubtoolbar', labelZh: '工作区子工具栏', labelEn: 'WorkspaceSubtoolbar', group: 'layout-nav', descriptionZh: '44px 固定高度的轻量二级工具栏。' },
+  { key: 'workspace-tool-menu', exportName: 'WorkspaceToolMenu', labelZh: '工作区工具菜单', labelEn: 'WorkspaceToolMenu', group: 'layout-nav', descriptionZh: '基于 PopoverSurface 的统一工作区下拉动作菜单。' },
+  { key: 'use-surface-theme', exportName: 'useSurfaceTheme', labelZh: '表面主题钩子', labelEn: 'useSurfaceTheme', group: 'layout-nav', descriptionZh: '响应式读取当前根节点语义主题与明暗状态的 Hook。' },
+] as const
+
+export function getComponentsByGroup(groupId: FoundationGroupId): readonly FoundationComponentRecord[] {
+  return MRCAP_UI_COMPONENTS.filter((item) => item.group === groupId)
+}

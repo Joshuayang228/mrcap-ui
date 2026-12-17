@@ -1,0 +1,22 @@
+# mrcap-ui 进展账本
+
+## 进展总览
+
+| 阶段 | 状态 | 一句话 | 文档 |
+|------|------|--------|------|
+| S0 项目冷启动与施工合同 | ✅ 完成 | 按 L2 `code-project` 完成骨架初始化、三边 MD5 扫描与 `v0.1.0` 施工合同 | [v0.1.0 施工合同](requirements/mrcap-ui-v0.1.0-contract.md) |
+| S1 核心库平移与扶正（39 组件 + Token + Gate） | ✅ 完成 | 31 平移（含三边修复）+ 8 扶正 + AST 门禁 + AI Skill，`typecheck` / `test` / `build` 全绿 | [v0.1.0 施工合同](requirements/mrcap-ui-v0.1.0-contract.md) |
+| S2 独立 Playground 展厅与静态构建 | ✅ 完成 | 4 主题 + 3 字号 + 9 分组交互展厅，`build:playground` 纯静态构建通过 | [v0.1.0 施工合同](requirements/mrcap-ui-v0.1.0-contract.md) |
+| S3 `英语学习` 真实消费试点 | ✅ 完成 | 移除本地 `foundation/` 副本切至 `mrcap-ui`，`tsc` + `vitest`（12/12 含 AST 门禁）+ `vite build` 全绿 | [v0.1.0 施工合同](requirements/mrcap-ui-v0.1.0-contract.md) |
+| S4 GitHub 开源发版（`v0.1.0`）与 L2 模板收口 | ✅ 完成 | 推送 `Joshuayang228/mrcap-ui` 打 `v0.1.0` Tag，完成远端安装复验与 L2 模板归档提示 | [v0.1.0 施工合同](requirements/mrcap-ui-v0.1.0-contract.md) |
+
+---
+
+## 流水记录
+
+### 2026-12-18
+
+- **【决策】** 确立 `mrcap-ui` 作为个人 App 工厂的前端 Foundation 中台包，落户 `积核/项目/个人项目/mrcap-ui`，独立 GitHub 仓库 `Joshuayang228/mrcap-ui`，采用 Git Tag 依赖模式消费。
+- **【完成】** 三边 MD5 扫描合入 `英语学习` 的 `SelectField`（combobox + sr-only select 根治双三角箭头）、`ModalShell` safe-area、`SegmentedControl` 移动端热区与 `tokens.css` 输入框底色修复。
+- **【完成】** 完成 39 组件、`styles.css`（含 Tailwind v4 `@source "./dist";`）、`runtime.ts`、`mrcap-ui/gate` 9 条 AST 门禁、独立 Playground 展厅与全量单测。
+- **【完成】** `英语学习` 试点迁移通过全量 `typecheck`、`vitest`（含 `auditMrcapUi`）与生产构建。
