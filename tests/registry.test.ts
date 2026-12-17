@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest'
 import * as MrcapUi from '../src/index'
 
 describe('mrcap-ui 资产注册表与样式契约一致性', () => {
-  it('注册表中的全部 49 个组件均在主入口真实导出且 key 唯一', () => {
+  it('注册表中的全部 54 个组件均在主入口真实导出且 key 唯一', () => {
     const keys = new Set<string>()
-    expect(MrcapUi.MRCAP_UI_COMPONENTS.length).toBe(49)
+    expect(MrcapUi.MRCAP_UI_COMPONENTS.length).toBe(54)
     for (const item of MrcapUi.MRCAP_UI_COMPONENTS) {
       expect(keys.has(item.key), `重复 key: ${item.key}`).toBe(false)
       keys.add(item.key)
@@ -39,12 +39,13 @@ describe('mrcap-ui 资产注册表与样式契约一致性', () => {
     expect(stripped).not.toContain('scrollbar-width: thin')
   })
 
-  it('沉淀的 5 份 AI 设计与信息呈现规范 Skill 文件齐全', () => {
+  it('沉淀的 6 份 AI 设计与信息呈现规范 Skill 文件齐全', () => {
     for (const file of [
       'skills/mrcap-ui.md',
       'skills/info-architecture.md',
       'skills/design-taste.md',
       'skills/interaction-rules.md',
+      'skills/mobile-guidelines.md',
       'skills/ui-audit-checklist.md',
     ]) {
       expect(existsSync(resolve(file)), `缺少 Skill 文件: ${file}`).toBe(true)

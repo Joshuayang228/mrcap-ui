@@ -16,6 +16,7 @@ export type FoundationGroupId =
   | 'loading-progress'
   | 'cards-media'
   | 'layout-nav'
+  | 'mobile'
 
 export interface FoundationGroupDefinition {
   id: FoundationGroupId
@@ -42,6 +43,7 @@ export const FOUNDATION_GROUPS: readonly FoundationGroupDefinition[] = [
   { id: 'loading-progress', labelZh: '加载与进度', descriptionZh: '加载指示器、骨架屏与任务进度条' },
   { id: 'cards-media', labelZh: '卡片与媒体', descriptionZh: '语义卡片、画廊卡片、指标条与图片放大预览' },
   { id: 'layout-nav', labelZh: '布局与工具栏', descriptionZh: '页面标题、详情顶栏、滚动区、分隔线与工作区工具栏' },
+  { id: 'mobile', labelZh: '移动端', descriptionZh: '手机顶栏、底部导航、操作菜单、分组列表与悬浮按钮（自动避让安全区）' },
 ] as const
 
 export const MRCAP_UI_COMPONENTS: readonly FoundationComponentRecord[] = [
@@ -111,6 +113,13 @@ export const MRCAP_UI_COMPONENTS: readonly FoundationComponentRecord[] = [
   { key: 'workspace-subtoolbar', exportName: 'WorkspaceSubtoolbar', labelZh: '工作区子工具栏', labelEn: 'WorkspaceSubtoolbar', group: 'layout-nav', descriptionZh: '44px 固定高度的轻量二级工具栏。' },
   { key: 'workspace-tool-menu', exportName: 'WorkspaceToolMenu', labelZh: '工作区工具菜单', labelEn: 'WorkspaceToolMenu', group: 'layout-nav', descriptionZh: '基于 PopoverSurface 的统一工作区下拉动作菜单。' },
   { key: 'use-surface-theme', exportName: 'useSurfaceTheme', labelZh: '表面主题钩子', labelEn: 'useSurfaceTheme', group: 'layout-nav', descriptionZh: '响应式读取当前根节点语义主题与明暗状态的 Hook。' },
+
+  // 移动端套件
+  { key: 'mobile-top-bar', exportName: 'MobileTopBar', labelZh: '手机顶部栏', labelEn: 'MobileTopBar', group: 'mobile', descriptionZh: '自动避让 safe-area-inset-top 的 52px 移动端顶部导航栏。' },
+  { key: 'bottom-tab-bar', exportName: 'BottomTabBar', labelZh: '底部导航栏', labelEn: 'BottomTabBar', group: 'mobile', descriptionZh: '自动避让 safe-area-inset-bottom 的移动端底部 Tab 栏，支持红点与数字徽标。' },
+  { key: 'action-sheet', exportName: 'ActionSheet', labelZh: '底部操作菜单', labelEn: 'ActionSheet', group: 'mobile', descriptionZh: '移动端原生感底部动作列表，含危险红项与独立取消按钮。' },
+  { key: 'list-cell', exportName: 'ListCell', labelZh: '移动分组列表', labelEn: 'ListGroup / ListCell', group: 'mobile', descriptionZh: '48px 舒适触控行高的单层白卡分组列表行，适合设置与个人中心。' },
+  { key: 'fab', exportName: 'FloatingActionButton', labelZh: '悬浮主按钮', labelEn: 'FloatingActionButton', group: 'mobile', descriptionZh: '52px 拇指热区悬浮操作按钮，支持纯图标与扩展胶囊形态并自动避让底栏。' },
 ] as const
 
 export function getComponentsByGroup(groupId: FoundationGroupId): readonly FoundationComponentRecord[] {

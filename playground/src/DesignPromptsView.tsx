@@ -5,9 +5,16 @@ import mrcapUiMd from '../../skills/mrcap-ui.md?raw'
 import infoArchMd from '../../skills/info-architecture.md?raw'
 import designTasteMd from '../../skills/design-taste.md?raw'
 import interactionMd from '../../skills/interaction-rules.md?raw'
+import mobileMd from '../../skills/mobile-guidelines.md?raw'
 import auditChecklistMd from '../../skills/ui-audit-checklist.md?raw'
 
-type SkillDocId = 'info-architecture' | 'design-taste' | 'interaction-rules' | 'ui-audit-checklist' | 'mrcap-ui'
+type SkillDocId =
+  | 'info-architecture'
+  | 'design-taste'
+  | 'interaction-rules'
+  | 'mobile-guidelines'
+  | 'ui-audit-checklist'
+  | 'mrcap-ui'
 
 interface SkillDocEntry {
   id: SkillDocId
@@ -20,6 +27,7 @@ const SKILL_DOCS: readonly SkillDocEntry[] = [
   { id: 'info-architecture', label: '信息呈现原则', filePath: 'skills/info-architecture.md', content: infoArchMd },
   { id: 'design-taste', label: '视觉与材质审美', filePath: 'skills/design-taste.md', content: designTasteMd },
   { id: 'interaction-rules', label: '交互防呆规范', filePath: 'skills/interaction-rules.md', content: interactionMd },
+  { id: 'mobile-guidelines', label: '移动端规范', filePath: 'skills/mobile-guidelines.md', content: mobileMd },
   { id: 'ui-audit-checklist', label: '量化审计清单', filePath: 'skills/ui-audit-checklist.md', content: auditChecklistMd },
   { id: 'mrcap-ui', label: '总入口与硬红线', filePath: 'skills/mrcap-ui.md', content: mrcapUiMd },
 ]

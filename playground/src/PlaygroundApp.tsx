@@ -78,6 +78,7 @@ import {
 } from 'mrcap-ui'
 import { DesignLanguageView } from './DesignLanguageView'
 import { DesignPromptsView } from './DesignPromptsView'
+import { MobileShowcaseView } from './MobileShowcaseView'
 
 type PrimaryTab = 'design-language' | 'components' | 'prompts'
 
@@ -173,7 +174,7 @@ export function PlaygroundApp() {
               mrcap-ui
             </span>
             <span className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
-              v0.3.0
+              v0.4.0
             </span>
           </div>
 
@@ -886,6 +887,8 @@ export function PlaygroundApp() {
                   </StoryBlock>
                 </div>
               )}
+
+              {group === 'mobile' && <MobileShowcaseView />}
             </div>
           )}
         </div>

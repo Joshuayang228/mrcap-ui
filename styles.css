@@ -81,6 +81,14 @@
 html {
   font-family: var(--font-ui);
   font-size: 15px;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
 }
 html[data-font-scale="sm"] {
   font-size: 14px;

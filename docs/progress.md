@@ -20,3 +20,6 @@
 - **【完成】** 三边 MD5 扫描合入 `英语学习` 的 `SelectField`（combobox + sr-only select 根治双三角箭头）、`ModalShell` safe-area、`SegmentedControl` 移动端热区与 `tokens.css` 输入框底色修复。
 - **【完成】** 完成 39 组件、`styles.css`（含 Tailwind v4 `@source "./dist";`）、`runtime.ts`、`mrcap-ui/gate` 9 条 AST 门禁、独立 Playground 展厅与全量单测。
 - **【完成】** `英语学习` 试点迁移通过全量 `typecheck`、`vitest`（含 `auditMrcapUi`）与生产构建。
+- **【完成】** `v0.2.0` 甩掉 1.0 裸默认妥协（`TextField`/`ActionButton`/`Button`/`CheckboxField`/`Badge` 全面升级 2.0 成品默认态），`英语学习` 平滑升级验证通过。
+- **【完成】** `v0.3.0` 扩充至 49 组件（新增 `DropdownMenu`/`Combobox`/`ContextMenu`/`CommandPalette`/`ResizeHandle`/`Drawer`/`Avatar`/`RadioGroup`/`Slider`/`DataTable`）与 5 份完整 AI 设计规范并在展厅实时渲染。
+- **【完成】** `v0.4.0` 补齐移动端套件（`MobileTopBar`/`BottomTabBar`/`ActionSheet`/`ListGroup`/`ListCell`/`FloatingActionButton`）、第 6 份 `mobile-guidelines.md` 规范与展厅 390px 手机画布实景预览，全量 54 组件验收通过。

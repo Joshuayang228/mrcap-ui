@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import {
   ActionButton,
+  ActionSheet,
   Avatar,
   Badge,
+  BottomTabBar,
   CheckboxField,
   Combobox,
   CommandPalette,
@@ -12,7 +14,11 @@ import {
   Drawer,
   DropdownMenu,
   ErrorBoundary,
+  FloatingActionButton,
   FormField,
+  ListCell,
+  ListGroup,
+  MobileTopBar,
   ModalShell,
   PageHeader,
   Progress,
@@ -210,5 +216,52 @@ describe('mrcap-ui 核心组件渲染与交互', () => {
 
     expect(screen.getByText('OpenMigo')).toBeTruthy()
     expect(screen.getByText('抽屉内容')).toBeTruthy()
+  })
+
+  it('v0.4.0 移动端套件（MobileTopBar / BottomTabBar / ActionSheet / ListGroup & ListCell / FAB）正常交互', () => {
+    const onBack = vi.fn()
+    const onTab = vi.fn()
+    const onAction = vi.fn()
+    const onCell = vi.fn()
+    const onFab = vi.fn()
+
+    render(
+      <div>
+        <MobileTopBar title="移动端页面" onBack={onBack} />
+        <ListGroup title="设置">
+          <ListCell title="主题设置" value="瓷青" showArrow onClick={onCell} />
+        </ListGroup>
+        <FloatingActionButton icon={<span>+</span>} label="新建" onClick={onFab} />
+        <BottomTabBar
+          activeId="home"
+          onSelect={onTab}
+          items={[
+            { id: 'home', label: '首页', icon: <span>H</span> },
+            { id: 'me', label: '我的', icon: <span>M</span>, badge: 5 },
+          ]}
+        />
+        <ActionSheet
+          open
+          onClose={() => {}}
+          title="操作菜单"
+          actions={[{ id: 'share', label: '分享链接', onSelect: onAction }]}
+        />
+      </div>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: '返回' }))
+    expect(onBack).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: /主题设置/ }))
+    expect(onCell).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: '新建' }))
+    expect(onFab).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: /我的/ }))
+    expect(onTab).toHaveBeenCalledWith('me')
+
+    fireEvent.click(screen.getByRole('button', { name: '分享链接' }))
+    expect(onAction).toHaveBeenCalledTimes(1)
   })
 })

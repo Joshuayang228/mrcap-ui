@@ -1,7 +1,7 @@
 import React, { forwardRef, useRef, useImperativeHandle, useState, useCallback, useLayoutEffect, useEffect, createContext, useMemo, useId, Fragment as Fragment$1, useContext } from 'react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { createPortal } from 'react-dom';
-import { Calendar, ChevronLeft, ChevronRight, ChevronDown, Check, Search, ArrowLeft, X, AlertCircle, Copy, Download, Loader2, Info, CircleAlert, XCircle, MousePointerClick, Save, ExternalLink, Plus } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, ChevronDown, Check, X, Search, ArrowLeft, AlertCircle, Copy, Download, Loader2, Info, CircleAlert, XCircle, MousePointerClick, Save, ExternalLink, Plus } from 'lucide-react';
 
 // src/components/ActionButton.tsx
 var SIZE_CLASSES = {
@@ -45,6 +45,176 @@ var ActionButton = forwardRef(function ActionButton2({
     }
   );
 });
+var IconButton = forwardRef(function IconButton2({ label, children, size = 28, className = "", title, style, ...props }, ref) {
+  return /* @__PURE__ */ jsx(
+    "button",
+    {
+      ...props,
+      type: props.type ?? "button",
+      "aria-label": label,
+      title: title ?? label,
+      ref,
+      className: `foundation-icon-button inline-flex shrink-0 cursor-pointer items-center justify-center rounded transition hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed ${className}`,
+      style: { width: size, height: size, ...style },
+      children
+    }
+  );
+});
+function Drawer({
+  open,
+  onClose,
+  side = "right",
+  title,
+  description,
+  footer,
+  closeOnBackdrop = true,
+  closeOnEscape = true,
+  widthClassName = "w-full max-w-md",
+  ariaLabel,
+  children
+}) {
+  useEffect(() => {
+    if (!open || !closeOnEscape) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, closeOnEscape, onClose]);
+  if (!open || typeof document === "undefined") return null;
+  const isBottom = side === "bottom";
+  const alignClass = isBottom ? "items-end justify-center" : side === "left" ? "items-stretch justify-start" : "items-stretch justify-end";
+  const panelShapeClass = isBottom ? "w-full max-w-2xl max-h-[85dvh] rounded-t-[var(--radius-overlay)] border-t" : `${widthClassName} h-full border-${side === "left" ? "r" : "l"}`;
+  return createPortal(
+    /* @__PURE__ */ jsx(
+      "div",
+      {
+        className: `fixed inset-0 z-[var(--z-drawer)] flex ${alignClass} backdrop-blur-xs`,
+        style: { background: "color-mix(in srgb, var(--bg-primary) 42%, rgba(0,0,0,0.34))" },
+        onMouseDown: (e) => {
+          if (closeOnBackdrop && e.target === e.currentTarget) onClose();
+        },
+        "data-foundation": "drawer-backdrop",
+        children: /* @__PURE__ */ jsxs(
+          "div",
+          {
+            role: "dialog",
+            "aria-modal": "true",
+            "aria-label": ariaLabel ?? (typeof title === "string" ? title : "\u62BD\u5C49\u9762\u677F"),
+            "data-foundation": "drawer",
+            className: `flex flex-col overflow-hidden shadow-2xl ${panelShapeClass}`,
+            style: {
+              background: "var(--card-bg)",
+              borderColor: "var(--border-color)",
+              paddingTop: isBottom ? void 0 : "env(safe-area-inset-top)",
+              paddingBottom: "env(safe-area-inset-bottom)"
+            },
+            children: [
+              isBottom ? /* @__PURE__ */ jsx("div", { className: "flex justify-center pt-2.5 pb-1", "aria-hidden": "true", children: /* @__PURE__ */ jsx("span", { className: "h-1 w-10 rounded-full", style: { background: "var(--border-color)" } }) }) : null,
+              title || description ? /* @__PURE__ */ jsxs(
+                "div",
+                {
+                  className: "flex items-start justify-between gap-3 border-b px-5 py-4",
+                  style: { borderColor: "var(--border-subtle)" },
+                  children: [
+                    /* @__PURE__ */ jsxs("div", { className: "min-w-0 space-y-0.5", children: [
+                      title ? /* @__PURE__ */ jsx("h2", { className: "text-[length:var(--type-title)] font-semibold", style: { color: "var(--text-primary)" }, children: title }) : null,
+                      description ? /* @__PURE__ */ jsx("p", { className: "text-[length:var(--type-caption)]", style: { color: "var(--text-secondary)" }, children: description }) : null
+                    ] }),
+                    /* @__PURE__ */ jsx(IconButton, { label: "\u5173\u95ED", onClick: onClose, children: /* @__PURE__ */ jsx(X, { size: 15 }) })
+                  ]
+                }
+              ) : null,
+              /* @__PURE__ */ jsx("div", { className: "min-h-0 flex-1 overflow-y-auto px-5 py-4 scrollbar-hover", children }),
+              footer ? /* @__PURE__ */ jsx(
+                "div",
+                {
+                  className: "border-t px-5 py-3.5",
+                  style: { borderColor: "var(--border-subtle)", background: "var(--bg-primary)" },
+                  children: footer
+                }
+              ) : null
+            ]
+          }
+        )
+      }
+    ),
+    document.body
+  );
+}
+function ActionSheet({
+  open,
+  onClose,
+  title,
+  description,
+  actions,
+  cancelLabel = "\u53D6\u6D88"
+}) {
+  return /* @__PURE__ */ jsx(
+    Drawer,
+    {
+      open,
+      onClose,
+      side: "bottom",
+      ariaLabel: typeof title === "string" ? title : "\u64CD\u4F5C\u83DC\u5355",
+      children: /* @__PURE__ */ jsxs("div", { className: "space-y-3", "data-foundation": "action-sheet", children: [
+        title || description ? /* @__PURE__ */ jsxs("div", { className: "space-y-0.5 px-1 text-center", children: [
+          title ? /* @__PURE__ */ jsx("div", { className: "text-[14px] font-semibold", style: { color: "var(--text-primary)" }, children: title }) : null,
+          description ? /* @__PURE__ */ jsx("div", { className: "text-[12px]", style: { color: "var(--text-muted)" }, children: description }) : null
+        ] }) : null,
+        /* @__PURE__ */ jsx(
+          "div",
+          {
+            className: "overflow-hidden rounded-[var(--radius-card)] border",
+            style: { borderColor: "var(--border-subtle)", background: "var(--bg-primary)" },
+            children: actions.map((action, idx) => /* @__PURE__ */ jsxs(
+              "button",
+              {
+                type: "button",
+                disabled: action.disabled,
+                onClick: () => {
+                  if (action.disabled) return;
+                  onClose();
+                  action.onSelect();
+                },
+                className: `flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 px-4 py-3 text-center transition active:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45 ${idx > 0 ? "border-t" : ""}`,
+                style: {
+                  borderColor: "var(--border-subtle)",
+                  color: action.tone === "danger" ? "var(--danger)" : "var(--text-primary)"
+                },
+                children: [
+                  action.icon ? /* @__PURE__ */ jsx("span", { className: "flex shrink-0", "aria-hidden": "true", children: action.icon }) : null,
+                  /* @__PURE__ */ jsxs("span", { className: "min-w-0", children: [
+                    /* @__PURE__ */ jsx("span", { className: "block text-[14px] font-medium", children: action.label }),
+                    action.description ? /* @__PURE__ */ jsx("span", { className: "block text-[11.5px]", style: { color: "var(--text-muted)" }, children: action.description }) : null
+                  ] })
+                ]
+              },
+              action.id
+            ))
+          }
+        ),
+        /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            onClick: onClose,
+            className: "flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[var(--radius-card)] border text-[14px] font-medium transition active:bg-[var(--hover-overlay)]",
+            style: {
+              borderColor: "var(--border-subtle)",
+              background: "var(--card-bg)",
+              color: "var(--text-secondary)"
+            },
+            children: cancelLabel
+          }
+        )
+      ] })
+    }
+  );
+}
 var SIZE_STYLES = {
   xs: { box: 24, text: "text-[10px]", dot: 6 },
   sm: { box: 32, text: "text-[12px]", dot: 8 },
@@ -110,6 +280,70 @@ function Badge({ children, tone = "neutral", className = "" }) {
       className: `inline-flex min-h-5 max-w-full items-center rounded-full px-2 py-0.5 text-[length:var(--type-meta)] font-medium leading-[var(--line-height-meta)] ${className}`.trim(),
       style: colors,
       children
+    }
+  );
+}
+function BottomTabBar({
+  items,
+  activeId,
+  onSelect,
+  ariaLabel = "\u5E95\u90E8\u5BFC\u822A",
+  fixed = false,
+  className = ""
+}) {
+  return /* @__PURE__ */ jsx(
+    "nav",
+    {
+      "aria-label": ariaLabel,
+      "data-foundation": "bottom-tab-bar",
+      className: `${fixed ? "fixed inset-x-0 bottom-0" : "sticky bottom-0"} z-[var(--z-sticky)] w-full shrink-0 border-t backdrop-blur-md ${className}`.trim(),
+      style: {
+        paddingBottom: "env(safe-area-inset-bottom)",
+        background: "color-mix(in srgb, var(--card-bg) 94%, transparent)",
+        borderColor: "var(--border-subtle)"
+      },
+      children: /* @__PURE__ */ jsx(
+        "div",
+        {
+          className: "grid h-14 items-stretch",
+          style: { gridTemplateColumns: `repeat(${Math.max(1, items.length)}, minmax(0, 1fr))` },
+          children: items.map((item) => {
+            const active = item.id === activeId;
+            return /* @__PURE__ */ jsxs(
+              "button",
+              {
+                type: "button",
+                disabled: item.disabled,
+                "aria-current": active ? "page" : void 0,
+                onClick: () => !item.disabled && onSelect(item.id),
+                className: "relative flex cursor-pointer flex-col items-center justify-center gap-0.5 px-1 transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40",
+                style: { color: active ? "var(--accent-fg)" : "var(--text-muted)" },
+                children: [
+                  /* @__PURE__ */ jsxs("span", { className: "relative flex h-6 w-6 items-center justify-center", "aria-hidden": "true", children: [
+                    item.icon,
+                    item.badge === true ? /* @__PURE__ */ jsx(
+                      "span",
+                      {
+                        className: "absolute top-0 right-0 h-2 w-2 rounded-full",
+                        style: { background: "var(--danger)" }
+                      }
+                    ) : typeof item.badge === "number" && item.badge > 0 ? /* @__PURE__ */ jsx(
+                      "span",
+                      {
+                        className: "absolute -top-1 -right-2.5 flex min-w-4 items-center justify-center rounded-full px-1 text-[9.5px] font-semibold leading-4 text-white",
+                        style: { background: "var(--danger)" },
+                        children: item.badge > 99 ? "99+" : item.badge
+                      }
+                    ) : null
+                  ] }),
+                  /* @__PURE__ */ jsx("span", { className: `truncate text-[10.5px] leading-tight ${active ? "font-semibold" : "font-normal"}`, children: item.label })
+                ]
+              },
+              item.id
+            );
+          })
+        }
+      )
     }
   );
 }
@@ -1038,21 +1272,6 @@ function DataTable({
     }
   );
 }
-var IconButton = forwardRef(function IconButton2({ label, children, size = 28, className = "", title, style, ...props }, ref) {
-  return /* @__PURE__ */ jsx(
-    "button",
-    {
-      ...props,
-      type: props.type ?? "button",
-      "aria-label": label,
-      title: title ?? label,
-      ref,
-      className: `foundation-icon-button inline-flex shrink-0 cursor-pointer items-center justify-center rounded transition hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed ${className}`,
-      style: { width: size, height: size, ...style },
-      children
-    }
-  );
-});
 var ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 var WEEKDAYS = ["\u4E00", "\u4E8C", "\u4E09", "\u56DB", "\u4E94", "\u516D", "\u65E5"];
 function formatIsoDate(year, month, day) {
@@ -1479,91 +1698,6 @@ function Divider({
     }
   );
 }
-function Drawer({
-  open,
-  onClose,
-  side = "right",
-  title,
-  description,
-  footer,
-  closeOnBackdrop = true,
-  closeOnEscape = true,
-  widthClassName = "w-full max-w-md",
-  ariaLabel,
-  children
-}) {
-  useEffect(() => {
-    if (!open || !closeOnEscape) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, closeOnEscape, onClose]);
-  if (!open || typeof document === "undefined") return null;
-  const isBottom = side === "bottom";
-  const alignClass = isBottom ? "items-end justify-center" : side === "left" ? "items-stretch justify-start" : "items-stretch justify-end";
-  const panelShapeClass = isBottom ? "w-full max-w-2xl max-h-[85dvh] rounded-t-[var(--radius-overlay)] border-t" : `${widthClassName} h-full border-${side === "left" ? "r" : "l"}`;
-  return createPortal(
-    /* @__PURE__ */ jsx(
-      "div",
-      {
-        className: `fixed inset-0 z-[var(--z-drawer)] flex ${alignClass} backdrop-blur-xs`,
-        style: { background: "color-mix(in srgb, var(--bg-primary) 42%, rgba(0,0,0,0.34))" },
-        onMouseDown: (e) => {
-          if (closeOnBackdrop && e.target === e.currentTarget) onClose();
-        },
-        "data-foundation": "drawer-backdrop",
-        children: /* @__PURE__ */ jsxs(
-          "div",
-          {
-            role: "dialog",
-            "aria-modal": "true",
-            "aria-label": ariaLabel ?? (typeof title === "string" ? title : "\u62BD\u5C49\u9762\u677F"),
-            "data-foundation": "drawer",
-            className: `flex flex-col overflow-hidden shadow-2xl ${panelShapeClass}`,
-            style: {
-              background: "var(--card-bg)",
-              borderColor: "var(--border-color)",
-              paddingTop: isBottom ? void 0 : "env(safe-area-inset-top)",
-              paddingBottom: "env(safe-area-inset-bottom)"
-            },
-            children: [
-              isBottom ? /* @__PURE__ */ jsx("div", { className: "flex justify-center pt-2.5 pb-1", "aria-hidden": "true", children: /* @__PURE__ */ jsx("span", { className: "h-1 w-10 rounded-full", style: { background: "var(--border-color)" } }) }) : null,
-              title || description ? /* @__PURE__ */ jsxs(
-                "div",
-                {
-                  className: "flex items-start justify-between gap-3 border-b px-5 py-4",
-                  style: { borderColor: "var(--border-subtle)" },
-                  children: [
-                    /* @__PURE__ */ jsxs("div", { className: "min-w-0 space-y-0.5", children: [
-                      title ? /* @__PURE__ */ jsx("h2", { className: "text-[length:var(--type-title)] font-semibold", style: { color: "var(--text-primary)" }, children: title }) : null,
-                      description ? /* @__PURE__ */ jsx("p", { className: "text-[length:var(--type-caption)]", style: { color: "var(--text-secondary)" }, children: description }) : null
-                    ] }),
-                    /* @__PURE__ */ jsx(IconButton, { label: "\u5173\u95ED", onClick: onClose, children: /* @__PURE__ */ jsx(X, { size: 15 }) })
-                  ]
-                }
-              ) : null,
-              /* @__PURE__ */ jsx("div", { className: "min-h-0 flex-1 overflow-y-auto px-5 py-4 scrollbar-hover", children }),
-              footer ? /* @__PURE__ */ jsx(
-                "div",
-                {
-                  className: "border-t px-5 py-3.5",
-                  style: { borderColor: "var(--border-subtle)", background: "var(--bg-primary)" },
-                  children: footer
-                }
-              ) : null
-            ]
-          }
-        )
-      }
-    ),
-    document.body
-  );
-}
 function DropdownMenu({
   trigger,
   items,
@@ -1749,6 +1883,38 @@ function ErrorState({ title, description, action, className = "" }) {
         /* @__PURE__ */ jsx("p", { className: "text-sm font-medium", style: { color: "var(--danger)" }, children: title }),
         /* @__PURE__ */ jsx("p", { role: "alert", className: "mt-1 max-w-xl whitespace-pre-wrap break-words text-[12px] leading-5", style: { color: "var(--text-secondary)" }, children: description }),
         /* @__PURE__ */ jsx("div", { className: "mt-4 flex min-h-7 items-center justify-center gap-2", children: action })
+      ]
+    }
+  );
+}
+function FloatingActionButton({
+  icon,
+  label,
+  extendedLabel,
+  onClick,
+  disabled = false,
+  fixed = true,
+  aboveTabBar = false,
+  className = ""
+}) {
+  return /* @__PURE__ */ jsxs(
+    "button",
+    {
+      type: "button",
+      "aria-label": label,
+      title: label,
+      disabled,
+      onClick,
+      "data-foundation": "fab",
+      className: `${fixed ? "fixed" : "absolute"} right-5 z-[var(--z-floating)] inline-flex h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full shadow-lg transition hover:brightness-95 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 ${extendedLabel ? "px-5" : "w-[52px]"} ${className}`.trim(),
+      style: {
+        bottom: aboveTabBar ? "calc(4.75rem + env(safe-area-inset-bottom))" : "calc(1.25rem + env(safe-area-inset-bottom))",
+        background: "var(--accent-emphasis)",
+        color: "var(--bg-primary)"
+      },
+      children: [
+        /* @__PURE__ */ jsx("span", { className: "flex shrink-0", "aria-hidden": "true", children: icon }),
+        extendedLabel ? /* @__PURE__ */ jsx("span", { className: "text-[13.5px] font-medium whitespace-nowrap", children: extendedLabel }) : null
       ]
     }
   );
@@ -2098,6 +2264,84 @@ function InlineNotice({
     }
   );
 }
+function ListGroup({ title, footer, children, className = "" }) {
+  return /* @__PURE__ */ jsxs("section", { className: `space-y-1.5 ${className}`.trim(), "data-foundation": "list-group", children: [
+    title ? /* @__PURE__ */ jsx(
+      "div",
+      {
+        className: "px-3 text-[11.5px] font-medium tracking-wide",
+        style: { color: "var(--text-muted)" },
+        children: title
+      }
+    ) : null,
+    /* @__PURE__ */ jsx(
+      "div",
+      {
+        className: "overflow-hidden rounded-[var(--radius-card)] border divide-y divide-[var(--border-subtle)]",
+        style: { borderColor: "var(--border-subtle)", background: "var(--card-bg)" },
+        children
+      }
+    ),
+    footer ? /* @__PURE__ */ jsx("div", { className: "px-3 text-[11px] leading-5", style: { color: "var(--text-muted)" }, children: footer }) : null
+  ] });
+}
+function ListCell({
+  title,
+  subtitle,
+  icon,
+  value,
+  trailing,
+  showArrow = false,
+  onClick,
+  disabled = false,
+  tone = "default",
+  className = ""
+}) {
+  const interactive = Boolean(onClick) && !disabled;
+  const content = /* @__PURE__ */ jsxs(Fragment, { children: [
+    icon ? /* @__PURE__ */ jsx(
+      "span",
+      {
+        className: "flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)]",
+        style: {
+          background: tone === "danger" ? "color-mix(in srgb, var(--danger) 12%, transparent)" : "var(--bg-secondary)",
+          color: tone === "danger" ? "var(--danger)" : "var(--accent-fg)"
+        },
+        "aria-hidden": "true",
+        children: icon
+      }
+    ) : null,
+    /* @__PURE__ */ jsxs("span", { className: "min-w-0 flex-1 text-left", children: [
+      /* @__PURE__ */ jsx(
+        "span",
+        {
+          className: "block truncate text-[14px] font-medium leading-snug",
+          style: { color: tone === "danger" ? "var(--danger)" : "var(--text-primary)" },
+          children: title
+        }
+      ),
+      subtitle ? /* @__PURE__ */ jsx("span", { className: "mt-0.5 block truncate text-[11.5px]", style: { color: "var(--text-muted)" }, children: subtitle }) : null
+    ] }),
+    value ? /* @__PURE__ */ jsx("span", { className: "shrink-0 text-[12.5px]", style: { color: "var(--text-muted)" }, children: value }) : null,
+    trailing ? /* @__PURE__ */ jsx("span", { className: "flex shrink-0 items-center", children: trailing }) : null,
+    showArrow ? /* @__PURE__ */ jsx(ChevronRight, { size: 16, className: "shrink-0", style: { color: "var(--text-muted)" }, "aria-hidden": "true" }) : null
+  ] });
+  const sharedClass = `flex min-h-12 w-full items-center gap-3 px-3.5 py-2.5 transition ${interactive ? "cursor-pointer hover:bg-[var(--hover-overlay)] active:bg-[var(--hover-overlay)]" : ""} ${disabled ? "cursor-not-allowed opacity-45" : ""} ${className}`.trim();
+  if (onClick) {
+    return /* @__PURE__ */ jsx(
+      "button",
+      {
+        type: "button",
+        disabled,
+        onClick,
+        "data-foundation": "list-cell",
+        className: sharedClass,
+        children: content
+      }
+    );
+  }
+  return /* @__PURE__ */ jsx("div", { "data-foundation": "list-cell", className: sharedClass, children: content });
+}
 var PADDING_CLASSES = {
   none: "",
   sm: "p-3",
@@ -2261,6 +2505,38 @@ function MetricStrip({
           item.subValue && /* @__PURE__ */ jsx("span", { className: "text-[12px] tabular-nums", style: { color: "var(--text-muted)" }, children: item.subValue })
         ] })
       ] }, item.label))
+    }
+  );
+}
+function MobileTopBar({
+  title,
+  subtitle,
+  onBack,
+  backLabel = "\u8FD4\u56DE",
+  leading,
+  trailing,
+  bordered = true,
+  sticky = true,
+  className = ""
+}) {
+  return /* @__PURE__ */ jsx(
+    "header",
+    {
+      "data-foundation": "mobile-top-bar",
+      className: `${sticky ? "sticky top-0 z-[var(--z-sticky)]" : ""} w-full shrink-0 backdrop-blur-md ${bordered ? "border-b" : ""} ${className}`.trim(),
+      style: {
+        paddingTop: "env(safe-area-inset-top)",
+        background: "color-mix(in srgb, var(--card-bg) 92%, transparent)",
+        borderColor: bordered ? "var(--border-subtle)" : void 0
+      },
+      children: /* @__PURE__ */ jsxs("div", { className: "grid h-[52px] grid-cols-[minmax(44px,auto)_1fr_minmax(44px,auto)] items-center gap-2 px-2.5", children: [
+        /* @__PURE__ */ jsx("div", { className: "flex items-center justify-start", children: leading ?? (onBack ? /* @__PURE__ */ jsx(IconButton, { label: backLabel, size: 40, onClick: onBack, children: /* @__PURE__ */ jsx(ChevronLeft, { size: 20 }) }) : null) }),
+        /* @__PURE__ */ jsxs("div", { className: "min-w-0 text-center", children: [
+          /* @__PURE__ */ jsx("div", { className: "truncate text-[15px] font-semibold tracking-tight", style: { color: "var(--text-primary)" }, children: title }),
+          subtitle ? /* @__PURE__ */ jsx("div", { className: "truncate text-[11px]", style: { color: "var(--text-muted)" }, children: subtitle }) : null
+        ] }),
+        /* @__PURE__ */ jsx("div", { className: "flex items-center justify-end gap-1", children: trailing })
+      ] })
     }
   );
 }
@@ -3818,7 +4094,8 @@ var FOUNDATION_GROUPS = [
   { id: "state-feedback", labelZh: "\u72B6\u6001\u4E0E\u53CD\u9988", descriptionZh: "\u7A7A\u6001\u3001\u9519\u8BEF\u6001\u3001\u884C\u5185\u63D0\u793A\u3001\u5168\u5C40 Toast \u4E0E\u9519\u8BEF\u8FB9\u754C" },
   { id: "loading-progress", labelZh: "\u52A0\u8F7D\u4E0E\u8FDB\u5EA6", descriptionZh: "\u52A0\u8F7D\u6307\u793A\u5668\u3001\u9AA8\u67B6\u5C4F\u4E0E\u4EFB\u52A1\u8FDB\u5EA6\u6761" },
   { id: "cards-media", labelZh: "\u5361\u7247\u4E0E\u5A92\u4F53", descriptionZh: "\u8BED\u4E49\u5361\u7247\u3001\u753B\u5ECA\u5361\u7247\u3001\u6307\u6807\u6761\u4E0E\u56FE\u7247\u653E\u5927\u9884\u89C8" },
-  { id: "layout-nav", labelZh: "\u5E03\u5C40\u4E0E\u5DE5\u5177\u680F", descriptionZh: "\u9875\u9762\u6807\u9898\u3001\u8BE6\u60C5\u9876\u680F\u3001\u6EDA\u52A8\u533A\u3001\u5206\u9694\u7EBF\u4E0E\u5DE5\u4F5C\u533A\u5DE5\u5177\u680F" }
+  { id: "layout-nav", labelZh: "\u5E03\u5C40\u4E0E\u5DE5\u5177\u680F", descriptionZh: "\u9875\u9762\u6807\u9898\u3001\u8BE6\u60C5\u9876\u680F\u3001\u6EDA\u52A8\u533A\u3001\u5206\u9694\u7EBF\u4E0E\u5DE5\u4F5C\u533A\u5DE5\u5177\u680F" },
+  { id: "mobile", labelZh: "\u79FB\u52A8\u7AEF", descriptionZh: "\u624B\u673A\u9876\u680F\u3001\u5E95\u90E8\u5BFC\u822A\u3001\u64CD\u4F5C\u83DC\u5355\u3001\u5206\u7EC4\u5217\u8868\u4E0E\u60AC\u6D6E\u6309\u94AE\uFF08\u81EA\u52A8\u907F\u8BA9\u5B89\u5168\u533A\uFF09" }
 ];
 var MRCAP_UI_COMPONENTS = [
   // 按钮
@@ -3878,12 +4155,18 @@ var MRCAP_UI_COMPONENTS = [
   { key: "resize-handle", exportName: "ResizeHandle", labelZh: "\u5206\u680F\u62D6\u62FD", labelEn: "ResizeHandle", group: "layout-nav", descriptionZh: "\u9690\u5F62\u7EC6\u70ED\u533A\u3001\u652F\u6301\u6307\u9488\u6355\u83B7\u7684\u6C34\u5E73/\u5782\u76F4\u5206\u680F\u62D6\u62FD\u624B\u67C4\u3002" },
   { key: "workspace-subtoolbar", exportName: "WorkspaceSubtoolbar", labelZh: "\u5DE5\u4F5C\u533A\u5B50\u5DE5\u5177\u680F", labelEn: "WorkspaceSubtoolbar", group: "layout-nav", descriptionZh: "44px \u56FA\u5B9A\u9AD8\u5EA6\u7684\u8F7B\u91CF\u4E8C\u7EA7\u5DE5\u5177\u680F\u3002" },
   { key: "workspace-tool-menu", exportName: "WorkspaceToolMenu", labelZh: "\u5DE5\u4F5C\u533A\u5DE5\u5177\u83DC\u5355", labelEn: "WorkspaceToolMenu", group: "layout-nav", descriptionZh: "\u57FA\u4E8E PopoverSurface \u7684\u7EDF\u4E00\u5DE5\u4F5C\u533A\u4E0B\u62C9\u52A8\u4F5C\u83DC\u5355\u3002" },
-  { key: "use-surface-theme", exportName: "useSurfaceTheme", labelZh: "\u8868\u9762\u4E3B\u9898\u94A9\u5B50", labelEn: "useSurfaceTheme", group: "layout-nav", descriptionZh: "\u54CD\u5E94\u5F0F\u8BFB\u53D6\u5F53\u524D\u6839\u8282\u70B9\u8BED\u4E49\u4E3B\u9898\u4E0E\u660E\u6697\u72B6\u6001\u7684 Hook\u3002" }
+  { key: "use-surface-theme", exportName: "useSurfaceTheme", labelZh: "\u8868\u9762\u4E3B\u9898\u94A9\u5B50", labelEn: "useSurfaceTheme", group: "layout-nav", descriptionZh: "\u54CD\u5E94\u5F0F\u8BFB\u53D6\u5F53\u524D\u6839\u8282\u70B9\u8BED\u4E49\u4E3B\u9898\u4E0E\u660E\u6697\u72B6\u6001\u7684 Hook\u3002" },
+  // 移动端套件
+  { key: "mobile-top-bar", exportName: "MobileTopBar", labelZh: "\u624B\u673A\u9876\u90E8\u680F", labelEn: "MobileTopBar", group: "mobile", descriptionZh: "\u81EA\u52A8\u907F\u8BA9 safe-area-inset-top \u7684 52px \u79FB\u52A8\u7AEF\u9876\u90E8\u5BFC\u822A\u680F\u3002" },
+  { key: "bottom-tab-bar", exportName: "BottomTabBar", labelZh: "\u5E95\u90E8\u5BFC\u822A\u680F", labelEn: "BottomTabBar", group: "mobile", descriptionZh: "\u81EA\u52A8\u907F\u8BA9 safe-area-inset-bottom \u7684\u79FB\u52A8\u7AEF\u5E95\u90E8 Tab \u680F\uFF0C\u652F\u6301\u7EA2\u70B9\u4E0E\u6570\u5B57\u5FBD\u6807\u3002" },
+  { key: "action-sheet", exportName: "ActionSheet", labelZh: "\u5E95\u90E8\u64CD\u4F5C\u83DC\u5355", labelEn: "ActionSheet", group: "mobile", descriptionZh: "\u79FB\u52A8\u7AEF\u539F\u751F\u611F\u5E95\u90E8\u52A8\u4F5C\u5217\u8868\uFF0C\u542B\u5371\u9669\u7EA2\u9879\u4E0E\u72EC\u7ACB\u53D6\u6D88\u6309\u94AE\u3002" },
+  { key: "list-cell", exportName: "ListCell", labelZh: "\u79FB\u52A8\u5206\u7EC4\u5217\u8868", labelEn: "ListGroup / ListCell", group: "mobile", descriptionZh: "48px \u8212\u9002\u89E6\u63A7\u884C\u9AD8\u7684\u5355\u5C42\u767D\u5361\u5206\u7EC4\u5217\u8868\u884C\uFF0C\u9002\u5408\u8BBE\u7F6E\u4E0E\u4E2A\u4EBA\u4E2D\u5FC3\u3002" },
+  { key: "fab", exportName: "FloatingActionButton", labelZh: "\u60AC\u6D6E\u4E3B\u6309\u94AE", labelEn: "FloatingActionButton", group: "mobile", descriptionZh: "52px \u62C7\u6307\u70ED\u533A\u60AC\u6D6E\u64CD\u4F5C\u6309\u94AE\uFF0C\u652F\u6301\u7EAF\u56FE\u6807\u4E0E\u6269\u5C55\u80F6\u56CA\u5F62\u6001\u5E76\u81EA\u52A8\u907F\u8BA9\u5E95\u680F\u3002" }
 ];
 function getComponentsByGroup(groupId) {
   return MRCAP_UI_COMPONENTS.filter((item) => item.group === groupId);
 }
 
-export { ActionButton, Avatar, Badge, Button, CONTENT_LAYOUT, CheckboxField, Combobox, CommandPalette, ConfirmDialog, ConfirmPanel, ContextMenu, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, DateField, DetailHeader, Disclosure, Divider, Drawer, DropdownMenu, EmptyState, ErrorBoundary, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FloatingMenuItem, FormField, IconButton, ImagePreviewImage, ImageViewer, InlineNotice, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, MediaGalleryCard, MediaSceneBanner, MetricStrip, ModalShell, PageHeader, PopoverSurface, Progress, RadioGroup, ResizeHandle, RootErrorBoundary, SPACING, ScrollArea, SegmentedControl, SelectField, Skeleton, Slider, Spinner, SurfaceCard, Switch, SwitchTrack, TabStrip, Tag, TextField, TimeSelect, ToastBubble, ToastPreview, ToastProvider, Tooltip, WorkspaceSubtoolbar, WorkspaceToolMenu, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };
+export { ActionButton, ActionSheet, Avatar, Badge, BottomTabBar, Button, CONTENT_LAYOUT, CheckboxField, Combobox, CommandPalette, ConfirmDialog, ConfirmPanel, ContextMenu, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, DateField, DetailHeader, Disclosure, Divider, Drawer, DropdownMenu, EmptyState, ErrorBoundary, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FloatingActionButton, FloatingMenuItem, FormField, IconButton, ImagePreviewImage, ImageViewer, InlineNotice, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, ListCell, ListGroup, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, MediaGalleryCard, MediaSceneBanner, MetricStrip, MobileTopBar, ModalShell, PageHeader, PopoverSurface, Progress, RadioGroup, ResizeHandle, RootErrorBoundary, SPACING, ScrollArea, SegmentedControl, SelectField, Skeleton, Slider, Spinner, SurfaceCard, Switch, SwitchTrack, TabStrip, Tag, TextField, TimeSelect, ToastBubble, ToastPreview, ToastProvider, Tooltip, WorkspaceSubtoolbar, WorkspaceToolMenu, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map
