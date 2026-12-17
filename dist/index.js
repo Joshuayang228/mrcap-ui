@@ -4,27 +4,31 @@ import { Calendar, ChevronLeft, ChevronRight, ChevronDown, Check, ArrowLeft, X, 
 import { createPortal } from 'react-dom';
 
 // src/components/ActionButton.tsx
-var ActionButton = forwardRef(function ActionButton2({ children, tone = "neutral", size = "sm", variant = "default", padding = "default", className = "", style, ...props }, ref) {
-  const colors = variant === "solid" ? tone === "accent" ? { color: "var(--bg-primary)", background: "var(--accent-emphasis)", borderColor: "transparent" } : tone === "danger" ? { color: "var(--bg-primary)", background: "var(--danger)", borderColor: "transparent" } : { color: "var(--bg-primary)", background: "var(--text-primary)", borderColor: "transparent" } : tone === "accent" ? { color: "var(--accent-fg)", background: "var(--accent-subtle)", borderColor: "transparent" } : tone === "danger" ? { color: "var(--danger)", background: "color-mix(in srgb, var(--danger) 10%, transparent)", borderColor: "color-mix(in srgb, var(--danger) 35%, transparent)" } : variant === "plain" ? { color: "var(--text-secondary)", borderColor: "transparent" } : { color: "var(--text-secondary)", borderColor: "var(--border-color)" };
-  const interactiveHover = variant === "solid" ? "hover:brightness-95" : tone === "neutral" ? "bg-transparent hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)] focus-visible:bg-[var(--hover-overlay)]" : "";
-  return /* @__PURE__ */ jsx(
-    "button",
-    {
-      ...props,
-      ref,
-      type: props.type ?? "button",
-      className: `foundation-action-button inline-flex shrink-0 cursor-pointer items-center justify-center rounded border text-[11px] transition ${interactiveHover} disabled:cursor-not-allowed disabled:opacity-45 ${size === "md" ? "min-h-8" : "min-h-7"} ${padding === "none" ? "p-0" : size === "md" ? "px-3" : "px-2.5"} ${className}`,
-      style: { ...colors, ...style },
-      children
-    }
-  );
-});
-function Badge({ children, tone = "neutral" }) {
-  const colors = tone === "accent" ? { background: "var(--accent-subtle)", color: "var(--accent-fg)" } : tone === "success" || tone === "danger" ? { background: `color-mix(in srgb, var(--${tone}) 15%, transparent)`, color: `var(--${tone})` } : { background: "var(--bg-tertiary)", color: "var(--text-secondary)" };
-  return /* @__PURE__ */ jsx("span", { "data-foundation": "badge", className: "inline-flex min-h-5 max-w-full items-center rounded-full px-2 py-0.5 text-[10px]", style: colors, children });
-}
-var Button = forwardRef(function Button2({ children, tone = "neutral", size = "sm", busy = false, busyLabel = "\u5904\u7406\u4E2D\u2026", className = "", style, disabled, ...props }, ref) {
-  const colors = tone === "accent" ? { color: "var(--accent-fg)", background: "var(--accent-subtle)", borderColor: "transparent" } : tone === "danger" ? { color: "var(--danger)", background: "color-mix(in srgb, var(--danger) 10%, transparent)", borderColor: "color-mix(in srgb, var(--danger) 35%, transparent)" } : { color: "var(--text-secondary)", borderColor: "var(--border-color)" };
+var SIZE_CLASSES = {
+  sm: { height: "min-h-7", pad: "px-2.5", text: "text-[11.5px]" },
+  md: { height: "min-h-8", pad: "px-3.5", text: "text-[length:var(--type-control)]" },
+  lg: { height: "min-h-9", pad: "px-4", text: "text-[length:var(--type-body)]" }
+};
+var ActionButton = forwardRef(function ActionButton2({
+  children,
+  tone = "neutral",
+  size = "md",
+  variant = "default",
+  padding = "default",
+  busy = false,
+  busyLabel = "\u5904\u7406\u4E2D\u2026",
+  className = "",
+  style,
+  disabled,
+  ...props
+}, ref) {
+  const colors = variant === "solid" ? tone === "accent" ? { color: "var(--bg-primary)", background: "var(--accent-emphasis)", borderColor: "transparent" } : tone === "danger" ? { color: "var(--bg-primary)", background: "var(--danger)", borderColor: "transparent" } : { color: "var(--bg-primary)", background: "var(--text-primary)", borderColor: "transparent" } : tone === "accent" ? { color: "var(--accent-fg)", background: "var(--accent-subtle)", borderColor: "transparent" } : tone === "danger" ? {
+    color: "var(--danger)",
+    background: "color-mix(in srgb, var(--danger) 10%, transparent)",
+    borderColor: "color-mix(in srgb, var(--danger) 35%, transparent)"
+  } : variant === "plain" ? { color: "var(--text-secondary)", borderColor: "transparent" } : { color: "var(--text-secondary)", borderColor: "var(--border-color)" };
+  const interactiveHover = variant === "solid" ? "hover:brightness-95" : tone === "neutral" ? "bg-transparent hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)] focus-visible:bg-[var(--hover-overlay)]" : "hover:brightness-95";
+  const sz = SIZE_CLASSES[size];
   return /* @__PURE__ */ jsx(
     "button",
     {
@@ -32,26 +36,56 @@ var Button = forwardRef(function Button2({ children, tone = "neutral", size = "s
       ref,
       type: props.type ?? "button",
       disabled: disabled || busy,
-      className: `foundation-button inline-flex shrink-0 cursor-pointer items-center justify-center rounded border text-[11px] transition ${tone === "neutral" ? "bg-transparent hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)] focus-visible:bg-[var(--hover-overlay)]" : ""} disabled:cursor-not-allowed disabled:opacity-45 ${size === "md" ? "min-h-8 px-3" : "min-h-7 px-2.5"} ${className}`,
+      className: `foundation-action-button inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded border font-medium transition ${sz.text} ${sz.height} ${padding === "none" ? "p-0" : sz.pad} ${interactiveHover} disabled:cursor-not-allowed disabled:opacity-45 ${className}`.trim(),
       style: { ...colors, ...style },
-      children: /* @__PURE__ */ jsxs("span", { className: "grid", children: [
-        /* @__PURE__ */ jsx("span", { className: "col-start-1 row-start-1", style: { visibility: busy ? "hidden" : "visible" }, children }),
-        /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "col-start-1 row-start-1 whitespace-nowrap", style: { visibility: busy ? "visible" : "hidden" }, children: busyLabel })
-      ] })
+      children: busy ? /* @__PURE__ */ jsxs("span", { className: "grid", children: [
+        /* @__PURE__ */ jsx("span", { className: "col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 opacity-0", "aria-hidden": "true", children }),
+        /* @__PURE__ */ jsx("span", { className: "col-start-1 row-start-1", children: busyLabel })
+      ] }) : children
     }
   );
 });
-var CheckboxField = forwardRef(function CheckboxField2({ className = "", style, ...props }, ref) {
+function Badge({ children, tone = "neutral", className = "" }) {
+  const colors = tone === "accent" ? { background: "var(--accent-subtle)", color: "var(--accent-fg)" } : tone === "success" || tone === "warning" || tone === "danger" ? { background: `color-mix(in srgb, var(--${tone}) 15%, transparent)`, color: `var(--${tone})` } : { background: "var(--bg-tertiary)", color: "var(--text-secondary)" };
   return /* @__PURE__ */ jsx(
+    "span",
+    {
+      "data-foundation": "badge",
+      className: `inline-flex min-h-5 max-w-full items-center rounded-full px-2 py-0.5 text-[length:var(--type-meta)] font-medium leading-[var(--line-height-meta)] ${className}`.trim(),
+      style: colors,
+      children
+    }
+  );
+}
+var Button = forwardRef(function Button2(props, ref) {
+  return /* @__PURE__ */ jsx(ActionButton, { ...props, ref });
+});
+var CheckboxField = forwardRef(function CheckboxField2({ label, wrapperClassName = "", className = "", style, disabled, ...props }, ref) {
+  const input = /* @__PURE__ */ jsx(
     "input",
     {
       ...props,
       ref,
       type: "checkbox",
-      className: `h-[16px] w-[16px] shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-45 ${className}`,
+      disabled,
+      className: `h-[16px] w-[16px] shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-45 ${className}`.trim(),
       style: { accentColor: "var(--accent-emphasis)", ...style }
     }
   );
+  if (label !== void 0 && label !== null) {
+    return /* @__PURE__ */ jsxs(
+      "label",
+      {
+        className: `inline-flex items-center gap-2 text-[length:var(--type-control)] leading-[var(--line-height-control)] ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"} ${wrapperClassName}`.trim(),
+        style: { color: "var(--text-primary)" },
+        children: [
+          input,
+          /* @__PURE__ */ jsx("span", { children: label })
+        ]
+      }
+    );
+  }
+  return input;
 });
 function ConfirmPanel({ title, description, confirmLabel, cancelLabel = "\u53D6\u6D88", busy = false, icon, onConfirm, onCancel }) {
   const descriptionId = useId();
@@ -2228,12 +2262,71 @@ function Tag({
     }
   );
 }
-var TextField = forwardRef(function TextField2({ multiline = false, appearance, className = "", style, ...props }, ref) {
-  const classes = `min-w-0 bg-transparent text-[12px] foundation-text-field outline-none placeholder:text-[var(--text-muted)] ${appearance ? `foundation-text-field-${appearance}` : ""} ${className}`;
-  const sharedStyle = { color: "var(--text-primary)", ...style };
-  if (multiline) return /* @__PURE__ */ jsx("textarea", { ...props, ref, className: classes, style: sharedStyle });
-  return /* @__PURE__ */ jsx("input", { ...props, ref, className: classes, style: sharedStyle });
-});
+var TextField = forwardRef(
+  function TextField2({
+    multiline = false,
+    appearance = "outlined",
+    leadingIcon,
+    trailingIcon,
+    wrapperClassName = "",
+    className = "",
+    style,
+    ...props
+  }, ref) {
+    const isOutlined = appearance === "outlined";
+    const sizeClasses = isOutlined ? multiline ? "w-full min-h-[84px] px-3 py-2 leading-[var(--line-height-body)]" : `w-full h-9 ${leadingIcon ? "pl-9" : "px-3"} ${trailingIcon ? "pr-9" : ""}` : "bg-transparent";
+    const classes = [
+      "min-w-0 text-[length:var(--type-control)] foundation-text-field outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-50",
+      `foundation-text-field-${appearance}`,
+      sizeClasses,
+      className
+    ].filter(Boolean).join(" ");
+    const sharedStyle = { color: "var(--text-primary)", ...style };
+    if (multiline) {
+      return /* @__PURE__ */ jsx(
+        "textarea",
+        {
+          ...props,
+          ref,
+          className: classes,
+          style: sharedStyle
+        }
+      );
+    }
+    const inputEl = /* @__PURE__ */ jsx(
+      "input",
+      {
+        ...props,
+        ref,
+        className: classes,
+        style: sharedStyle
+      }
+    );
+    if (leadingIcon || trailingIcon) {
+      return /* @__PURE__ */ jsxs("div", { className: `relative flex w-full min-w-0 items-center ${wrapperClassName}`.trim(), children: [
+        leadingIcon ? /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: "pointer-events-none absolute left-3 flex items-center",
+            style: { color: "var(--text-muted)" },
+            "aria-hidden": "true",
+            children: leadingIcon
+          }
+        ) : null,
+        inputEl,
+        trailingIcon ? /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: "absolute right-3 flex items-center",
+            style: { color: "var(--text-muted)" },
+            children: trailingIcon
+          }
+        ) : null
+      ] });
+    }
+    return inputEl;
+  }
+);
 var HOURS = Array.from({ length: 24 }, (_, hour) => String(hour));
 var TimeSelect = forwardRef(function TimeSelect2({ value, className = "", ...props }, ref) {
   return /* @__PURE__ */ jsx(SelectField, { ...props, ref, value, className, children: HOURS.map((hour) => /* @__PURE__ */ jsx("option", { value: hour, children: `${hour.padStart(2, "0")}:00` }, hour)) });

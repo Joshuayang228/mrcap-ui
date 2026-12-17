@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import {
   ActionButton,
+  Badge,
+  CheckboxField,
   Divider,
   ErrorBoundary,
   FormField,
@@ -116,5 +118,24 @@ describe('mrcap-ui 核心组件渲染与交互', () => {
     )
     expect(screen.getByRole('alert').textContent).toContain('出错了')
     spy.mockRestore()
+  })
+
+  it('2.0 成品默认态：TextField 默认 outlined + leadingIcon，CheckboxField 支持 label，Badge 支持 warning，ActionButton 支持 busy', () => {
+    render(
+      <div>
+        <TextField aria-label="默认框" leadingIcon={<span data-testid="lead-icon">S</span>} />
+        <CheckboxField label="记住我" defaultChecked />
+        <Badge tone="warning">待确认</Badge>
+        <ActionButton busy busyLabel="保存中">保存</ActionButton>
+      </div>,
+    )
+    const input = screen.getByLabelText('默认框')
+    expect(input.className).toContain('foundation-text-field-outlined')
+    expect(screen.getByTestId('lead-icon')).toBeTruthy()
+    expect(screen.getByLabelText('记住我')).toBeTruthy()
+    expect(screen.getByText('待确认')).toBeTruthy()
+    const busyBtn = screen.getByRole('button')
+    expect(busyBtn.hasAttribute('disabled')).toBe(true)
+    expect(busyBtn.textContent).toContain('保存中')
   })
 })

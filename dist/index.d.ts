@@ -3,45 +3,53 @@ import react__default, { ButtonHTMLAttributes, ReactNode, InputHTMLAttributes, C
 
 type ActionButtonTone = 'accent' | 'neutral' | 'danger';
 type ActionButtonVariant = 'default' | 'plain' | 'solid';
+type ActionButtonSize = 'sm' | 'md' | 'lg';
 interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     children: ReactNode;
     tone?: ActionButtonTone;
-    size?: 'sm' | 'md';
+    size?: ActionButtonSize;
     variant?: ActionButtonVariant;
     padding?: 'default' | 'none';
-}
-/**
- * 背景：正式工作区、设置和 Playground 曾各自声明文字按钮，导致导航动作、实心主保存按钮的 hover、主题和窄宽几何漂移。
- * 设计意图：Foundation 统一文字动作的固定操作槽与三种明确表面：默认操作按钮、低强调导航按钮（plain）和实心主操作按钮（solid）。
- * 关键约束：按钮的最小高度、内边距和字号在 hover、focus、disabled 时保持不变；plain 保留 hover 背景与占位；solid 仅用于明确主动作；危险色只能由调用方明确选择。
- */
-declare const ActionButton: react.ForwardRefExoticComponent<ActionButtonProps & react.RefAttributes<HTMLButtonElement>>;
-
-declare function Badge({ children, tone }: {
-    children: ReactNode;
-    tone?: 'neutral' | 'accent' | 'success' | 'danger';
-}): react.JSX.Element;
-
-type ButtonTone = 'accent' | 'neutral' | 'danger';
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-    children: ReactNode;
-    tone?: ButtonTone;
-    size?: 'sm' | 'md';
     busy?: boolean;
     busyLabel?: string;
 }
 /**
- * 背景：正式页面和 Foundation 故事都需要一个不依赖具体业务的通用文字按钮，避免各处在 hover、禁用和处理中状态重复写样式。
- * 设计意图：保留固定的操作槽，并把文案、回调和危险语义交给调用方；不把 ActionButton 的既有语义强行改成所有按钮的唯一形态。
- * 关键约束：busy 时隐藏原文但保留原文宽度，不能因状态变化导致布局跳动；按钮的尺寸只能由 size 改变，不能由状态或主题改变。
+ * 统一语义动作按钮（ActionButton · 2.0 成品默认态）。
+ *
+ * 背景：此前 ActionButton 与 Button 形成双轨，且默认锁死在 28px/11px 极小工具栏尺寸，带图标时也未内置间距。
+ * 设计意图：收口 solid / default / plain 三种表面、accent / neutral / danger 三种语义与 busy 防抖动状态；
+ *           默认使用标准 `md`（min-h-8 + --type-control + gap-1.5），紧凑工具栏显式传 `size="sm"`。
+ * 关键约束：busy 时保留原文宽度不引发周围元素跳动；hover/focus/disabled 不改变外部盒模型。
  */
-declare const Button: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>;
+declare const ActionButton: react.ForwardRefExoticComponent<ActionButtonProps & react.RefAttributes<HTMLButtonElement>>;
 
-type CheckboxFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'>;
+type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
+interface BadgeProps {
+    children: ReactNode;
+    tone?: BadgeTone;
+    className?: string;
+}
 /**
- * MCP 许可与基础样张曾各自声明复选框，主题及操作槽缺少统一来源。
- * 保留原生 input 的标签、键盘和表单行为，只集中尺寸与主题，不重新实现选择状态。
- * checked / disabled 由调用方持有；hover、选中及保存中均不得改变外部尺寸。
+ * 紧凑状态徽标（Badge · 2.0）。
+ * 支持全部 5 种语义色并跟随全局 `--type-meta` 字号缩放。
+ */
+declare function Badge({ children, tone, className }: BadgeProps): react.JSX.Element;
+
+type ButtonTone = ActionButtonTone;
+type ButtonProps = ActionButtonProps;
+/**
+ * 通用按钮（Button）：统一收口至 ActionButton 同一 2.0 实现，消除历史双轨样式漂移。
+ */
+declare const Button: react.ForwardRefExoticComponent<ActionButtonProps & react.RefAttributes<HTMLButtonElement>>;
+
+interface CheckboxFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
+    /** 可选标签文案；传入时自动渲染整行可点击对齐标签，不传时保持独立复选框 */
+    label?: ReactNode;
+    wrapperClassName?: string;
+}
+/**
+ * 统一主题化复选框（CheckboxField · 2.0）。
+ * 保留原生 `<input type="checkbox">` 的键盘与表单语义；支持直接传 `label` 省去外部重复包裹。
  */
 declare const CheckboxField: react.ForwardRefExoticComponent<CheckboxFieldProps & react.RefAttributes<HTMLInputElement>>;
 
@@ -681,14 +689,24 @@ interface TagProps {
  */
 declare function Tag({ children, tone, icon, onRemove, removeLabel, className, }: TagProps): react.JSX.Element;
 
+type TextFieldAppearance = 'outlined' | 'embedded';
 type TextFieldProps = (InputHTMLAttributes<HTMLInputElement> | TextareaHTMLAttributes<HTMLTextAreaElement>) & {
     multiline?: boolean;
-    appearance?: 'outlined' | 'embedded';
+    /** 默认 outlined（开箱即带底色、圆角边框与标准高度）；仅嵌入复合容器时传 embedded */
+    appearance?: TextFieldAppearance;
+    /** 单行输入框前置图标（如搜索图标） */
+    leadingIcon?: ReactNode;
+    /** 单行输入框后置图标或轻控件 */
+    trailingIcon?: ReactNode;
+    wrapperClassName?: string;
 };
 /**
- * 背景：工作区地址、命令和侧聊输入需要不同提交逻辑，但它们的文字颜色、边界、焦点和窄宽行为必须来自同一基础层。
- * 设计意图：只统一输入控件的视觉与稳定几何，保留调用方的 value、事件、禁用和提交语义；不把业务表单状态塞进基础组件。
- * 关键约束：单行与多行都使用语义 token，控件不会因 hover/disabled 或占位符变化改变外部布局；appearance 显式选择独立框或嵌入无框，未传时保留调用方声明，不自动改变正式默认；multiline 只改变原生元素类型。
+ * 统一文本输入框（TextField · 2.0 成品默认态）。
+ *
+ * 背景：1.0 时代为了兼容旧页面外层手写边框，默认透明无框导致每次使用都要手补 appearance 与 padding。
+ * 设计意图：默认即为 2.0 `outlined` 独立框（h-9、--input-bg、--radius-input、柔和焦点环），与 SelectField / DateField 天然等高；
+ *           仅在聊天输入卡等复合壳体内显式传 `appearance="embedded"` 去框。
+ * 关键约束：hover / focus / disabled / aria-invalid 均不改变外部盒子几何尺寸。
  */
 declare const TextField: react.ForwardRefExoticComponent<TextFieldProps & react.RefAttributes<HTMLInputElement | HTMLTextAreaElement>>;
 
@@ -1108,4 +1126,4 @@ declare const FOUNDATION_GROUPS: readonly FoundationGroupDefinition[];
 declare const MRCAP_UI_COMPONENTS: readonly FoundationComponentRecord[];
 declare function getComponentsByGroup(groupId: FoundationGroupId): readonly FoundationComponentRecord[];
 
-export { ActionButton, type ActionButtonTone, type ActionButtonVariant, type AnchorRectLike, Badge, Button, type ButtonTone, CONTENT_LAYOUT, type CalendarCell, CheckboxField, ConfirmDialog, type ConfirmDialogProps, type ConfirmDialogTone, ConfirmPanel, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DateField, type DateFieldProps, type DesignThemeAsset, type DesignTokenGroup, DetailHeader, type DetailHeaderProps, Disclosure, type DisclosureProps, Divider, type DividerProps, EmptyState, ErrorBoundary, type ErrorBoundaryProps, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FloatingMenuItem, type FontScaleAsset, type FontScaleId, FormField, type FormFieldProps, type FoundationComponentRecord, type FoundationGroupDefinition, type FoundationGroupId, IconButton, ImagePreviewImage, ImageViewer, type ImageViewerItem, InlineNotice, type InlineNoticeTone, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, type LayoutDensityId, type LayoutProfileId, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, type MediaFramePreset, MediaGalleryCard, type MediaGalleryCardProps, MediaSceneBanner, type MediaSceneBannerProps, MetricStrip, type MetricStripItem, type MetricStripProps, type MetricStripTone, type MetricStripVariant, ModalShell, PageHeader, type PageHeaderProps, type ParsedIsoDate, type PopoverPlacement, PopoverSurface, Progress, type ProgressProps, type ProgressTone, RootErrorBoundary, SPACING, ScrollArea, type ScrollAreaProps, SegmentedControl, type SegmentedControlItem, SelectField, Skeleton, type SkeletonProps, type SkeletonVariant, Spinner, type SpinnerProps, type SpinnerSize, SurfaceCard, type SurfaceCardPadding, type SurfaceCardProps, type SurfaceTheme, Switch, SwitchTrack, TabStrip, type TabStripItem, Tag, type TagProps, type TagTone, TextField, type ThemeId, TimeSelect, type TimeSelectProps, ToastBubble, type ToastItem, type ToastOptions, ToastPreview, type ToastPreviewItem, ToastProvider, type ToastType, Tooltip, type ViewportPreferredSide, type ViewportSafePositionOptions, WorkspaceSubtoolbar, type WorkspaceSubtoolbarAnnotateAction, type WorkspaceSubtoolbarCopyAction, type WorkspaceSubtoolbarProps, type WorkspaceSubtoolbarSaveAction, WorkspaceToolMenu, type WorkspaceToolMenuItem, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };
+export { ActionButton, type ActionButtonProps, type ActionButtonSize, type ActionButtonTone, type ActionButtonVariant, type AnchorRectLike, Badge, type BadgeProps, type BadgeTone, Button, type ButtonProps, type ButtonTone, CONTENT_LAYOUT, type CalendarCell, CheckboxField, type CheckboxFieldProps, ConfirmDialog, type ConfirmDialogProps, type ConfirmDialogTone, ConfirmPanel, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DateField, type DateFieldProps, type DesignThemeAsset, type DesignTokenGroup, DetailHeader, type DetailHeaderProps, Disclosure, type DisclosureProps, Divider, type DividerProps, EmptyState, ErrorBoundary, type ErrorBoundaryProps, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FloatingMenuItem, type FontScaleAsset, type FontScaleId, FormField, type FormFieldProps, type FoundationComponentRecord, type FoundationGroupDefinition, type FoundationGroupId, IconButton, ImagePreviewImage, ImageViewer, type ImageViewerItem, InlineNotice, type InlineNoticeTone, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, type LayoutDensityId, type LayoutProfileId, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, type MediaFramePreset, MediaGalleryCard, type MediaGalleryCardProps, MediaSceneBanner, type MediaSceneBannerProps, MetricStrip, type MetricStripItem, type MetricStripProps, type MetricStripTone, type MetricStripVariant, ModalShell, PageHeader, type PageHeaderProps, type ParsedIsoDate, type PopoverPlacement, PopoverSurface, Progress, type ProgressProps, type ProgressTone, RootErrorBoundary, SPACING, ScrollArea, type ScrollAreaProps, SegmentedControl, type SegmentedControlItem, SelectField, Skeleton, type SkeletonProps, type SkeletonVariant, Spinner, type SpinnerProps, type SpinnerSize, SurfaceCard, type SurfaceCardPadding, type SurfaceCardProps, type SurfaceTheme, Switch, SwitchTrack, TabStrip, type TabStripItem, Tag, type TagProps, type TagTone, TextField, type TextFieldAppearance, type TextFieldProps, type ThemeId, TimeSelect, type TimeSelectProps, ToastBubble, type ToastItem, type ToastOptions, ToastPreview, type ToastPreviewItem, ToastProvider, type ToastType, Tooltip, type ViewportPreferredSide, type ViewportSafePositionOptions, WorkspaceSubtoolbar, type WorkspaceSubtoolbarAnnotateAction, type WorkspaceSubtoolbarCopyAction, type WorkspaceSubtoolbarProps, type WorkspaceSubtoolbarSaveAction, WorkspaceToolMenu, type WorkspaceToolMenuItem, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };

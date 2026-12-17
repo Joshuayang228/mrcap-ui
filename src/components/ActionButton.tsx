@@ -2,42 +2,95 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 
 export type ActionButtonTone = 'accent' | 'neutral' | 'danger'
 export type ActionButtonVariant = 'default' | 'plain' | 'solid'
+export type ActionButtonSize = 'sm' | 'md' | 'lg'
 
-interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode
   tone?: ActionButtonTone
-  size?: 'sm' | 'md'
+  size?: ActionButtonSize
   variant?: ActionButtonVariant
   padding?: 'default' | 'none'
+  busy?: boolean
+  busyLabel?: string
+}
+
+const SIZE_CLASSES: Record<ActionButtonSize, { height: string; pad: string; text: string }> = {
+  sm: { height: 'min-h-7', pad: 'px-2.5', text: 'text-[11.5px]' },
+  md: { height: 'min-h-8', pad: 'px-3.5', text: 'text-[length:var(--type-control)]' },
+  lg: { height: 'min-h-9', pad: 'px-4', text: 'text-[length:var(--type-body)]' },
 }
 
 /**
- * 背景：正式工作区、设置和 Playground 曾各自声明文字按钮，导致导航动作、实心主保存按钮的 hover、主题和窄宽几何漂移。
- * 设计意图：Foundation 统一文字动作的固定操作槽与三种明确表面：默认操作按钮、低强调导航按钮（plain）和实心主操作按钮（solid）。
- * 关键约束：按钮的最小高度、内边距和字号在 hover、focus、disabled 时保持不变；plain 保留 hover 背景与占位；solid 仅用于明确主动作；危险色只能由调用方明确选择。
+ * 统一语义动作按钮（ActionButton · 2.0 成品默认态）。
+ *
+ * 背景：此前 ActionButton 与 Button 形成双轨，且默认锁死在 28px/11px 极小工具栏尺寸，带图标时也未内置间距。
+ * 设计意图：收口 solid / default / plain 三种表面、accent / neutral / danger 三种语义与 busy 防抖动状态；
+ *           默认使用标准 `md`（min-h-8 + --type-control + gap-1.5），紧凑工具栏显式传 `size="sm"`。
+ * 关键约束：busy 时保留原文宽度不引发周围元素跳动；hover/focus/disabled 不改变外部盒模型。
  */
-export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(function ActionButton({ children, tone = 'neutral', size = 'sm', variant = 'default', padding = 'default', className = '', style, ...props }, ref) {
-  const colors = variant === 'solid'
-    ? tone === 'accent'
-      ? { color: 'var(--bg-primary)', background: 'var(--accent-emphasis)', borderColor: 'transparent' }
-      : tone === 'danger'
-        ? { color: 'var(--bg-primary)', background: 'var(--danger)', borderColor: 'transparent' }
-        : { color: 'var(--bg-primary)', background: 'var(--text-primary)', borderColor: 'transparent' }
-    : tone === 'accent'
-      ? { color: 'var(--accent-fg)', background: 'var(--accent-subtle)', borderColor: 'transparent' }
-      : tone === 'danger'
-        ? { color: 'var(--danger)', background: 'color-mix(in srgb, var(--danger) 10%, transparent)', borderColor: 'color-mix(in srgb, var(--danger) 35%, transparent)' }
-        : variant === 'plain'
-          ? { color: 'var(--text-secondary)', borderColor: 'transparent' }
-          : { color: 'var(--text-secondary)', borderColor: 'var(--border-color)' }
-  const interactiveHover = variant === 'solid'
-    ? 'hover:brightness-95'
-    : tone === 'neutral'
-      ? 'bg-transparent hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)] focus-visible:bg-[var(--hover-overlay)]'
-      : ''
-  return <button {...props} ref={ref} type={props.type ?? 'button'}
-    className={`foundation-action-button inline-flex shrink-0 cursor-pointer items-center justify-center rounded border text-[11px] transition ${interactiveHover} disabled:cursor-not-allowed disabled:opacity-45 ${size === 'md' ? 'min-h-8' : 'min-h-7'} ${padding === 'none' ? 'p-0' : size === 'md' ? 'px-3' : 'px-2.5'} ${className}`}
-    style={{ ...colors, ...style }}>
-    {children}
-  </button>
+export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(function ActionButton(
+  {
+    children,
+    tone = 'neutral',
+    size = 'md',
+    variant = 'default',
+    padding = 'default',
+    busy = false,
+    busyLabel = '处理中…',
+    className = '',
+    style,
+    disabled,
+    ...props
+  },
+  ref,
+) {
+  const colors =
+    variant === 'solid'
+      ? tone === 'accent'
+        ? { color: 'var(--bg-primary)', background: 'var(--accent-emphasis)', borderColor: 'transparent' }
+        : tone === 'danger'
+          ? { color: 'var(--bg-primary)', background: 'var(--danger)', borderColor: 'transparent' }
+          : { color: 'var(--bg-primary)', background: 'var(--text-primary)', borderColor: 'transparent' }
+      : tone === 'accent'
+        ? { color: 'var(--accent-fg)', background: 'var(--accent-subtle)', borderColor: 'transparent' }
+        : tone === 'danger'
+          ? {
+              color: 'var(--danger)',
+              background: 'color-mix(in srgb, var(--danger) 10%, transparent)',
+              borderColor: 'color-mix(in srgb, var(--danger) 35%, transparent)',
+            }
+          : variant === 'plain'
+            ? { color: 'var(--text-secondary)', borderColor: 'transparent' }
+            : { color: 'var(--text-secondary)', borderColor: 'var(--border-color)' }
+
+  const interactiveHover =
+    variant === 'solid'
+      ? 'hover:brightness-95'
+      : tone === 'neutral'
+        ? 'bg-transparent hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)] focus-visible:bg-[var(--hover-overlay)]'
+        : 'hover:brightness-95'
+
+  const sz = SIZE_CLASSES[size]
+
+  return (
+    <button
+      {...props}
+      ref={ref}
+      type={props.type ?? 'button'}
+      disabled={disabled || busy}
+      className={`foundation-action-button inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded border font-medium transition ${sz.text} ${sz.height} ${padding === 'none' ? 'p-0' : sz.pad} ${interactiveHover} disabled:cursor-not-allowed disabled:opacity-45 ${className}`.trim()}
+      style={{ ...colors, ...style }}
+    >
+      {busy ? (
+        <span className="grid">
+          <span className="col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 opacity-0" aria-hidden="true">
+            {children}
+          </span>
+          <span className="col-start-1 row-start-1">{busyLabel}</span>
+        </span>
+      ) : (
+        children
+      )}
+    </button>
+  )
 })

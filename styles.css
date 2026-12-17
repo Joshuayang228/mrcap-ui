@@ -124,7 +124,8 @@ html[data-font-scale="lg"] {
   border-radius: var(--radius-input);
 }
 .foundation-text-field-outlined:focus-visible {
-  box-shadow: none;
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--border-color));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .foundation-text-field-outlined[aria-invalid="true"] {
   border-color: color-mix(in srgb, var(--danger) 65%, var(--border-color));

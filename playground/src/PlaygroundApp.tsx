@@ -144,7 +144,7 @@ export function PlaygroundApp() {
               mrcap-ui
             </span>
             <span className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
-              v0.1.0
+              v0.2.0
             </span>
           </div>
 
@@ -290,15 +290,24 @@ export function PlaygroundApp() {
                   <StoryBlock
                     titleZh="文字动作按钮"
                     titleEn="ActionButton"
-                    description="支持 solid / default / plain 三种视觉权重与 accent / neutral / danger 语义色。"
+                    description="2.0 默认 md 尺寸（min-h-8）自带图标间距，支持 solid / default / plain、sm / md / lg、busy 防抖动与禁用态。"
                     exportName="ActionButton"
                   >
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <ActionButton variant="solid" tone="accent">主要动作</ActionButton>
-                      <ActionButton variant="default" tone="neutral">次要动作</ActionButton>
-                      <ActionButton variant="plain" tone="neutral">轻文字动作</ActionButton>
-                      <ActionButton variant="default" tone="danger"><Trash2 size={14} />危险删除</ActionButton>
-                      <ActionButton variant="solid" tone="accent" disabled>禁用态</ActionButton>
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <ActionButton variant="solid" tone="accent">主要动作</ActionButton>
+                        <ActionButton variant="default" tone="neutral">次要动作</ActionButton>
+                        <ActionButton variant="plain" tone="neutral">轻文字动作</ActionButton>
+                        <ActionButton variant="default" tone="danger"><Trash2 size={14} />危险删除</ActionButton>
+                        <ActionButton variant="solid" tone="accent" busy>提交保存</ActionButton>
+                        <ActionButton variant="solid" tone="accent" disabled>禁用态</ActionButton>
+                      </div>
+                      <Divider label="三档尺寸（sm / md / lg）" />
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <ActionButton size="sm" variant="default">紧凑 sm</ActionButton>
+                        <ActionButton size="md" variant="default">标准 md（默认）</ActionButton>
+                        <ActionButton size="lg" variant="solid" tone="accent">大号 lg</ActionButton>
+                      </div>
                     </div>
                   </StoryBlock>
                   <StoryBlock
@@ -326,12 +335,12 @@ export function PlaygroundApp() {
                   <StoryBlock
                     titleZh="表单字段与输入框"
                     titleEn="FormField · TextField"
-                    description="自动生成并关联 aria-describedby；输入空格可实时预览错误边线与提示。"
+                    description="2.0 默认即 outlined 成品框（h-9、--input-bg、柔和焦点光环），自带前置图标与多行支持；仅嵌入复合容器时传 embedded。"
                     exportName="FormField, TextField"
                   >
-                    <div className="max-w-md">
+                    <div className="grid max-w-2xl gap-4 sm:grid-cols-2">
                       <FormField
-                        label="项目标识"
+                        label="项目标识（输入空格看错误态）"
                         required
                         hint="仅使用小写字母与短横线，例如 mrcap-ui"
                         error={textVal.includes(' ') ? '项目标识不能包含空格' : undefined}
@@ -343,23 +352,37 @@ export function PlaygroundApp() {
                             aria-invalid={textVal.includes(' ')}
                             value={textVal}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTextVal(e.target.value)}
-                            placeholder="输入名称（输入空格可预览错误态）"
+                            placeholder="例如 mrcap-ui"
                           />
                         )}
                       </FormField>
+                      <FormField label="带搜索图标">
+                        <TextField leadingIcon={<Search size={14} />} placeholder="搜索组件、变量或规范…" />
+                      </FormField>
+                      <FormField label="多行文本域">
+                        <TextField multiline placeholder="支持多行输入，默认自带圆角边框与舒适行高…" />
+                      </FormField>
+                      <div className="space-y-3">
+                        <FormField label="禁用态">
+                          <TextField disabled defaultValue="只读配置项（已锁定）" />
+                        </FormField>
+                        <FormField label="嵌入无框态（embedded）">
+                          <div className="rounded-[var(--radius-md)] border px-3 py-1.5" style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}>
+                            <TextField appearance="embedded" placeholder="用于聊天输入卡内部无框输入…" className="w-full" />
+                          </div>
+                        </FormField>
+                      </div>
                     </div>
                   </StoryBlock>
                   <StoryBlock
                     titleZh="复选框与开关"
                     titleEn="CheckboxField · Switch"
-                    description="复选框保留原生表单语义，开关提供 role=switch 与固定滑块轨道。"
+                    description="CheckboxField 支持直接传 label 一行成组；Switch 提供 role=switch 与固定滑块轨道。"
                     exportName="CheckboxField, Switch"
                   >
                     <div className="flex flex-wrap items-center gap-8">
-                      <label className="inline-flex cursor-pointer items-center gap-2 text-[length:var(--type-control)]" style={{ color: 'var(--text-primary)' }}>
-                        <CheckboxField checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-                        <span>启用自动防退化门禁</span>
-                      </label>
+                      <CheckboxField checked={checked} onChange={(e) => setChecked(e.target.checked)} label="启用自动防退化门禁" />
+                      <CheckboxField checked={false} disabled onChange={() => {}} label="禁用复选框" />
                       <Switch checked={sw} onChange={setSw} label="自动保存草稿" showLabel />
                     </div>
                   </StoryBlock>
@@ -499,6 +522,7 @@ export function PlaygroundApp() {
                       <Badge tone="neutral">默认</Badge>
                       <Badge tone="accent">进行中</Badge>
                       <Badge tone="success">已通过</Badge>
+                      <Badge tone="warning">待确认</Badge>
                       <Badge tone="danger">失败</Badge>
                     </div>
                     <Divider />
