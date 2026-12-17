@@ -1,5 +1,17 @@
-import { useState } from 'react'
-import { Bell, Check, Folder, Plus, RefreshCw, Search, Settings, Sparkles, Trash2 } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import {
+  Bell,
+  Blocks,
+  Check,
+  Folder,
+  Palette,
+  Plus,
+  RefreshCw,
+  Search,
+  Settings,
+  Sparkles,
+  Trash2,
+} from 'lucide-react'
 import {
   ActionButton,
   Badge,
@@ -23,7 +35,6 @@ import {
   ModalShell,
   MRCAP_UI_COMPONENTS,
   PageHeader,
-  PopoverSurface,
   Progress,
   ScrollArea,
   SegmentedControl,
@@ -46,9 +57,51 @@ import {
   type FoundationGroupId,
   type ThemeId,
 } from 'mrcap-ui'
+import { DesignLanguageView } from './DesignLanguageView'
+
+type PrimaryTab = 'design-language' | 'components'
+
+function StoryBlock({
+  titleZh,
+  titleEn,
+  description,
+  exportName,
+  children,
+}: {
+  titleZh: string
+  titleEn: string
+  description: string
+  exportName: string
+  children: ReactNode
+}) {
+  return (
+    <section className="playground-story-block p-5">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b pb-3" style={{ borderColor: 'var(--border-subtle)' }}>
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex items-baseline gap-2">
+            <h3 className="text-[13.5px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              {titleZh}
+            </h3>
+            <span className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+              {titleEn}
+            </span>
+          </div>
+          <p className="text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+            {description}
+          </p>
+        </div>
+        <code className="shrink-0 font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+          {`import { ${exportName} } from 'mrcap-ui'`}
+        </code>
+      </div>
+      <div>{children}</div>
+    </section>
+  )
+}
 
 export function PlaygroundApp() {
   const { toast } = useToast()
+  const [primaryTab, setPrimaryTab] = useState<PrimaryTab>('design-language')
   const [theme, setTheme] = useState<ThemeId>('porcelain-blue')
   const [fontScale, setFontScale] = useState<FontScaleId>('md')
   const [group, setGroup] = useState<FoundationGroupId>('buttons')
@@ -64,9 +117,6 @@ export function PlaygroundApp() {
   const [modalOpen, setModalOpen] = useState(false)
   const [tags, setTags] = useState(['React 19', 'Tailwind v4', 'OpenMigo'])
 
-  const activeGroup = FOUNDATION_GROUPS.find((g) => g.id === group) ?? FOUNDATION_GROUPS[0]
-  const groupComponents = getComponentsByGroup(group)
-
   const handleThemeChange = (next: ThemeId) => {
     setTheme(next)
     applyMrcapTheme(next)
@@ -77,367 +127,530 @@ export function PlaygroundApp() {
     applyMrcapFontScale(next)
   }
 
+  const activeGroup = FOUNDATION_GROUPS.find((g) => g.id === group) ?? FOUNDATION_GROUPS[0]
+  const activeGroupCount = getComponentsByGroup(group).length
+
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row" style={{ background: 'var(--bg-primary)' }}>
-      {/* 左侧导航栏 */}
+    <div className="flex h-dvh min-h-0 w-full flex-col md:flex-row">
+      {/* 左侧轻盈一级导航（对齐 OpenMigo 2.0 PlaygroundShell） */}
       <aside
-        className="w-full shrink-0 border-b p-4 md:w-64 md:border-r md:border-b-0"
-        style={{ background: 'var(--sidebar-bg)', borderColor: 'var(--border-subtle)' }}
+        className="playground-nav scrollbar-hover flex w-full shrink-0 flex-col justify-between border-b px-3 py-4 md:w-[220px] md:border-r md:border-b-0"
+        style={{ borderColor: 'var(--border-subtle)' }}
+        aria-label="mrcap-ui 展厅一级导航"
       >
-        <div className="mb-4 space-y-1">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+        <div>
+          <div className="mb-5 flex items-center justify-between px-2.5">
+            <span className="font-display text-[15px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
               mrcap-ui
             </span>
-            <Badge tone="accent">v0.1.0</Badge>
+            <span className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+              v0.1.0
+            </span>
           </div>
-          <p className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
-            共 {MRCAP_UI_COMPONENTS.length} 个基础组件 · 4 套语义主题
-          </p>
+
+          <section className="mb-5" aria-label="设计系统">
+            <div className="mb-1.5 px-2.5 text-[11px] font-medium tracking-wide" style={{ color: 'var(--text-muted)' }}>
+              设计系统
+            </div>
+            <div className="space-y-0.5">
+              {(
+                [
+                  ['design-language', '设计语言', Palette],
+                  ['components', '基础组件', Blocks],
+                ] as const
+              ).map(([id, label, Icon]) => {
+                const active = primaryTab === id
+                return (
+                  <ActionButton
+                    key={id}
+                    variant="plain"
+                    onClick={() => setPrimaryTab(id)}
+                    className={`flex w-full justify-start gap-2.5 rounded-lg border-0 px-2.5 py-2 text-left text-[13px] transition hover:bg-[var(--hover-overlay)] ${active ? 'font-medium' : 'font-normal'}`}
+                    style={
+                      active
+                        ? { color: 'var(--text-primary)', background: 'var(--accent-subtle)' }
+                        : { color: 'var(--text-secondary)' }
+                    }
+                  >
+                    <Icon
+                      size={15}
+                      strokeWidth={1.7}
+                      style={{ color: active ? 'var(--accent-fg)' : 'var(--text-muted)' }}
+                      aria-hidden="true"
+                    />
+                    <span>{label}</span>
+                  </ActionButton>
+                )
+              })}
+            </div>
+          </section>
         </div>
 
-        {/* 主题与字号控制 */}
-        <div className="mb-4 space-y-2.5 rounded-[var(--radius-card)] border p-3" style={{ background: 'var(--card-bg)', borderColor: 'var(--border-subtle)' }}>
-          <div className="text-[length:var(--type-meta)] font-medium" style={{ color: 'var(--text-secondary)' }}>
-            主题切换
+        {/* 底部极简主题色点与字号速切，不抢占导航视觉重心 */}
+        <div className="space-y-2.5 border-t px-2 pt-3" style={{ borderColor: 'var(--border-subtle)' }}>
+          <div className="flex items-center justify-between">
+            <span className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+              主题
+            </span>
+            <div className="flex items-center gap-1.5">
+              {DESIGN_THEME_ASSETS.map((t) => {
+                const active = theme === t.id
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    title={`${t.labelZh}（${t.isDark ? '深色' : '浅色'}）`}
+                    aria-label={`切换到${t.labelZh}主题`}
+                    onClick={() => handleThemeChange(t.id)}
+                    className="h-4 w-4 cursor-pointer rounded-full border transition-transform hover:scale-110"
+                    style={{
+                      background: t.representativeColor,
+                      borderColor: active ? 'var(--text-primary)' : 'transparent',
+                      boxShadow: active ? '0 0 0 2px var(--accent-subtle)' : undefined,
+                    }}
+                  />
+                )
+              })}
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-1.5">
-            {DESIGN_THEME_ASSETS.map((t) => (
-              <ActionButton
-                key={t.id}
-                variant={theme === t.id ? 'solid' : 'default'}
-                tone={theme === t.id ? 'accent' : 'neutral'}
-                onClick={() => handleThemeChange(t.id)}
-                className="w-full justify-start"
-              >
-                <span
-                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ background: t.representativeColor }}
-                  aria-hidden="true"
-                />
-                <span>{t.labelZh}</span>
-              </ActionButton>
-            ))}
-          </div>
-          <Divider />
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-secondary)' }}>
+          <div className="flex items-center justify-between">
+            <span className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
               字号
             </span>
-            <SegmentedControl
-              ariaLabel="全局字号缩放"
-              value={fontScale}
-              onChange={(v) => handleScaleChange(v as FontScaleId)}
-              items={FONT_SCALE_ASSETS.map((s) => ({ id: s.id, label: s.labelZh }))}
-            />
+            <div className="flex items-center gap-1">
+              {FONT_SCALE_ASSETS.map((s) => {
+                const active = fontScale === s.id
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => handleScaleChange(s.id)}
+                    className="cursor-pointer rounded px-1.5 py-0.5 text-[10.5px] transition"
+                    style={{
+                      background: active ? 'var(--accent-subtle)' : 'transparent',
+                      color: active ? 'var(--accent-fg)' : 'var(--text-muted)',
+                      fontWeight: active ? 500 : 400,
+                    }}
+                  >
+                    {s.labelZh}
+                  </button>
+                )
+              })}
+            </div>
           </div>
         </div>
-
-        {/* 分组目录 */}
-        <nav aria-label="基础组件分组" className="space-y-1">
-          {FOUNDATION_GROUPS.map((g) => {
-            const count = getComponentsByGroup(g.id).length
-            const active = g.id === group
-            return (
-              <ActionButton
-                key={g.id}
-                variant={active ? 'default' : 'plain'}
-                tone={active ? 'accent' : 'neutral'}
-                onClick={() => setGroup(g.id)}
-                className="w-full justify-between"
-              >
-                <span>{g.labelZh}</span>
-                <span className="text-[length:var(--type-meta)] opacity-70">{count}</span>
-              </ActionButton>
-            )
-          })}
-        </nav>
       </aside>
 
-      {/* 右侧主画布 */}
-      <ScrollArea className="flex-1 p-5 md:p-8">
-        <div className="mx-auto max-w-4xl space-y-6">
-          <PageHeader
-            eyebrow="Foundation 展厅"
-            title={activeGroup.labelZh}
-            subtitle={activeGroup.descriptionZh}
-            actions={
-              <ActionButton
-                variant="solid"
-                tone="accent"
-                onClick={() => toast(`已切换到「${activeGroup.labelZh}」分组`, 'info')}
-              >
-                <Bell size={14} />
-                触发 Toast
-              </ActionButton>
-            }
-          />
+      {/* 右侧主画布（带 OpenMigo 2.0 径向柔光与稳定阅读宽度） */}
+      <main className="playground-main scrollbar-stable min-h-0 min-w-0 flex-1 overflow-y-auto px-6 py-6 sm:px-10 sm:py-8">
+        <div className="mx-auto w-full max-w-6xl">
+          {/* 统一 2.0 页头 */}
+          <header className="playground-page-header mb-6 flex flex-wrap items-baseline justify-between gap-3 border-b pb-4">
+            <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h1 className="shrink-0 text-[1.05rem] font-semibold tracking-[-0.015em]" style={{ color: 'var(--text-primary)' }}>
+                {primaryTab === 'design-language' ? '设计语言' : '基础组件'}
+              </h1>
+              <p className="min-w-0 truncate text-[11.5px] leading-5" style={{ color: 'var(--text-muted)' }}>
+                {primaryTab === 'design-language'
+                  ? '4 套正式语义主题、色彩阶梯、圆角、层级与动效节拍'
+                  : `${activeGroup.labelZh}（${activeGroupCount} 项）· ${activeGroup.descriptionZh}`}
+              </p>
+            </div>
+            <code className="shrink-0 font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+              {MRCAP_UI_COMPONENTS.length} components · 4 themes · Tailwind v4
+            </code>
+          </header>
 
-          {/* 当前分组登记清单 */}
-          <div className="flex flex-wrap gap-1.5">
-            {groupComponents.map((c) => (
-              <Tag key={c.key} tone="neutral">
-                <span>{c.labelZh}</span>
-                <span className="ml-1 text-[10px] opacity-60">{c.labelEn}</span>
-              </Tag>
-            ))}
-          </div>
-
-          {/* 交互样张区 */}
-          {group === 'buttons' && (
-            <SurfaceCard className="space-y-4 p-5">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <ActionButton variant="solid" tone="accent">主要动作</ActionButton>
-                <ActionButton variant="default" tone="neutral">次要动作</ActionButton>
-                <ActionButton variant="plain" tone="neutral">轻文字动作</ActionButton>
-                <ActionButton variant="default" tone="danger"><Trash2 size={14} />删除</ActionButton>
-                <ActionButton variant="solid" tone="accent" disabled>禁用态</ActionButton>
-              </div>
-              <Divider label="基础按钮与图标按钮" />
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Button tone="accent">确认保存</Button>
-                <Button tone="neutral">取消</Button>
-                <IconButton label="刷新" onClick={() => toast('已刷新', 'success')}><RefreshCw size={15} /></IconButton>
-                <IconButton label="设置"><Settings size={15} /></IconButton>
-                <IconButton label="搜索"><Search size={15} /></IconButton>
-              </div>
-            </SurfaceCard>
-          )}
-
-          {group === 'input-form' && (
-            <SurfaceCard className="space-y-4 p-5">
-              <FormField
-                label="项目名称"
-                required
-                hint="仅使用小写字母与短横线，例如 mrcap-ui"
-                error={textVal.includes(' ') ? '项目名称不能包含空格' : undefined}
-              >
-                {({ controlId, describedBy }) => (
-                  <TextField
-                    id={controlId}
-                    aria-describedby={describedBy}
-                    aria-invalid={textVal.includes(' ')}
-                    value={textVal}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTextVal(e.target.value)}
-                    placeholder="输入名称（输入空格可预览错误态）"
-                  />
-                )}
-              </FormField>
-              <div className="flex flex-wrap items-center gap-6 pt-1">
-                <label className="inline-flex cursor-pointer items-center gap-2 text-[length:var(--type-control)]" style={{ color: 'var(--text-primary)' }}>
-                  <CheckboxField checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-                  <span>启用自动防退化门禁</span>
-                </label>
-                <Switch checked={sw} onChange={setSw} label="自动保存草稿" showLabel />
-              </div>
-            </SurfaceCard>
-          )}
-
-          {group === 'selection' && (
-            <SurfaceCard className="space-y-4 p-5">
-              <div className="grid gap-4 sm:grid-cols-3">
-                <FormField label="主题下拉选择">
-                  <SelectField value={selVal} onChange={(e) => setSelVal(e.target.value)}>
-                    {DESIGN_THEME_ASSETS.map((t) => (
-                      <option key={t.id} value={t.id}>{t.labelZh}</option>
-                    ))}
-                  </SelectField>
-                </FormField>
-                <FormField label="日期选择">
-                  <DateField value={dateVal} onChange={setDateVal} />
-                </FormField>
-                <FormField label="整点时间">
-                  <TimeSelect value={timeVal} onChange={(e) => setTimeVal(e.target.value)} />
-                </FormField>
-              </div>
-              <Divider />
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <TabStrip
-                  activeId={tabVal}
-                  onSelect={setTabVal}
-                  label="示例标签切换"
-                  items={[
-                    { id: 'overview', label: '总览' },
-                    { id: 'tokens', label: '变量' },
-                    { id: 'gate', label: '门禁' },
-                  ]}
-                />
-                <SegmentedControl
-                  value={segVal}
-                  onChange={setSegVal}
-                  ariaLabel="密度选择"
-                  items={[
-                    { id: 'compact', label: '紧凑' },
-                    { id: 'standard', label: '标准' },
-                    { id: 'relaxed', label: '宽松' },
-                  ]}
-                />
-              </div>
-            </SurfaceCard>
-          )}
-
-          {group === 'overlay' && (
-            <SurfaceCard className="space-y-4 p-5">
-              <div className="flex flex-wrap items-center gap-3">
-                <ActionButton variant="solid" tone="accent" onClick={() => setModalOpen(true)}>
-                  打开模态对话框
-                </ActionButton>
-                <Tooltip label="提示浮层只展示纯说明文本" shortcut="⌘K">
-                  <ActionButton variant="default" tone="neutral">悬停看 Tooltip</ActionButton>
-                </Tooltip>
-              </div>
-              <Disclosure summary="展开查看折叠面板内容" defaultOpen variant="card">
-                <p className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
-                  折叠面板使用统一的 --motion-fast 动效，并在 prefers-reduced-motion 下自动停用动画。
-                </p>
-              </Disclosure>
-              <ConfirmPanel
-                title="确认重置主题设置？"
-                description="将恢复为默认「瓷青」浅色主题与标准 15px 字号。"
-                confirmLabel="确认重置"
-                cancelLabel="取消"
-                onConfirm={() => {
-                  handleThemeChange('porcelain-blue')
-                  handleScaleChange('md')
-                  toast('已恢复默认主题与字号', 'success')
-                }}
-                onCancel={() => toast('已取消操作', 'info')}
-              />
-              <PopoverSurface open={false} onClose={() => {}} className="max-w-xs p-3">
-                <p className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
-                  PopoverSurface 统一承载 --dropdown-bg 与 --z-popover 层级。
-                </p>
-              </PopoverSurface>
-              <ModalShell
-                open={modalOpen}
-                onClose={() => setModalOpen(false)}
-                ariaLabel="ModalShell 预览"
-                panelClassName="max-w-md space-y-4 p-5"
-              >
-                <div className="space-y-1">
-                  <h2 className="text-[length:var(--type-title)] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    ModalShell 预览
-                  </h2>
-                  <p className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
-                    桌面端和 Capacitor 移动端共用同一模态容器，自动避让顶部刘海与底部手势区。
-                  </p>
-                </div>
-                <div className="flex justify-end gap-2">
-                  <ActionButton variant="default" tone="neutral" onClick={() => setModalOpen(false)}>关闭</ActionButton>
-                  <ActionButton variant="solid" tone="accent" onClick={() => { setModalOpen(false); toast('操作已确认', 'success') }}>确认</ActionButton>
-                </div>
-              </ModalShell>
-            </SurfaceCard>
-          )}
-
-          {group === 'badge-tag' && (
-            <SurfaceCard className="space-y-4 p-5">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="neutral">默认</Badge>
-                <Badge tone="accent">进行中</Badge>
-                <Badge tone="success">已通过</Badge>
-                <Badge tone="danger">失败</Badge>
-              </div>
-              <Divider label="可移除芯片 Tag" />
-              <div className="flex flex-wrap items-center gap-2">
-                {tags.map((item) => (
-                  <Tag
-                    key={item}
-                    tone="accent"
-                    icon={<Sparkles size={12} />}
-                    onRemove={() => setTags((prev) => prev.filter((t) => t !== item))}
+          {primaryTab === 'design-language' ? (
+            <DesignLanguageView
+              activeTheme={theme}
+              activeScale={fontScale}
+              onSelectTheme={handleThemeChange}
+              onSelectScale={handleScaleChange}
+            />
+          ) : (
+            <div className="space-y-5">
+              {/* 顶部横向 9 组切换（对齐 OpenMigo 2.0 FoundationComponentsPanel） */}
+              <div data-playground-switcher role="tablist" aria-label="基础组件故事分组">
+                {FOUNDATION_GROUPS.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={group === g.id}
+                    onClick={() => setGroup(g.id)}
                   >
-                    {item}
-                  </Tag>
+                    {g.labelZh}
+                  </button>
                 ))}
-                {tags.length < 3 ? (
-                  <ActionButton variant="plain" tone="accent" onClick={() => setTags(['React 19', 'Tailwind v4', 'OpenMigo'])}>
-                    <Plus size={13} />恢复标签
-                  </ActionButton>
-                ) : null}
               </div>
-            </SurfaceCard>
-          )}
 
-          {group === 'state-feedback' && (
-            <div className="space-y-4">
-              <SurfaceCard className="space-y-3 p-5">
-                <InlineNotice tone="info">提示：样式已内置 Tailwind v4 自动扫描指令。</InlineNotice>
-                <InlineNotice tone="success">校验通过：全部 AST 防退化门禁 0 违规。</InlineNotice>
-                <InlineNotice tone="warning">注意：发版 Tag 前请先执行 npm run verify。</InlineNotice>
-                <InlineNotice tone="danger">错误：检测到未受控的原生表单控件。</InlineNotice>
-              </SurfaceCard>
-              <SurfaceCard className="p-5">
-                <ToastPreview
-                  items={[
-                    { id: 1, type: 'success', message: '已保存设置并同步到全部主题' },
-                    { id: 2, type: 'error', message: '网络连接超时，请稍后重试' },
-                  ]}
-                />
-              </SurfaceCard>
-              <EmptyState icon={<Folder size={20} />} title="暂无记录" description="新建第一条内容后将在这里展示。" />
-              <ErrorState title="读取失败" description="无法连接到本地服务。" action={<ActionButton variant="default" tone="neutral">重试</ActionButton>} />
-            </div>
-          )}
-
-          {group === 'loading-progress' && (
-            <SurfaceCard className="space-y-5 p-5">
-              <div className="flex flex-wrap items-center gap-6">
-                <Spinner size="sm" showLabel label="加载中（sm）" />
-                <Spinner size="md" showLabel label="同步中（md）" />
-                <Spinner size="lg" showLabel label="构建中（lg）" />
-              </div>
-              <Divider />
-              <div className="space-y-3">
-                <Progress label="上传进度" value={68} showValue tone="accent" />
-                <Progress label="测试通过率" value={100} showValue tone="success" size="sm" />
-                <Progress label="不确定进度" tone="warning" />
-              </div>
-              <Divider />
-              <div className="flex items-start gap-3">
-                <Skeleton variant="circle" width={40} height={40} />
-                <div className="flex-1 space-y-2">
-                  <Skeleton variant="text" lines={3} />
+              {group === 'buttons' && (
+                <div className="space-y-4">
+                  <StoryBlock
+                    titleZh="文字动作按钮"
+                    titleEn="ActionButton"
+                    description="支持 solid / default / plain 三种视觉权重与 accent / neutral / danger 语义色。"
+                    exportName="ActionButton"
+                  >
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <ActionButton variant="solid" tone="accent">主要动作</ActionButton>
+                      <ActionButton variant="default" tone="neutral">次要动作</ActionButton>
+                      <ActionButton variant="plain" tone="neutral">轻文字动作</ActionButton>
+                      <ActionButton variant="default" tone="danger"><Trash2 size={14} />危险删除</ActionButton>
+                      <ActionButton variant="solid" tone="accent" disabled>禁用态</ActionButton>
+                    </div>
+                  </StoryBlock>
+                  <StoryBlock
+                    titleZh="基础按钮与图标按钮"
+                    titleEn="Button · IconButton"
+                    description="固定操作槽位，busy / hover / disabled 均不引发周围元素抖动。"
+                    exportName="Button, IconButton"
+                  >
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <Button tone="accent">确认保存</Button>
+                      <Button tone="neutral">取消</Button>
+                      <Button tone="danger">重置</Button>
+                      <Button tone="accent" busy>保存</Button>
+                      <Divider orientation="vertical" />
+                      <IconButton label="刷新" onClick={() => toast('已刷新', 'success')}><RefreshCw size={15} /></IconButton>
+                      <IconButton label="设置"><Settings size={15} /></IconButton>
+                      <IconButton label="搜索"><Search size={15} /></IconButton>
+                    </div>
+                  </StoryBlock>
                 </div>
-              </div>
-            </SurfaceCard>
-          )}
+              )}
 
-          {group === 'cards-media' && (
-            <div className="space-y-4">
-              <MetricStrip
-                items={[
-                  { label: '基础组件', value: String(MRCAP_UI_COMPONENTS.length) },
-                  { label: '正式主题', value: '4 套' },
-                  { label: 'AST 门禁规则', value: '9 条' },
-                ]}
-              />
-              <SurfaceCard className="p-5">
-                <p className="text-[length:var(--type-body)]" style={{ color: 'var(--text-primary)' }}>
-                  SurfaceCard 统一使用 --card-bg 与 --radius-card，配合 MetricStrip、MediaGalleryCard 与 ImageViewer 覆盖图文卡片场景。
-                </p>
-              </SurfaceCard>
-            </div>
-          )}
-
-          {group === 'layout-nav' && (
-            <SurfaceCard className="space-y-4 p-5">
-              <DetailHeader backLabel="返回列表" onBack={() => toast('触发返回动作', 'info')} alignReading={false} />
-              <WorkspaceSubtoolbar
-                leading={<span className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>工作区子工具栏（44px 固定高度）</span>}
-                trailing={<ActionButton variant="plain" tone="accent"><Check size={14} />完成</ActionButton>}
-              />
-              <ScrollArea className="h-32 rounded-[var(--radius-md)] border p-3" style={{ borderColor: 'var(--border-subtle)' }}>
-                <div className="space-y-2 text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
-                  {Array.from({ length: 10 }).map((_, idx) => (
-                    <p key={idx}>第 {idx + 1} 行：ScrollArea 自动复用 6px 隐形悬停滚动条与稳定槽位基线。</p>
-                  ))}
+              {group === 'input-form' && (
+                <div className="space-y-4">
+                  <StoryBlock
+                    titleZh="表单字段与输入框"
+                    titleEn="FormField · TextField"
+                    description="自动生成并关联 aria-describedby；输入空格可实时预览错误边线与提示。"
+                    exportName="FormField, TextField"
+                  >
+                    <div className="max-w-md">
+                      <FormField
+                        label="项目标识"
+                        required
+                        hint="仅使用小写字母与短横线，例如 mrcap-ui"
+                        error={textVal.includes(' ') ? '项目标识不能包含空格' : undefined}
+                      >
+                        {({ controlId, describedBy }) => (
+                          <TextField
+                            id={controlId}
+                            aria-describedby={describedBy}
+                            aria-invalid={textVal.includes(' ')}
+                            value={textVal}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTextVal(e.target.value)}
+                            placeholder="输入名称（输入空格可预览错误态）"
+                          />
+                        )}
+                      </FormField>
+                    </div>
+                  </StoryBlock>
+                  <StoryBlock
+                    titleZh="复选框与开关"
+                    titleEn="CheckboxField · Switch"
+                    description="复选框保留原生表单语义，开关提供 role=switch 与固定滑块轨道。"
+                    exportName="CheckboxField, Switch"
+                  >
+                    <div className="flex flex-wrap items-center gap-8">
+                      <label className="inline-flex cursor-pointer items-center gap-2 text-[length:var(--type-control)]" style={{ color: 'var(--text-primary)' }}>
+                        <CheckboxField checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+                        <span>启用自动防退化门禁</span>
+                      </label>
+                      <Switch checked={sw} onChange={setSw} label="自动保存草稿" showLabel />
+                    </div>
+                  </StoryBlock>
                 </div>
-              </ScrollArea>
-            </SurfaceCard>
+              )}
+
+              {group === 'selection' && (
+                <div className="space-y-4">
+                  <StoryBlock
+                    titleZh="下拉、日期与整点时间"
+                    titleEn="SelectField · DateField · TimeSelect"
+                    description="全主题化 Portal 浮层，根治 Windows Chromium / Android WebView 原生蓝底与双箭头问题。"
+                    exportName="SelectField, DateField, TimeSelect"
+                  >
+                    <div className="grid max-w-2xl gap-4 sm:grid-cols-3">
+                      <FormField label="语义主题">
+                        <SelectField value={selVal} onChange={(e) => setSelVal(e.target.value)}>
+                          {DESIGN_THEME_ASSETS.map((t) => (
+                            <option key={t.id} value={t.id}>{t.labelZh}</option>
+                          ))}
+                        </SelectField>
+                      </FormField>
+                      <FormField label="日期选择">
+                        <DateField value={dateVal} onChange={setDateVal} />
+                      </FormField>
+                      <FormField label="整点时间">
+                        <TimeSelect value={timeVal} onChange={(e) => setTimeVal(e.target.value)} />
+                      </FormField>
+                    </div>
+                  </StoryBlock>
+                  <StoryBlock
+                    titleZh="标签切换与分段选择"
+                    titleEn="TabStrip · SegmentedControl"
+                    description="兼顾桌面端紧凑态与移动端响应式触控热区。"
+                    exportName="TabStrip, SegmentedControl"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <TabStrip
+                        activeId={tabVal}
+                        onSelect={setTabVal}
+                        label="示例标签切换"
+                        items={[
+                          { id: 'overview', label: '总览' },
+                          { id: 'tokens', label: '变量' },
+                          { id: 'gate', label: '门禁' },
+                        ]}
+                      />
+                      <SegmentedControl
+                        value={segVal}
+                        onChange={setSegVal}
+                        ariaLabel="密度选择"
+                        items={[
+                          { id: 'compact', label: '紧凑' },
+                          { id: 'standard', label: '标准' },
+                          { id: 'relaxed', label: '宽松' },
+                        ]}
+                      />
+                    </div>
+                  </StoryBlock>
+                </div>
+              )}
+
+              {group === 'overlay' && (
+                <div className="space-y-4">
+                  <StoryBlock
+                    titleZh="模态对话框与提示浮层"
+                    titleEn="ModalShell · Tooltip"
+                    description="Portal 挂载到 --z-modal，支持 Esc 关闭与移动端 safe-area 避让。"
+                    exportName="ModalShell, Tooltip"
+                  >
+                    <div className="flex flex-wrap items-center gap-3">
+                      <ActionButton variant="solid" tone="accent" onClick={() => setModalOpen(true)}>
+                        打开模态对话框
+                      </ActionButton>
+                      <Tooltip label="纯说明提示浮层" shortcut="⌘K">
+                        <ActionButton variant="default" tone="neutral">悬停看 Tooltip</ActionButton>
+                      </Tooltip>
+                    </div>
+                    <ModalShell
+                      open={modalOpen}
+                      onClose={() => setModalOpen(false)}
+                      ariaLabel="ModalShell 预览"
+                      panelClassName="max-w-md space-y-4 p-5"
+                    >
+                      <div className="space-y-1">
+                        <h2 className="text-[length:var(--type-title)] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                          ModalShell 预览
+                        </h2>
+                        <p className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
+                          桌面端与移动端共用同一容器，自动处理安全区与键盘 Esc 关闭。
+                        </p>
+                      </div>
+                      <div className="flex justify-end gap-2">
+                        <ActionButton variant="default" tone="neutral" onClick={() => setModalOpen(false)}>关闭</ActionButton>
+                        <ActionButton variant="solid" tone="accent" onClick={() => { setModalOpen(false); toast('已确认', 'success') }}>确认</ActionButton>
+                      </div>
+                    </ModalShell>
+                  </StoryBlock>
+                  <StoryBlock
+                    titleZh="折叠披露与应用内确认"
+                    titleEn="Disclosure · ConfirmPanel"
+                    description="统一替换原生黑三角 details，高风险确认直接内嵌呈现。"
+                    exportName="Disclosure, ConfirmPanel"
+                  >
+                    <div className="space-y-4">
+                      <Disclosure summary="展开查看折叠面板内容" defaultOpen variant="card">
+                        <p className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
+                          使用 Lucide 旋转箭头与 --motion-fast 过渡，在减少动效模式下自动静止。
+                        </p>
+                      </Disclosure>
+                      <ConfirmPanel
+                        title="确认重置外观为默认瓷青？"
+                        description="会恢复「瓷青」浅色主题与标准 15px 字号。"
+                        confirmLabel="确认重置"
+                        cancelLabel="取消"
+                        onConfirm={() => {
+                          handleThemeChange('porcelain-blue')
+                          handleScaleChange('md')
+                          toast('已恢复默认瓷青主题', 'success')
+                        }}
+                        onCancel={() => toast('已取消', 'info')}
+                      />
+                    </div>
+                  </StoryBlock>
+                </div>
+              )}
+
+              {group === 'badge-tag' && (
+                <StoryBlock
+                  titleZh="状态徽标与可移除标签"
+                  titleEn="Badge · Tag"
+                  description="Badge 用于紧凑状态标记，Tag 支持前置图标与可移除交互。"
+                  exportName="Badge, Tag"
+                >
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge tone="neutral">默认</Badge>
+                      <Badge tone="accent">进行中</Badge>
+                      <Badge tone="success">已通过</Badge>
+                      <Badge tone="danger">失败</Badge>
+                    </div>
+                    <Divider />
+                    <div className="flex flex-wrap items-center gap-2">
+                      {tags.map((item) => (
+                        <Tag
+                          key={item}
+                          tone="accent"
+                          icon={<Sparkles size={12} />}
+                          onRemove={() => setTags((prev) => prev.filter((t) => t !== item))}
+                        >
+                          {item}
+                        </Tag>
+                      ))}
+                      {tags.length < 3 ? (
+                        <ActionButton variant="plain" tone="accent" onClick={() => setTags(['React 19', 'Tailwind v4', 'OpenMigo'])}>
+                          <Plus size={13} />恢复标签
+                        </ActionButton>
+                      ) : null}
+                    </div>
+                  </div>
+                </StoryBlock>
+              )}
+
+              {group === 'state-feedback' && (
+                <div className="space-y-4">
+                  <StoryBlock
+                    titleZh="行内提示条与全局 Toast"
+                    titleEn="InlineNotice · ToastProvider"
+                    description="Toast 支持按字数自适应停留时长、hover 暂停倒计时与四态语义色。"
+                    exportName="InlineNotice, ToastProvider, useToast"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex justify-end">
+                        <ActionButton variant="default" tone="accent" onClick={() => toast('这是一条真实弹出的全局 Toast 通知', 'success')}>
+                          <Bell size={14} />弹出真实 Toast
+                        </ActionButton>
+                      </div>
+                      <InlineNotice tone="info">提示：mrcap-ui/styles.css 已内置 Tailwind v4 自动扫描指令。</InlineNotice>
+                      <InlineNotice tone="success">校验通过：9 条 AST 防退化门禁 0 违规。</InlineNotice>
+                      <InlineNotice tone="warning">注意：发版前请先运行 npm run verify。</InlineNotice>
+                      <InlineNotice tone="danger">错误：检测到未受控的原生表单控件。</InlineNotice>
+                      <Divider />
+                      <ToastPreview
+                        items={[
+                          { id: 1, type: 'success', message: '已保存设置并同步到全部主题' },
+                          { id: 2, type: 'error', message: '网络连接超时，请稍后重试' },
+                        ]}
+                      />
+                    </div>
+                  </StoryBlock>
+                  <StoryBlock
+                    titleZh="空态与错误态"
+                    titleEn="EmptyState · ErrorState"
+                    description="保持全宽贴顶基线，不外套居中大留白容器。"
+                    exportName="EmptyState, ErrorState"
+                  >
+                    <div className="space-y-4">
+                      <EmptyState icon={<Folder size={20} />} title="暂无记录" description="新建第一条内容后将在这里展示。" />
+                      <ErrorState title="读取失败" description="无法连接到本地服务。" action={<ActionButton variant="default" tone="neutral">重试</ActionButton>} />
+                    </div>
+                  </StoryBlock>
+                </div>
+              )}
+
+              {group === 'loading-progress' && (
+                <StoryBlock
+                  titleZh="加载指示器、进度条与骨架屏"
+                  titleEn="Spinner · Progress · Skeleton"
+                  description="全部尊重 prefers-reduced-motion 并内置无障碍语义属性。"
+                  exportName="Spinner, Progress, Skeleton"
+                >
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center gap-6">
+                      <Spinner size="sm" showLabel label="加载中（sm）" />
+                      <Spinner size="md" showLabel label="同步中（md）" />
+                      <Spinner size="lg" showLabel label="构建中（lg）" />
+                    </div>
+                    <Divider />
+                    <div className="max-w-lg space-y-3">
+                      <Progress label="构建进度" value={68} showValue tone="accent" />
+                      <Progress label="门禁通过率" value={100} showValue tone="success" size="sm" />
+                      <Progress label="等待响应" tone="warning" />
+                    </div>
+                    <Divider />
+                    <div className="flex max-w-lg items-start gap-3">
+                      <Skeleton variant="circle" width={40} height={40} />
+                      <div className="flex-1">
+                        <Skeleton variant="text" lines={3} />
+                      </div>
+                    </div>
+                  </div>
+                </StoryBlock>
+              )}
+
+              {group === 'cards-media' && (
+                <StoryBlock
+                  titleZh="指标条与语义卡片"
+                  titleEn="MetricStrip · SurfaceCard"
+                  description="统一卡片圆角、边线与低噪声数据摘要展示。"
+                  exportName="MetricStrip, SurfaceCard"
+                >
+                  <div className="space-y-4">
+                    <MetricStrip
+                      items={[
+                        { label: '基础组件', value: String(MRCAP_UI_COMPONENTS.length) },
+                        { label: '正式主题', value: '4 套' },
+                        { label: 'AST 门禁规则', value: '9 条' },
+                      ]}
+                    />
+                    <SurfaceCard className="p-4">
+                      <p className="text-[length:var(--type-body)]" style={{ color: 'var(--text-primary)' }}>
+                        SurfaceCard 与 MediaGalleryCard、ImageViewer、ImagePreviewImage 共享同一卡片边界与图框预设。
+                      </p>
+                    </SurfaceCard>
+                  </div>
+                </StoryBlock>
+              )}
+
+              {group === 'layout-nav' && (
+                <StoryBlock
+                  titleZh="页面标题、详情顶栏、子工具栏与滚动区"
+                  titleEn="PageHeader · DetailHeader · WorkspaceSubtoolbar · ScrollArea"
+                  description="统一页头文字阶梯、44px 工具条与 6px 隐形悬停滚动条。"
+                  exportName="PageHeader, DetailHeader, WorkspaceSubtoolbar, ScrollArea"
+                >
+                  <div className="space-y-4">
+                    <PageHeader
+                      eyebrow="页面标题示例"
+                      title="文档与资产中心"
+                      subtitle="标题与操作槽自动对齐，窄屏自动换行不挤压。"
+                      actions={<ActionButton variant="default" tone="accent">新建</ActionButton>}
+                    />
+                    <DetailHeader backLabel="返回列表" onBack={() => toast('触发返回动作', 'info')} alignReading={false} />
+                    <WorkspaceSubtoolbar
+                      leading={<span className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>工作区子工具栏（44px 固定高度）</span>}
+                      trailing={<ActionButton variant="plain" tone="accent"><Check size={14} />完成</ActionButton>}
+                    />
+                    <ScrollArea className="h-32 rounded-[var(--radius-md)] border p-3" style={{ borderColor: 'var(--border-subtle)' }}>
+                      <div className="space-y-2 text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
+                        {Array.from({ length: 10 }).map((_, idx) => (
+                          <p key={idx}>第 {idx + 1} 行：ScrollArea 自动复用 6px 隐形悬停滚动条与稳定槽位基线。</p>
+                        ))}
+                      </div>
+                    </ScrollArea>
+                  </div>
+                </StoryBlock>
+              )}
+            </div>
           )}
         </div>
-      </ScrollArea>
+      </main>
     </div>
   )
 }
