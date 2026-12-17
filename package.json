@@ -1,6 +1,6 @@
 {
   "name": "mrcap-ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "瓶盖先生个人 App 工厂的 Foundation UI 组件库、设计 Token、AST 防退化门禁与在线样式展厅（源自 OpenMigo）",
   "license": "MIT",
   "author": "Joshuayang228",
@@ -23,7 +23,10 @@
     },
     "./styles.css": "./styles.css",
     "./startup.js": "./startup.js",
-    "./skills/mrcap-ui.md": "./skills/mrcap-ui.md"
+    "./skills/mrcap-ui.md": "./skills/mrcap-ui.md",
+    "./skills/info-architecture.md": "./skills/info-architecture.md",
+    "./skills/design-taste.md": "./skills/design-taste.md",
+    "./skills/interaction-rules.md": "./skills/interaction-rules.md"
   },
   "files": [
     "dist",

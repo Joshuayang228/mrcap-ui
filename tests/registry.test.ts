@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import * as MrcapUi from '../src/index'
@@ -37,5 +37,16 @@ describe('mrcap-ui 资产注册表与样式契约一致性', () => {
       expect(raw).toContain(zToken)
     }
     expect(stripped).not.toContain('scrollbar-width: thin')
+  })
+
+  it('沉淀的 4 份 AI 设计与信息呈现规范 Skill 文件齐全', () => {
+    for (const file of [
+      'skills/mrcap-ui.md',
+      'skills/info-architecture.md',
+      'skills/design-taste.md',
+      'skills/interaction-rules.md',
+    ]) {
+      expect(existsSync(resolve(file)), `缺少 Skill 文件: ${file}`).toBe(true)
+    }
   })
 })

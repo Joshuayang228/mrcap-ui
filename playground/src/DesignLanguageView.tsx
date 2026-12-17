@@ -1,14 +1,23 @@
 import { useState, type CSSProperties } from 'react'
+import { RotateCcw } from 'lucide-react'
 import {
   ActionButton,
+  CONTENT_LAYOUT,
   DESIGN_THEME_ASSETS,
   FONT_SCALE_ASSETS,
+  IconButton,
+  LAYOUT_CLASSES,
+  LAYOUT_DENSITIES,
+  MEDIA_FRAME_PRESETS,
   Z_INDEX,
+  layoutDensityStyle,
+  readingContentStyle,
   type FontScaleId,
+  type LayoutDensityId,
   type ThemeId,
 } from 'mrcap-ui'
 
-type DesignSubTab = 'themes' | 'colors' | 'radius' | 'motion'
+type DesignSubTab = 'themes' | 'colors' | 'layout' | 'opacity' | 'radius' | 'motion'
 
 const SEMANTIC_COLORS = [
   ['--bg-primary', '主底', '画布与页面背景'],
@@ -54,6 +63,20 @@ export function DesignLanguageView({
 }) {
   const [sub, setSub] = useState<DesignSubTab>('themes')
   const [motionPulse, setMotionPulse] = useState(false)
+  const [alpha, setAlpha] = useState(40)
+  const [densityId, setDensityId] = useState<LayoutDensityId>('standard')
+  const [customGutter, setCustomGutter] = useState<number>(LAYOUT_DENSITIES.standard.gutter)
+  const [customWidth, setCustomWidth] = useState<number>(CONTENT_LAYOUT.readingWidth)
+  const [customSection, setCustomSection] = useState<number>(LAYOUT_DENSITIES.standard.section)
+  const [customCard, setCustomCard] = useState<number>(LAYOUT_DENSITIES.standard.card)
+
+  const applyDensityPreset = (id: LayoutDensityId) => {
+    setDensityId(id)
+    setCustomGutter(LAYOUT_DENSITIES[id].gutter)
+    setCustomWidth(CONTENT_LAYOUT.readingWidth)
+    setCustomSection(LAYOUT_DENSITIES[id].section)
+    setCustomCard(LAYOUT_DENSITIES[id].card)
+  }
 
   return (
     <div className="space-y-6">
@@ -62,6 +85,8 @@ export function DesignLanguageView({
           [
             ['themes', '主题与材质'],
             ['colors', '语义色彩'],
+            ['layout', '布局语言'],
+            ['opacity', '透明度与蒙版'],
             ['radius', '圆角与层级'],
             ['motion', '动效与字号'],
           ] as const
@@ -218,6 +243,208 @@ export function DesignLanguageView({
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {sub === 'layout' && (
+        <div
+          className="space-y-5"
+          style={
+            {
+              ...layoutDensityStyle(densityId),
+              '--layout-gutter-small': `${customGutter}px`,
+              '--layout-gutter-large': `${customGutter}px`,
+              '--layout-block': `${customGutter}px`,
+              '--layout-section': `${customSection}px`,
+              '--layout-card-small': `${customCard}px`,
+              '--layout-card-large': `${customCard}px`,
+            } as CSSProperties
+          }
+        >
+          <div className="playground-story-block space-y-4 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div data-playground-switcher role="tablist" aria-label="布局密度预设">
+                {(Object.entries(LAYOUT_DENSITIES) as [LayoutDensityId, (typeof LAYOUT_DENSITIES)[LayoutDensityId]][]).map(
+                  ([id, preset]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={densityId === id}
+                      onClick={() => applyDensityPreset(id)}
+                    >
+                      {preset.label}
+                    </button>
+                  ),
+                )}
+              </div>
+              <IconButton label="重置布局参数" onClick={() => applyDensityPreset('standard')}>
+                <RotateCcw size={14} />
+              </IconButton>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {(
+                [
+                  ['页面边距', customGutter, 0, 48, setCustomGutter],
+                  ['内容宽度', customWidth, 320, 960, setCustomWidth],
+                  ['区块间距', customSection, 4, 48, setCustomSection],
+                  ['卡片内边距', customCard, 8, 40, setCustomCard],
+                ] as const
+              ).map(([label, val, min, max, setter]) => (
+                <label key={label} className="space-y-1.5 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+                  <div className="flex items-center justify-between">
+                    <span>{label}</span>
+                    <code className="font-mono text-[10.5px]" style={{ color: 'var(--accent-fg)' }}>
+                      {val}px
+                    </code>
+                  </div>
+                  <input
+                    type="range"
+                    min={min}
+                    max={max}
+                    value={val}
+                    onChange={(e) => setter(Number(e.target.value))}
+                    className="w-full accent-[var(--accent-emphasis)]"
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div className="playground-story-block overflow-hidden">
+            <div className={`${LAYOUT_CLASSES.gutter} ${LAYOUT_CLASSES.block}`}>
+              <div className={LAYOUT_CLASSES.section} style={{ ...readingContentStyle(), maxWidth: customWidth }}>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <article
+                    className={`rounded-[var(--radius-md)] border ${LAYOUT_CLASSES.card}`}
+                    style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
+                  >
+                    <h4 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      短正文节奏
+                    </h4>
+                    <p className="mt-1.5 text-[12.5px] leading-6" style={{ color: 'var(--text-secondary)' }}>
+                      同一组内容共享对齐线与间距；留白优先于额外边框。
+                    </p>
+                  </article>
+                  <article
+                    className={`rounded-[var(--radius-md)] border ${LAYOUT_CLASSES.card}`}
+                    style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
+                  >
+                    <h4 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      长正文与阅读限宽
+                    </h4>
+                    <p className="mt-1.5 text-[12.5px] leading-6" style={{ color: 'var(--text-secondary)' }}>
+                      阅读型内容默认控制在 672px 左右，避免超宽屏幕下一行文字过长导致视线折返疲劳。
+                    </p>
+                  </article>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {(
+                    [
+                      ['card', '画廊卡片 4/3'],
+                      ['portrait', '竖卡 3/4'],
+                      ['overview', '宽幅总览 16/9'],
+                    ] as const
+                  ).map(([preset, title]) => (
+                    <div
+                      key={preset}
+                      className="rounded-[var(--radius-md)] border p-3"
+                      style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
+                    >
+                      <div
+                        className="mb-2 flex w-full items-center justify-center rounded-[var(--radius-sm)] text-[11px]"
+                        style={{
+                          aspectRatio: MEDIA_FRAME_PRESETS[preset].aspectRatio,
+                          maxHeight: 110,
+                          background: 'linear-gradient(135deg, var(--accent-subtle), var(--bg-secondary))',
+                          color: 'var(--accent-fg)',
+                        }}
+                      >
+                        {MEDIA_FRAME_PRESETS[preset].aspectRatio}
+                      </div>
+                      <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        {title}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {sub === 'opacity' && (
+        <div className="playground-story-block space-y-5 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                表面透明度与毛玻璃标尺
+              </h3>
+              <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                普通内容保持实面（85%–100%）；透明与毛玻璃只用于浮层和背景分离
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {[15, 40, 80, 96].map((preset) => (
+                <ActionButton
+                  key={preset}
+                  size="sm"
+                  variant={alpha === preset ? 'solid' : 'default'}
+                  tone={alpha === preset ? 'accent' : 'neutral'}
+                  onClick={() => setAlpha(preset)}
+                >
+                  {preset}%
+                </ActionButton>
+              ))}
+            </div>
+          </div>
+
+          <label className="flex items-center gap-4 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
+            <span className="shrink-0">实时调节</span>
+            <input
+              aria-label="表面透明度"
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={alpha}
+              onChange={(e) => setAlpha(Number(e.target.value))}
+              className="min-w-0 flex-1 accent-[var(--accent-emphasis)]"
+            />
+            <output className="w-12 text-right font-mono text-[11.5px] tabular-nums" style={{ color: 'var(--accent-fg)' }}>
+              {alpha}%
+            </output>
+          </label>
+
+          <div
+            className="relative h-64 overflow-hidden rounded-[var(--radius-card)] border"
+            style={{
+              borderColor: 'var(--border-subtle)',
+              background:
+                'radial-gradient(circle at 22% 28%, color-mix(in srgb, var(--accent) 48%, transparent), transparent 46%), radial-gradient(circle at 78% 72%, color-mix(in srgb, var(--success) 42%, transparent), transparent 48%), linear-gradient(135deg, var(--bg-secondary), var(--bg-primary))',
+            }}
+          >
+            <div
+              className="absolute inset-6 flex flex-col items-center justify-center gap-1.5 rounded-[var(--radius-card)] border backdrop-blur-md transition-colors"
+              style={{
+                borderColor: 'var(--border-color)',
+                background: `color-mix(in srgb, var(--card-bg) ${alpha}%, transparent)`,
+              }}
+            >
+              <span className="font-display text-[17px]" style={{ color: 'var(--text-primary)' }}>
+                浮层材质对照 · {alpha}%
+              </span>
+              <span className="text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+                {alpha <= 20
+                  ? '极轻悬浮层：适合画布微光，不适合直接放长正文'
+                  : alpha <= 65
+                    ? '半透浮层：适合工具悬浮胶囊，需配合 backdrop-blur 保证可读'
+                    : '近实面 / 实面：适合卡片、弹窗与阅读区域'}
+              </span>
+            </div>
+          </div>
         </div>
       )}
 
