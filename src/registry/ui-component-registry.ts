@@ -51,13 +51,16 @@ export const MRCAP_UI_COMPONENTS: readonly FoundationComponentRecord[] = [
   { key: 'icon-button', exportName: 'IconButton', labelZh: '图标按钮', labelEn: 'IconButton', group: 'buttons', descriptionZh: '固定命中槽位的图标按钮，hover/active 不改变尺寸。' },
 
   // 输入与表单
-  { key: 'text-field', exportName: 'TextField', labelZh: '输入框', labelEn: 'TextField', group: 'input-form', descriptionZh: '支持单行/多行、outlined 与 embedded 变体及 aria-invalid 错误边线。' },
+  { key: 'text-field', exportName: 'TextField', labelZh: '输入框', labelEn: 'TextField', group: 'input-form', descriptionZh: '2.0 默认 outlined 成品框，支持前置/后置图标、多行与 embedded 嵌入态。' },
   { key: 'form-field', exportName: 'FormField', labelZh: '表单字段', labelEn: 'FormField', group: 'input-form', descriptionZh: '统一包装 label、必填星标、辅助说明与错误提示，自动关联 aria-describedby。' },
-  { key: 'checkbox-field', exportName: 'CheckboxField', labelZh: '复选框', labelEn: 'CheckboxField', group: 'input-form', descriptionZh: '主题化复选框与整行可点击标签。' },
+  { key: 'checkbox-field', exportName: 'CheckboxField', labelZh: '复选框', labelEn: 'CheckboxField', group: 'input-form', descriptionZh: '主题化复选框，支持直接传 label 成组。' },
   { key: 'switch', exportName: 'Switch', labelZh: '开关', labelEn: 'Switch', group: 'input-form', descriptionZh: '具备 role="switch" 语义的即时启停开关。' },
+  { key: 'radio-group', exportName: 'RadioGroup', labelZh: '单选组', labelEn: 'RadioGroup', group: 'input-form', descriptionZh: '支持紧凑行内态与卡片选择态的互斥单选组。' },
+  { key: 'slider', exportName: 'Slider', labelZh: '滑块', labelEn: 'Slider', group: 'input-form', descriptionZh: '带等宽数值读数与单位的主题化连续滑块。' },
 
   // 选择与切换
-  { key: 'select-field', exportName: 'SelectField', labelZh: '下拉选择', labelEn: 'SelectField', group: 'selection', descriptionZh: '可见 combobox 触发器 + Portal 主题化浮层 + sr-only 真 select，根治 Win32/WebView 原生缺陷。' },
+  { key: 'select-field', exportName: 'SelectField', labelZh: '下拉选择', labelEn: 'SelectField', group: 'selection', descriptionZh: '可见 combobox 触发器 + Portal 主题化浮层 + sr-only 真 select。' },
+  { key: 'combobox', exportName: 'Combobox', labelZh: '可搜索选择', labelEn: 'Combobox', group: 'selection', descriptionZh: '支持关键词实时过滤与键盘上下/回车选定的 Portal 下拉框。' },
   { key: 'date-field', exportName: 'DateField', labelZh: '日期选择', labelEn: 'DateField', group: 'selection', descriptionZh: '主题化日期选择器，替代原生 type="date"。' },
   { key: 'time-select', exportName: 'TimeSelect', labelZh: '整点时间', labelEn: 'TimeSelect', group: 'selection', descriptionZh: '按整点/时间槽选择的轻量时间选择器。' },
   { key: 'tab-strip', exportName: 'TabStrip', labelZh: '标签切换', labelEn: 'TabStrip', group: 'selection', descriptionZh: '支持下划线与 surface 两种视觉形态的标签切换条。' },
@@ -65,14 +68,19 @@ export const MRCAP_UI_COMPONENTS: readonly FoundationComponentRecord[] = [
 
   // 浮层与确认
   { key: 'modal-shell', exportName: 'ModalShell', labelZh: '对话框', labelEn: 'ModalShell', group: 'overlay', descriptionZh: 'Portal 模态容器（含 ConfirmDialog），支持 Esc、遮罩关闭控制与移动端安全区。' },
+  { key: 'drawer', exportName: 'Drawer', labelZh: '抽屉与底部弹层', labelEn: 'Drawer', group: 'overlay', descriptionZh: '支持右侧/左侧抽屉与移动端底部 BottomSheet，自动避让安全区。' },
   { key: 'confirm-panel', exportName: 'ConfirmPanel', labelZh: '应用内确认面板', labelEn: 'ConfirmPanel', group: 'overlay', descriptionZh: '可内嵌于页面或弹窗的高风险二次确认面板。' },
   { key: 'popover-surface', exportName: 'PopoverSurface', labelZh: '弹出层', labelEn: 'PopoverSurface', group: 'overlay', descriptionZh: '使用 --dropdown-bg 与 --z-popover 的统一弹出层表面。' },
-  { key: 'tooltip', exportName: 'Tooltip', labelZh: '提示浮层', labelEn: 'Tooltip', group: 'overlay', descriptionZh: '纯信息提示浮层，不承载交互操作。' },
+  { key: 'dropdown-menu', exportName: 'DropdownMenu', labelZh: '下拉菜单', labelEn: 'DropdownMenu', group: 'overlay', descriptionZh: '圆角内缩 2.0 菜单项、支持快捷键与危险项的 Portal 下拉菜单。' },
+  { key: 'context-menu', exportName: 'ContextMenu', labelZh: '右键菜单', labelEn: 'ContextMenu', group: 'overlay', descriptionZh: '右键触发、自动防视口溢出的 Portal 上下文菜单。' },
+  { key: 'command-palette', exportName: 'CommandPalette', labelZh: '命令面板', labelEn: 'CommandPalette', group: 'overlay', descriptionZh: '⌘K 全局搜索与快捷动作执行面板，支持中文 IME 保护。' },
+  { key: 'tooltip', exportName: 'Tooltip', labelZh: '提示浮层', labelEn: 'Tooltip', group: 'overlay', descriptionZh: '纯信息提示浮层（含 Kbd 快捷键胶囊），不承载交互操作。' },
   { key: 'disclosure', exportName: 'Disclosure', labelZh: '折叠展开', labelEn: 'Disclosure', group: 'overlay', descriptionZh: '带平滑动效的可折叠信息区块。' },
 
   // 徽标与标签
-  { key: 'badge', exportName: 'Badge', labelZh: '徽标', labelEn: 'Badge', group: 'badge-tag', descriptionZh: '紧凑状态与计数徽标。' },
+  { key: 'badge', exportName: 'Badge', labelZh: '徽标', labelEn: 'Badge', group: 'badge-tag', descriptionZh: '支持 5 种语义色的紧凑状态徽标。' },
   { key: 'tag', exportName: 'Tag', labelZh: '标签', labelEn: 'Tag', group: 'badge-tag', descriptionZh: '语义分类标签与可移除芯片。' },
+  { key: 'avatar', exportName: 'Avatar', labelZh: '头像', labelEn: 'Avatar', group: 'badge-tag', descriptionZh: '图片失败自动回退首字的语义头像，支持 5 档尺寸与在线状态点。' },
 
   // 状态与反馈
   { key: 'empty-state', exportName: 'EmptyState', labelZh: '空态', labelEn: 'EmptyState', group: 'state-feedback', descriptionZh: '全宽贴顶基线的空状态展示组件。' },
@@ -88,6 +96,7 @@ export const MRCAP_UI_COMPONENTS: readonly FoundationComponentRecord[] = [
 
   // 卡片与媒体
   { key: 'surface-card', exportName: 'SurfaceCard', labelZh: '卡片', labelEn: 'SurfaceCard', group: 'cards-media', descriptionZh: '使用 --card-bg 与 --radius-card 的语义容器卡。' },
+  { key: 'data-table', exportName: 'DataTable', labelZh: '数据表格', labelEn: 'DataTable', group: 'cards-media', descriptionZh: '遵循单层白卡、表头不折行、无竖线网格的轻量表格。' },
   { key: 'media-gallery-card', exportName: 'MediaGalleryCard', labelZh: '媒体画廊卡片', labelEn: 'MediaGalleryCard', group: 'cards-media', descriptionZh: '统一图文画廊展示卡，配合 MEDIA_FRAME_PRESETS 使用。' },
   { key: 'metric-strip', exportName: 'MetricStrip', labelZh: '指标条', labelEn: 'MetricStrip', group: 'cards-media', descriptionZh: '紧凑横向关键指标摘要条。' },
   { key: 'image-viewer', exportName: 'ImageViewer', labelZh: '图片预览器', labelEn: 'ImageViewer', group: 'cards-media', descriptionZh: '支持缩放与键盘关闭的全屏图片查看器。' },
@@ -98,6 +107,7 @@ export const MRCAP_UI_COMPONENTS: readonly FoundationComponentRecord[] = [
   { key: 'detail-header', exportName: 'DetailHeader', labelZh: '详情顶栏', labelEn: 'DetailHeader', group: 'layout-nav', descriptionZh: '与正文左边界对齐的详情页返回顶栏。' },
   { key: 'scroll-area', exportName: 'ScrollArea', labelZh: '滚动区域', labelEn: 'ScrollArea', group: 'layout-nav', descriptionZh: '复用 6px 悬停隐形滚动条与稳定槽位基线的滚动容器。' },
   { key: 'divider', exportName: 'Divider', labelZh: '分隔线', labelEn: 'Divider', group: 'layout-nav', descriptionZh: '消费 --border-subtle 的水平/垂直分隔线。' },
+  { key: 'resize-handle', exportName: 'ResizeHandle', labelZh: '分栏拖拽', labelEn: 'ResizeHandle', group: 'layout-nav', descriptionZh: '隐形细热区、支持指针捕获的水平/垂直分栏拖拽手柄。' },
   { key: 'workspace-subtoolbar', exportName: 'WorkspaceSubtoolbar', labelZh: '工作区子工具栏', labelEn: 'WorkspaceSubtoolbar', group: 'layout-nav', descriptionZh: '44px 固定高度的轻量二级工具栏。' },
   { key: 'workspace-tool-menu', exportName: 'WorkspaceToolMenu', labelZh: '工作区工具菜单', labelEn: 'WorkspaceToolMenu', group: 'layout-nav', descriptionZh: '基于 PopoverSurface 的统一工作区下拉动作菜单。' },
   { key: 'use-surface-theme', exportName: 'useSurfaceTheme', labelZh: '表面主题钩子', labelEn: 'useSurfaceTheme', group: 'layout-nav', descriptionZh: '响应式读取当前根节点语义主题与明暗状态的 Hook。' },

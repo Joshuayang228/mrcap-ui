@@ -23,6 +23,21 @@ interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  */
 declare const ActionButton: react.ForwardRefExoticComponent<ActionButtonProps & react.RefAttributes<HTMLButtonElement>>;
 
+type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+type AvatarStatus = 'online' | 'busy' | 'offline';
+interface AvatarProps {
+    src?: string | null;
+    name: string;
+    size?: AvatarSize;
+    status?: AvatarStatus;
+    className?: string;
+}
+/**
+ * 统一头像组件（Avatar · 2.0）。
+ * 图片加载失败或未传 `src` 时自动回退为语义强调浅底首字头像，可选在线状态点。
+ */
+declare function Avatar({ src, name, size, status, className }: AvatarProps): react.JSX.Element;
+
 type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
 interface BadgeProps {
     children: ReactNode;
@@ -53,6 +68,53 @@ interface CheckboxFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
  */
 declare const CheckboxField: react.ForwardRefExoticComponent<CheckboxFieldProps & react.RefAttributes<HTMLInputElement>>;
 
+interface ComboboxOption {
+    value: string;
+    label: string;
+    description?: string;
+    disabled?: boolean;
+}
+interface ComboboxProps {
+    options: readonly ComboboxOption[];
+    value: string;
+    onChange: (value: string) => void;
+    placeholder?: string;
+    searchPlaceholder?: string;
+    emptyText?: string;
+    disabled?: boolean;
+    ariaLabel?: string;
+    className?: string;
+}
+/**
+ * 可搜索下拉选择框（Combobox · 2.0）。
+ * 适用于选项超过 8 项需要实时搜索过滤的场景，使用 Portal 挂载到 `--z-overlay-select`，支持键盘上下与回车选定。
+ */
+declare function Combobox({ options, value, onChange, placeholder, searchPlaceholder, emptyText, disabled, ariaLabel, className, }: ComboboxProps): react.JSX.Element;
+
+interface CommandPaletteItem {
+    id: string;
+    label: string;
+    group?: string;
+    description?: string;
+    icon?: ReactNode;
+    shortcut?: string;
+    keywords?: string[];
+    onSelect: () => void;
+}
+interface CommandPaletteProps {
+    open: boolean;
+    onClose: () => void;
+    items: readonly CommandPaletteItem[];
+    placeholder?: string;
+    emptyText?: string;
+    ariaLabel?: string;
+}
+/**
+ * 全局命令面板（CommandPalette · ⌘K）。
+ * 复用 ModalShell 层级与 Esc 关闭行为，支持关键词模糊过滤、上下方向键导航与回车执行（带中文 IME 保护）。
+ */
+declare function CommandPalette({ open, onClose, items, placeholder, emptyText, ariaLabel, }: CommandPaletteProps): react.JSX.Element;
+
 interface ConfirmPanelProps {
     title: string;
     description: string;
@@ -69,6 +131,67 @@ interface ConfirmPanelProps {
  * Constraint: the panel must not call browser dialogs or change layout when pending; both action slots remain reserved.
  */
 declare function ConfirmPanel({ title, description, confirmLabel, cancelLabel, busy, icon, onConfirm, onCancel }: ConfirmPanelProps): react.JSX.Element;
+
+interface DropdownMenuItem {
+    id: string;
+    label: string;
+    icon?: ReactNode;
+    shortcut?: string;
+    tone?: 'default' | 'danger';
+    disabled?: boolean;
+    dividerBefore?: boolean;
+    onSelect: () => void;
+}
+interface DropdownMenuProps {
+    trigger: ReactNode;
+    items: readonly DropdownMenuItem[];
+    align?: 'start' | 'end';
+    width?: number;
+    className?: string;
+}
+/**
+ * 统一 2.0 下拉菜单（DropdownMenu）。
+ *
+ * 背景：业务页经常手写 `absolute` 菜单导致被 `overflow-hidden` 裁切或贴边溢出。
+ * 设计意图：经 Portal 挂载到 `--z-popover`，使用 2.0 圆角内缩菜单项（`p-1` + `rounded-md`），
+ *           自动按视口边界翻转并支持点击外部与 Escape 关闭。
+ */
+declare function DropdownMenu({ trigger, items, align, width, className, }: DropdownMenuProps): react.JSX.Element;
+
+interface ContextMenuProps {
+    items: readonly DropdownMenuItem[];
+    children: ReactNode;
+    width?: number;
+    className?: string;
+}
+/**
+ * 统一 2.0 右键菜单（ContextMenu）。
+ * 右键触发后经 Portal 挂载到 `--z-popover`，自动避开视口右/底边缘防截断。
+ */
+declare function ContextMenu({ items, children, width, className, }: ContextMenuProps): react.JSX.Element;
+
+interface DataTableColumn<T> {
+    key: string;
+    header: ReactNode;
+    align?: 'left' | 'right' | 'center';
+    width?: string | number;
+    render: (row: T, index: number) => ReactNode;
+}
+interface DataTableProps<T> {
+    columns: readonly DataTableColumn<T>[];
+    data: readonly T[];
+    getRowKey: (row: T, index: number) => string;
+    onRowClick?: (row: T, index: number) => void;
+    emptyTitle?: string;
+    emptyDescription?: string;
+    compact?: boolean;
+    className?: string;
+}
+/**
+ * 统一轻量数据表格（DataTable · 2.0）。
+ * 遵循单层白卡 + 轻横线、表头 `whitespace-nowrap` 防竖排折行、无多余竖线网格原则。
+ */
+declare function DataTable<T>({ columns, data, getRowKey, onRowClick, emptyTitle, emptyDescription, compact, className, }: DataTableProps<T>): react.JSX.Element;
 
 /**
  * Foundation 主题化日期选择控件（DateField）。
@@ -156,6 +279,29 @@ interface DividerProps {
  * 统一消费 `--border-subtle`，避免手写裸 `divide-y` / `border` 在 Tailwind v4 下出现黑线。
  */
 declare function Divider({ orientation, label, className, }: DividerProps): react.JSX.Element;
+
+type DrawerSide = 'right' | 'left' | 'bottom';
+interface DrawerProps {
+    open: boolean;
+    onClose: () => void;
+    side?: DrawerSide;
+    title?: ReactNode;
+    description?: ReactNode;
+    footer?: ReactNode;
+    closeOnBackdrop?: boolean;
+    closeOnEscape?: boolean;
+    widthClassName?: string;
+    ariaLabel?: string;
+    children: ReactNode;
+}
+/**
+ * 统一抽屉与移动端底部 BottomSheet（Drawer · 2.0）。
+ *
+ * 背景：桌面端侧滑详情与移动端底部操作面板共用同一模态遮罩与安全区机制。
+ * 设计意图：通过 `side="right" | "left" | "bottom"` 一套原语覆盖三端场景，挂载于 `--z-drawer`，
+ *           自动避让 `env(safe-area-inset-top / bottom)`。
+ */
+declare function Drawer({ open, onClose, side, title, description, footer, closeOnBackdrop, closeOnEscape, widthClassName, ariaLabel, children, }: DrawerProps): react.ReactPortal | null;
 
 interface EmptyStateProps {
     title: string;
@@ -532,6 +678,39 @@ interface ProgressProps {
  */
 declare function Progress({ value, max, label, showValue, tone, size, className, }: ProgressProps): react.JSX.Element;
 
+interface RadioGroupOption<T extends string = string> {
+    value: T;
+    label: ReactNode;
+    description?: ReactNode;
+    disabled?: boolean;
+}
+interface RadioGroupProps<T extends string = string> {
+    options: readonly RadioGroupOption<T>[];
+    value: T;
+    onChange: (value: T) => void;
+    variant?: 'inline' | 'cards';
+    ariaLabel?: string;
+    className?: string;
+}
+/**
+ * 统一单选组（RadioGroup · 2.0）。
+ * 适用于 2–4 个互斥选项：支持紧凑行内态（`inline`）与带说明的卡片选择态（`cards`）。
+ */
+declare function RadioGroup<T extends string = string>({ options, value, onChange, variant, ariaLabel, className, }: RadioGroupProps<T>): react.JSX.Element;
+
+interface ResizeHandleProps {
+    orientation?: 'vertical' | 'horizontal';
+    onResize: (deltaPx: number) => void;
+    onResizeEnd?: () => void;
+    ariaLabel?: string;
+    className?: string;
+}
+/**
+ * 统一分栏拖拽手柄（ResizeHandle）。
+ * 平时保持极细隐形热区，悬停或拖拽时柔和显色，支持指针捕获保证快速拖拽不脱手。
+ */
+declare function ResizeHandle({ orientation, onResize, onResizeEnd, ariaLabel, className, }: ResizeHandleProps): react.JSX.Element;
+
 interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
     /** 是否保留稳定滚动条槽位，避免内容长度变化引起布局抖动 */
     stableGutter?: boolean;
@@ -581,6 +760,24 @@ interface SkeletonProps {
  * 使用语义次级底色混合，适配全部 4 套深浅主题，无外部动画依赖。
  */
 declare function Skeleton({ variant, width, height, lines, className, style, }: SkeletonProps): react.JSX.Element;
+
+interface SliderProps {
+    value: number;
+    onChange: (value: number) => void;
+    min?: number;
+    max?: number;
+    step?: number;
+    label?: string;
+    unit?: string;
+    showValue?: boolean;
+    disabled?: boolean;
+    className?: string;
+}
+/**
+ * 统一主题化滑块（Slider · 2.0）。
+ * 自动关联 label、等宽数值读数与主题强调色，适用于透明度、语速、温度等连续数值调节。
+ */
+declare function Slider({ value, onChange, min, max, step, label, unit, showValue, disabled, className, }: SliderProps): react.JSX.Element;
 
 type SpinnerSize = 'sm' | 'md' | 'lg';
 interface SpinnerProps {
@@ -1126,4 +1323,4 @@ declare const FOUNDATION_GROUPS: readonly FoundationGroupDefinition[];
 declare const MRCAP_UI_COMPONENTS: readonly FoundationComponentRecord[];
 declare function getComponentsByGroup(groupId: FoundationGroupId): readonly FoundationComponentRecord[];
 
-export { ActionButton, type ActionButtonProps, type ActionButtonSize, type ActionButtonTone, type ActionButtonVariant, type AnchorRectLike, Badge, type BadgeProps, type BadgeTone, Button, type ButtonProps, type ButtonTone, CONTENT_LAYOUT, type CalendarCell, CheckboxField, type CheckboxFieldProps, ConfirmDialog, type ConfirmDialogProps, type ConfirmDialogTone, ConfirmPanel, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DateField, type DateFieldProps, type DesignThemeAsset, type DesignTokenGroup, DetailHeader, type DetailHeaderProps, Disclosure, type DisclosureProps, Divider, type DividerProps, EmptyState, ErrorBoundary, type ErrorBoundaryProps, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FloatingMenuItem, type FontScaleAsset, type FontScaleId, FormField, type FormFieldProps, type FoundationComponentRecord, type FoundationGroupDefinition, type FoundationGroupId, IconButton, ImagePreviewImage, ImageViewer, type ImageViewerItem, InlineNotice, type InlineNoticeTone, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, type LayoutDensityId, type LayoutProfileId, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, type MediaFramePreset, MediaGalleryCard, type MediaGalleryCardProps, MediaSceneBanner, type MediaSceneBannerProps, MetricStrip, type MetricStripItem, type MetricStripProps, type MetricStripTone, type MetricStripVariant, ModalShell, PageHeader, type PageHeaderProps, type ParsedIsoDate, type PopoverPlacement, PopoverSurface, Progress, type ProgressProps, type ProgressTone, RootErrorBoundary, SPACING, ScrollArea, type ScrollAreaProps, SegmentedControl, type SegmentedControlItem, SelectField, Skeleton, type SkeletonProps, type SkeletonVariant, Spinner, type SpinnerProps, type SpinnerSize, SurfaceCard, type SurfaceCardPadding, type SurfaceCardProps, type SurfaceTheme, Switch, SwitchTrack, TabStrip, type TabStripItem, Tag, type TagProps, type TagTone, TextField, type TextFieldAppearance, type TextFieldProps, type ThemeId, TimeSelect, type TimeSelectProps, ToastBubble, type ToastItem, type ToastOptions, ToastPreview, type ToastPreviewItem, ToastProvider, type ToastType, Tooltip, type ViewportPreferredSide, type ViewportSafePositionOptions, WorkspaceSubtoolbar, type WorkspaceSubtoolbarAnnotateAction, type WorkspaceSubtoolbarCopyAction, type WorkspaceSubtoolbarProps, type WorkspaceSubtoolbarSaveAction, WorkspaceToolMenu, type WorkspaceToolMenuItem, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };
+export { ActionButton, type ActionButtonProps, type ActionButtonSize, type ActionButtonTone, type ActionButtonVariant, type AnchorRectLike, Avatar, type AvatarProps, type AvatarSize, type AvatarStatus, Badge, type BadgeProps, type BadgeTone, Button, type ButtonProps, type ButtonTone, CONTENT_LAYOUT, type CalendarCell, CheckboxField, type CheckboxFieldProps, Combobox, type ComboboxOption, type ComboboxProps, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmDialog, type ConfirmDialogProps, type ConfirmDialogTone, ConfirmPanel, ContextMenu, type ContextMenuProps, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, type DataTableColumn, type DataTableProps, DateField, type DateFieldProps, type DesignThemeAsset, type DesignTokenGroup, DetailHeader, type DetailHeaderProps, Disclosure, type DisclosureProps, Divider, type DividerProps, Drawer, type DrawerProps, type DrawerSide, DropdownMenu, type DropdownMenuItem, type DropdownMenuProps, EmptyState, ErrorBoundary, type ErrorBoundaryProps, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FloatingMenuItem, type FontScaleAsset, type FontScaleId, FormField, type FormFieldProps, type FoundationComponentRecord, type FoundationGroupDefinition, type FoundationGroupId, IconButton, ImagePreviewImage, ImageViewer, type ImageViewerItem, InlineNotice, type InlineNoticeTone, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, type LayoutDensityId, type LayoutProfileId, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, type MediaFramePreset, MediaGalleryCard, type MediaGalleryCardProps, MediaSceneBanner, type MediaSceneBannerProps, MetricStrip, type MetricStripItem, type MetricStripProps, type MetricStripTone, type MetricStripVariant, ModalShell, PageHeader, type PageHeaderProps, type ParsedIsoDate, type PopoverPlacement, PopoverSurface, Progress, type ProgressProps, type ProgressTone, RadioGroup, type RadioGroupOption, type RadioGroupProps, ResizeHandle, type ResizeHandleProps, RootErrorBoundary, SPACING, ScrollArea, type ScrollAreaProps, SegmentedControl, type SegmentedControlItem, SelectField, Skeleton, type SkeletonProps, type SkeletonVariant, Slider, type SliderProps, Spinner, type SpinnerProps, type SpinnerSize, SurfaceCard, type SurfaceCardPadding, type SurfaceCardProps, type SurfaceTheme, Switch, SwitchTrack, TabStrip, type TabStripItem, Tag, type TagProps, type TagTone, TextField, type TextFieldAppearance, type TextFieldProps, type ThemeId, TimeSelect, type TimeSelectProps, ToastBubble, type ToastItem, type ToastOptions, ToastPreview, type ToastPreviewItem, ToastProvider, type ToastType, Tooltip, type ViewportPreferredSide, type ViewportSafePositionOptions, WorkspaceSubtoolbar, type WorkspaceSubtoolbarAnnotateAction, type WorkspaceSubtoolbarCopyAction, type WorkspaceSubtoolbarProps, type WorkspaceSubtoolbarSaveAction, WorkspaceToolMenu, type WorkspaceToolMenuItem, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };

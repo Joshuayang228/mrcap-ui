@@ -2,17 +2,25 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import {
   ActionButton,
+  Avatar,
   Badge,
   CheckboxField,
+  Combobox,
+  CommandPalette,
+  DataTable,
   Divider,
+  Drawer,
+  DropdownMenu,
   ErrorBoundary,
   FormField,
   ModalShell,
   PageHeader,
   Progress,
+  RadioGroup,
   ScrollArea,
   SelectField,
   Skeleton,
+  Slider,
   Spinner,
   Tag,
   TextField,
@@ -137,5 +145,70 @@ describe('mrcap-ui 核心组件渲染与交互', () => {
     const busyBtn = screen.getByRole('button')
     expect(busyBtn.hasAttribute('disabled')).toBe(true)
     expect(busyBtn.textContent).toContain('保存中')
+  })
+
+  it('v0.3.0 新增 10 组件（DropdownMenu / Combobox / CommandPalette / Drawer / Avatar / RadioGroup / Slider / DataTable）正常交互', () => {
+    const onMenuSelect = vi.fn()
+    const onComboChange = vi.fn()
+    const onRadioChange = vi.fn()
+    const onSliderChange = vi.fn()
+    const onCmdSelect = vi.fn()
+    const onDrawerClose = vi.fn()
+
+    render(
+      <div>
+        <DropdownMenu
+          trigger={<ActionButton>更多操作</ActionButton>}
+          items={[{ id: 'a', label: '复制链接', onSelect: onMenuSelect }]}
+        />
+        <Combobox
+          ariaLabel="选择框架"
+          value="react"
+          onChange={onComboChange}
+          options={[
+            { value: 'react', label: 'React 19' },
+            { value: 'vite', label: 'Vite 6' },
+          ]}
+        />
+        <Avatar name="瓶盖先生" status="online" />
+        <RadioGroup
+          ariaLabel="部署方式"
+          value="local"
+          onChange={onRadioChange}
+          options={[
+            { value: 'local', label: '本地' },
+            { value: 'cloud', label: '云端' },
+          ]}
+        />
+        <Slider label="音量" value={50} onChange={onSliderChange} unit="%" />
+        <DataTable
+          columns={[{ key: 'name', header: '名称', render: (r) => r.name }]}
+          data={[{ id: '1', name: 'OpenMigo' }]}
+          getRowKey={(r) => r.id}
+        />
+        <CommandPalette
+          open
+          onClose={() => {}}
+          items={[{ id: 'new', label: '新建项目', onSelect: onCmdSelect }]}
+        />
+        <Drawer open onClose={onDrawerClose} side="bottom" title="底部抽屉">
+          抽屉内容
+        </Drawer>
+      </div>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: '更多操作' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: '复制链接' }))
+    expect(onMenuSelect).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('combobox', { name: '选择框架' }))
+    fireEvent.click(screen.getByRole('option', { name: 'Vite 6' }))
+    expect(onComboChange).toHaveBeenCalledWith('vite')
+
+    fireEvent.click(screen.getByLabelText('云端'))
+    expect(onRadioChange).toHaveBeenCalledWith('cloud')
+
+    expect(screen.getByText('OpenMigo')).toBeTruthy()
+    expect(screen.getByText('抽屉内容')).toBeTruthy()
   })
 })

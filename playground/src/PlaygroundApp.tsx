@@ -1,11 +1,16 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import {
   Bell,
   Blocks,
   BookOpen,
   Check,
+  ChevronDown,
+  Command,
+  Copy,
   Folder,
+  MoreHorizontal,
   Palette,
+  PanelRight,
   Plus,
   RefreshCw,
   Search,
@@ -15,15 +20,23 @@ import {
 } from 'lucide-react'
 import {
   ActionButton,
+  Avatar,
   Badge,
   Button,
   CheckboxField,
+  Combobox,
+  CommandPalette,
+  ConfirmDialog,
   ConfirmPanel,
+  ContextMenu,
+  DataTable,
   DateField,
   DESIGN_THEME_ASSETS,
   DetailHeader,
   Disclosure,
   Divider,
+  Drawer,
+  DropdownMenu,
   EmptyState,
   ErrorState,
   FONT_SCALE_ASSETS,
@@ -31,16 +44,20 @@ import {
   FOUNDATION_GROUPS,
   getComponentsByGroup,
   IconButton,
+  ImagePreviewImage,
   InlineNotice,
   MetricStrip,
   ModalShell,
   MRCAP_UI_COMPONENTS,
   PageHeader,
   Progress,
+  RadioGroup,
+  ResizeHandle,
   ScrollArea,
   SegmentedControl,
   SelectField,
   Skeleton,
+  Slider,
   Spinner,
   SurfaceCard,
   Switch,
@@ -50,6 +67,7 @@ import {
   TimeSelect,
   ToastPreview,
   Tooltip,
+  useSurfaceTheme,
   useToast,
   WorkspaceSubtoolbar,
   applyMrcapFontScale,
@@ -117,7 +135,16 @@ export function PlaygroundApp() {
   const [tabVal, setTabVal] = useState('overview')
   const [segVal, setSegVal] = useState('standard')
   const [modalOpen, setModalOpen] = useState(false)
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
+  const [drawerSide, setDrawerSide] = useState<'right' | 'bottom' | null>(null)
+  const [cmdOpen, setCmdOpen] = useState(false)
+  const [comboVal, setComboVal] = useState('mrcap-ui')
+  const [radioVal, setRadioVal] = useState('local')
+  const [sliderVal, setSliderVal] = useState(72)
+  const [splitLeftPx, setSplitLeftPx] = useState(200)
   const [tags, setTags] = useState(['React 19', 'Tailwind v4', 'OpenMigo'])
+  const rootRef = useRef<HTMLDivElement>(null)
+  const surfaceTheme = useSurfaceTheme(rootRef)
 
   const handleThemeChange = (next: ThemeId) => {
     setTheme(next)
@@ -133,7 +160,7 @@ export function PlaygroundApp() {
   const activeGroupCount = getComponentsByGroup(group).length
 
   return (
-    <div className="flex h-dvh min-h-0 w-full flex-col md:flex-row">
+    <div ref={rootRef} className="flex h-dvh min-h-0 w-full flex-col md:flex-row">
       {/* 左侧轻盈一级导航（对齐 OpenMigo 2.0 PlaygroundShell） */}
       <aside
         className="playground-nav scrollbar-hover flex w-full shrink-0 flex-col justify-between border-b px-3 py-4 md:w-[220px] md:border-r md:border-b-0"
@@ -146,7 +173,7 @@ export function PlaygroundApp() {
               mrcap-ui
             </span>
             <span className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
-              v0.2.1
+              v0.3.0
             </span>
           </div>
 
@@ -382,15 +409,31 @@ export function PlaygroundApp() {
                     </div>
                   </StoryBlock>
                   <StoryBlock
-                    titleZh="复选框与开关"
-                    titleEn="CheckboxField · Switch"
-                    description="CheckboxField 支持直接传 label 一行成组；Switch 提供 role=switch 与固定滑块轨道。"
-                    exportName="CheckboxField, Switch"
+                    titleZh="复选框、开关、单选组与滑块"
+                    titleEn="CheckboxField · Switch · RadioGroup · Slider"
+                    description="二值即生效用 Switch，多选用 CheckboxField，≤4 项互斥用 RadioGroup，连续数值用 Slider。"
+                    exportName="CheckboxField, Switch, RadioGroup, Slider"
                   >
-                    <div className="flex flex-wrap items-center gap-8">
-                      <CheckboxField checked={checked} onChange={(e) => setChecked(e.target.checked)} label="启用自动防退化门禁" />
-                      <CheckboxField checked={false} disabled onChange={() => {}} label="禁用复选框" />
-                      <Switch checked={sw} onChange={setSw} label="自动保存草稿" showLabel />
+                    <div className="space-y-5">
+                      <div className="flex flex-wrap items-center gap-8">
+                        <CheckboxField checked={checked} onChange={(e) => setChecked(e.target.checked)} label="启用自动防退化门禁" />
+                        <CheckboxField checked={false} disabled onChange={() => {}} label="禁用复选框" />
+                        <Switch checked={sw} onChange={setSw} label="自动保存草稿" showLabel />
+                      </div>
+                      <Divider />
+                      <RadioGroup
+                        variant="cards"
+                        ariaLabel="运行模式"
+                        value={radioVal}
+                        onChange={setRadioVal}
+                        options={[
+                          { value: 'local', label: '本地优先', description: '数据保存在本机 SQLite，零延迟离线可用' },
+                          { value: 'cloud', label: '云端同步', description: '多端自动加密同步，适合跨设备切换' },
+                        ]}
+                      />
+                      <div className="max-w-md">
+                        <Slider label="语音播报语速" value={sliderVal} onChange={setSliderVal} min={50} max={150} step={5} unit="%" />
+                      </div>
                     </div>
                   </StoryBlock>
                 </div>
@@ -399,18 +442,31 @@ export function PlaygroundApp() {
               {group === 'selection' && (
                 <div className="space-y-4">
                   <StoryBlock
-                    titleZh="下拉、日期与整点时间"
-                    titleEn="SelectField · DateField · TimeSelect"
-                    description="全主题化 Portal 浮层，根治 Windows Chromium / Android WebView 原生蓝底与双箭头问题。"
-                    exportName="SelectField, DateField, TimeSelect"
+                    titleZh="下拉、可搜索选择、日期与整点时间"
+                    titleEn="SelectField · Combobox · DateField · TimeSelect"
+                    description="全主题化 Portal 浮层，天然等高对齐；选项较多时优先使用带关键词过滤的 Combobox。"
+                    exportName="SelectField, Combobox, DateField, TimeSelect"
                   >
-                    <div className="grid max-w-2xl gap-4 sm:grid-cols-3">
+                    <div className="grid max-w-3xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
                       <FormField label="语义主题">
                         <SelectField value={selVal} onChange={(e) => setSelVal(e.target.value)}>
                           {DESIGN_THEME_ASSETS.map((t) => (
                             <option key={t.id} value={t.id}>{t.labelZh}</option>
                           ))}
                         </SelectField>
+                      </FormField>
+                      <FormField label="可搜索选择">
+                        <Combobox
+                          ariaLabel="选择仓库"
+                          value={comboVal}
+                          onChange={setComboVal}
+                          options={[
+                            { value: 'mrcap-ui', label: 'mrcap-ui', description: '前端 Foundation 中台' },
+                            { value: 'openmigo', label: 'OpenMigo', description: '开源桌面 AI 伙伴' },
+                            { value: 'scene-speak', label: 'SceneSpeak', description: '场景口语成长系统' },
+                            { value: 'aithoughts', label: 'AIthoughts.cn', description: '瓶盖先生个人站点' },
+                          ]}
+                        />
                       </FormField>
                       <FormField label="日期选择">
                         <DateField value={dateVal} onChange={setDateVal} />
@@ -455,17 +511,29 @@ export function PlaygroundApp() {
               {group === 'overlay' && (
                 <div className="space-y-4">
                   <StoryBlock
-                    titleZh="模态对话框与提示浮层"
-                    titleEn="ModalShell · Tooltip"
-                    description="Portal 挂载到 --z-modal，支持 Esc 关闭与移动端 safe-area 避让。"
-                    exportName="ModalShell, Tooltip"
+                    titleZh="模态框、抽屉（含底部 BottomSheet）与命令面板"
+                    titleEn="ModalShell · ConfirmDialog · Drawer · CommandPalette"
+                    description="统一挂载至语义层级阶梯，支持 Esc、防误关与移动端安全区避让。"
+                    exportName="ModalShell, ConfirmDialog, Drawer, CommandPalette"
                   >
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <ActionButton variant="solid" tone="accent" onClick={() => setModalOpen(true)}>
-                        打开模态对话框
+                        打开模态框
+                      </ActionButton>
+                      <ActionButton variant="default" tone="danger" onClick={() => setConfirmDialogOpen(true)}>
+                        确认弹窗
+                      </ActionButton>
+                      <ActionButton variant="default" onClick={() => setDrawerSide('right')}>
+                        <PanelRight size={14} />右侧抽屉
+                      </ActionButton>
+                      <ActionButton variant="default" onClick={() => setDrawerSide('bottom')}>
+                        底部 BottomSheet
+                      </ActionButton>
+                      <ActionButton variant="default" onClick={() => setCmdOpen(true)}>
+                        <Command size={14} />命令面板 ⌘K
                       </ActionButton>
                       <Tooltip label="纯说明提示浮层" shortcut="⌘K">
-                        <ActionButton variant="default" tone="neutral">悬停看 Tooltip</ActionButton>
+                        <ActionButton variant="plain">悬停看 Tooltip</ActionButton>
                       </Tooltip>
                     </div>
                     <ModalShell
@@ -487,6 +555,81 @@ export function PlaygroundApp() {
                         <ActionButton variant="solid" tone="accent" onClick={() => { setModalOpen(false); toast('已确认', 'success') }}>确认</ActionButton>
                       </div>
                     </ModalShell>
+                    <ConfirmDialog
+                      open={confirmDialogOpen}
+                      title="删除这条测试记录？"
+                      description="删除后无法恢复，请确认是否继续。"
+                      confirmLabel="确认删除"
+                      tone="danger"
+                      onClose={() => setConfirmDialogOpen(false)}
+                      onConfirm={() => {
+                        setConfirmDialogOpen(false)
+                        toast('已删除记录', 'success')
+                      }}
+                    />
+                    <Drawer
+                      open={drawerSide !== null}
+                      side={drawerSide ?? 'right'}
+                      onClose={() => setDrawerSide(null)}
+                      title={drawerSide === 'bottom' ? '移动端底部操作面板' : '详情侧边抽屉'}
+                      description="支持点击遮罩或按 Esc 关闭，底部自动避让安全区。"
+                      footer={
+                        <div className="flex justify-end gap-2">
+                          <ActionButton variant="plain" onClick={() => setDrawerSide(null)}>取消</ActionButton>
+                          <ActionButton variant="solid" tone="accent" onClick={() => { setDrawerSide(null); toast('已应用设置', 'success') }}>完成</ActionButton>
+                        </div>
+                      }
+                    >
+                      <p className="text-[length:var(--type-body)] leading-6" style={{ color: 'var(--text-secondary)' }}>
+                        同一套 Drawer 原语既能承载桌面端右侧详情流，也能通过 side=&quot;bottom&quot; 变成移动端原生感十足的 BottomSheet。
+                      </p>
+                    </Drawer>
+                    <CommandPalette
+                      open={cmdOpen}
+                      onClose={() => setCmdOpen(false)}
+                      items={[
+                        { id: 'theme-blue', label: '切换为瓷青（浅色）', group: '主题', shortcut: '1', onSelect: () => handleThemeChange('porcelain-blue') },
+                        { id: 'theme-stone', label: '切换为曜石（深色）', group: '主题', shortcut: '2', onSelect: () => handleThemeChange('yao-stone') },
+                        { id: 'theme-smoke', label: '切换为松烟（自然浅）', group: '主题', shortcut: '3', onSelect: () => handleThemeChange('song-smoke') },
+                        { id: 'theme-plum', label: '切换为绛紫（深色）', group: '主题', shortcut: '4', onSelect: () => handleThemeChange('deep-plum') },
+                        { id: 'toast', label: '发送测试通知', group: '动作', shortcut: 'T', onSelect: () => toast('来自命令面板的通知', 'info') },
+                      ]}
+                    />
+                  </StoryBlock>
+                  <StoryBlock
+                    titleZh="下拉菜单与右键菜单"
+                    titleEn="DropdownMenu · ContextMenu"
+                    description="圆角内缩 2.0 浮层菜单，自动碰边翻转防截断。"
+                    exportName="DropdownMenu, ContextMenu"
+                  >
+                    <div className="flex flex-wrap items-center gap-4">
+                      <DropdownMenu
+                        trigger={
+                          <ActionButton variant="default">
+                            <MoreHorizontal size={14} />更多操作<ChevronDown size={13} />
+                          </ActionButton>
+                        }
+                        items={[
+                          { id: 'copy', label: '复制链接', icon: <Copy size={13} />, shortcut: '⌘C', onSelect: () => toast('已复制链接', 'success') },
+                          { id: 'settings', label: '打开设置', icon: <Settings size={13} />, shortcut: '⌘,', onSelect: () => toast('打开设置', 'info') },
+                          { id: 'delete', label: '删除项目', icon: <Trash2 size={13} />, tone: 'danger', dividerBefore: true, onSelect: () => toast('触发删除动作', 'warning') },
+                        ]}
+                      />
+                      <ContextMenu
+                        items={[
+                          { id: 'rename', label: '重命名', shortcut: 'F2', onSelect: () => toast('触发重命名', 'info') },
+                          { id: 'dup', label: '创建副本', shortcut: '⌘D', onSelect: () => toast('已创建副本', 'success') },
+                          { id: 'del', label: '移入回收站', tone: 'danger', dividerBefore: true, onSelect: () => toast('已移入回收站', 'warning') },
+                        ]}
+                      >
+                        <div
+                          className="rounded-[var(--radius-md)] border border-dashed px-4 py-2.5 text-[12px] select-none"
+                          style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)', background: 'var(--bg-primary)' }}
+                        >
+                          在此区域点击鼠标右键预览 ContextMenu
+                        </div>
+                      </ContextMenu>
+                    </div>
                   </StoryBlock>
                   <StoryBlock
                     titleZh="折叠披露与应用内确认"
@@ -518,40 +661,56 @@ export function PlaygroundApp() {
               )}
 
               {group === 'badge-tag' && (
-                <StoryBlock
-                  titleZh="状态徽标与可移除标签"
-                  titleEn="Badge · Tag"
-                  description="Badge 用于紧凑状态标记，Tag 支持前置图标与可移除交互。"
-                  exportName="Badge, Tag"
-                >
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge tone="neutral">默认</Badge>
-                      <Badge tone="accent">进行中</Badge>
-                      <Badge tone="success">已通过</Badge>
-                      <Badge tone="warning">待确认</Badge>
-                      <Badge tone="danger">失败</Badge>
+                <div className="space-y-4">
+                  <StoryBlock
+                    titleZh="状态徽标与可移除标签"
+                    titleEn="Badge · Tag"
+                    description="Badge 支持 5 种语义色并跟随全局缩放；Tag 支持前置图标与可移除交互。"
+                    exportName="Badge, Tag"
+                  >
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone="neutral">默认</Badge>
+                        <Badge tone="accent">进行中</Badge>
+                        <Badge tone="success">已通过</Badge>
+                        <Badge tone="warning">待确认</Badge>
+                        <Badge tone="danger">失败</Badge>
+                      </div>
+                      <Divider />
+                      <div className="flex flex-wrap items-center gap-2">
+                        {tags.map((item) => (
+                          <Tag
+                            key={item}
+                            tone="accent"
+                            icon={<Sparkles size={12} />}
+                            onRemove={() => setTags((prev) => prev.filter((t) => t !== item))}
+                          >
+                            {item}
+                          </Tag>
+                        ))}
+                        {tags.length < 3 ? (
+                          <ActionButton variant="plain" tone="accent" onClick={() => setTags(['React 19', 'Tailwind v4', 'OpenMigo'])}>
+                            <Plus size={13} />恢复标签
+                          </ActionButton>
+                        ) : null}
+                      </div>
                     </div>
-                    <Divider />
-                    <div className="flex flex-wrap items-center gap-2">
-                      {tags.map((item) => (
-                        <Tag
-                          key={item}
-                          tone="accent"
-                          icon={<Sparkles size={12} />}
-                          onRemove={() => setTags((prev) => prev.filter((t) => t !== item))}
-                        >
-                          {item}
-                        </Tag>
-                      ))}
-                      {tags.length < 3 ? (
-                        <ActionButton variant="plain" tone="accent" onClick={() => setTags(['React 19', 'Tailwind v4', 'OpenMigo'])}>
-                          <Plus size={13} />恢复标签
-                        </ActionButton>
-                      ) : null}
+                  </StoryBlock>
+                  <StoryBlock
+                    titleZh="语义头像"
+                    titleEn="Avatar"
+                    description="图片失败自动回退首字头像，提供 5 档尺寸与在线状态点。"
+                    exportName="Avatar"
+                  >
+                    <div className="flex flex-wrap items-center gap-4">
+                      <Avatar name="瓶盖" size="xs" />
+                      <Avatar name="OpenMigo" size="sm" status="online" />
+                      <Avatar name="SceneSpeak" size="md" status="busy" />
+                      <Avatar name="MrCap" size="lg" status="offline" />
+                      <Avatar name="AI" size="xl" status="online" />
                     </div>
-                  </div>
-                </StoryBlock>
+                  </StoryBlock>
+                </div>
               )}
 
               {group === 'state-feedback' && (
@@ -626,57 +785,106 @@ export function PlaygroundApp() {
               )}
 
               {group === 'cards-media' && (
-                <StoryBlock
-                  titleZh="指标条与语义卡片"
-                  titleEn="MetricStrip · SurfaceCard"
-                  description="统一卡片圆角、边线与低噪声数据摘要展示。"
-                  exportName="MetricStrip, SurfaceCard"
-                >
-                  <div className="space-y-4">
-                    <MetricStrip
-                      items={[
-                        { label: '基础组件', value: String(MRCAP_UI_COMPONENTS.length) },
-                        { label: '正式主题', value: '4 套' },
-                        { label: 'AST 门禁规则', value: '9 条' },
-                      ]}
-                    />
-                    <SurfaceCard className="p-4">
-                      <p className="text-[length:var(--type-body)]" style={{ color: 'var(--text-primary)' }}>
-                        SurfaceCard 与 MediaGalleryCard、ImageViewer、ImagePreviewImage 共享同一卡片边界与图框预设。
-                      </p>
-                    </SurfaceCard>
-                  </div>
-                </StoryBlock>
+                <div className="space-y-4">
+                  <StoryBlock
+                    titleZh="指标条、语义卡片与轻量数据表格"
+                    titleEn="MetricStrip · SurfaceCard · DataTable"
+                    description="单层白卡 + 轻横线，表头不折行、无多余竖线网格。"
+                    exportName="MetricStrip, SurfaceCard, DataTable"
+                  >
+                    <div className="space-y-4">
+                      <MetricStrip
+                        items={[
+                          { label: '基础组件', value: String(MRCAP_UI_COMPONENTS.length) },
+                          { label: '正式主题', value: '4 套' },
+                          { label: 'AI 规范提示词', value: '5 份' },
+                          { label: 'AST 门禁规则', value: '9 条' },
+                        ]}
+                      />
+                      <DataTable
+                        columns={[
+                          { key: 'name', header: '项目', render: (r) => <span className="font-medium">{r.name}</span> },
+                          { key: 'role', header: '定位', render: (r) => <span style={{ color: 'var(--text-secondary)' }}>{r.role}</span> },
+                          { key: 'status', header: '状态', align: 'right', render: (r) => <Badge tone={r.tone}>{r.status}</Badge> },
+                        ]}
+                        data={[
+                          { id: '1', name: 'mrcap-ui', role: '前端 Foundation 中台', status: 'v0.3.0', tone: 'accent' as const },
+                          { id: '2', name: 'SceneSpeak', role: '场景口语成长系统', status: '已接入', tone: 'success' as const },
+                          { id: '3', name: 'OpenMigo', role: '开源桌面 AI 伙伴', status: '待切入', tone: 'warning' as const },
+                        ]}
+                        getRowKey={(r) => r.id}
+                        onRowClick={(r) => toast(`点击了 ${r.name}`, 'info')}
+                      />
+                    </div>
+                  </StoryBlock>
+                  <StoryBlock
+                    titleZh="可放大图片与全屏预览器"
+                    titleEn="ImagePreviewImage · ImageViewer"
+                    description="点击下方预览图即可拉起全屏缩放查看器（支持 Esc 关闭）。"
+                    exportName="ImagePreviewImage, ImageViewer"
+                  >
+                    <div className="max-w-xs">
+                      <ImagePreviewImage
+                        src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='420' viewBox='0 0 640 420'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23216f8b'/%3E%3Cstop offset='100%25' stop-color='%23317b66'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='420' fill='url(%23g)'/%3E%3Ccircle cx='490' cy='110' r='70' fill='rgba(255,255,255,0.16)'/%3E%3Ctext x='48' y='350' fill='white' font-family='sans-serif' font-size='28' font-weight='600'%3Emrcap-ui Media Preview%3C/text%3E%3C/svg%3E"
+                        alt="mrcap-ui 媒体预览示例"
+                        className="aspect-[4/3] w-full rounded-[var(--radius-md)] object-cover"
+                      />
+                    </div>
+                  </StoryBlock>
+                </div>
               )}
 
               {group === 'layout-nav' && (
-                <StoryBlock
-                  titleZh="页面标题、详情顶栏、子工具栏与滚动区"
-                  titleEn="PageHeader · DetailHeader · WorkspaceSubtoolbar · ScrollArea"
-                  description="统一页头文字阶梯、44px 工具条与 6px 隐形悬停滚动条。"
-                  exportName="PageHeader, DetailHeader, WorkspaceSubtoolbar, ScrollArea"
-                >
-                  <div className="space-y-4">
-                    <PageHeader
-                      eyebrow="页面标题示例"
-                      title="文档与资产中心"
-                      subtitle="标题与操作槽自动对齐，窄屏自动换行不挤压。"
-                      actions={<ActionButton variant="default" tone="accent">新建</ActionButton>}
-                    />
-                    <DetailHeader backLabel="返回列表" onBack={() => toast('触发返回动作', 'info')} alignReading={false} />
-                    <WorkspaceSubtoolbar
-                      leading={<span className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>工作区子工具栏（44px 固定高度）</span>}
-                      trailing={<ActionButton variant="plain" tone="accent"><Check size={14} />完成</ActionButton>}
-                    />
-                    <ScrollArea className="h-32 rounded-[var(--radius-md)] border p-3" style={{ borderColor: 'var(--border-subtle)' }}>
-                      <div className="space-y-2 text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
-                        {Array.from({ length: 10 }).map((_, idx) => (
-                          <p key={idx}>第 {idx + 1} 行：ScrollArea 自动复用 6px 隐形悬停滚动条与稳定槽位基线。</p>
-                        ))}
+                <div className="space-y-4">
+                  <StoryBlock
+                    titleZh="页面标题、详情顶栏、子工具栏与滚动区"
+                    titleEn="PageHeader · DetailHeader · WorkspaceSubtoolbar · ScrollArea"
+                    description={`当前 useSurfaceTheme 实时采样：${surfaceTheme?.mode ?? 'light'} 模式 · accent ${surfaceTheme?.accent ?? ''}`}
+                    exportName="PageHeader, DetailHeader, WorkspaceSubtoolbar, ScrollArea, useSurfaceTheme"
+                  >
+                    <div className="space-y-4">
+                      <PageHeader
+                        eyebrow="页面标题示例"
+                        title="文档与资产中心"
+                        subtitle="标题与操作槽自动对齐，窄屏自动换行不挤压。"
+                        actions={<ActionButton variant="default" tone="accent">新建</ActionButton>}
+                      />
+                      <DetailHeader backLabel="返回列表" onBack={() => toast('触发返回动作', 'info')} alignReading={false} />
+                      <WorkspaceSubtoolbar
+                        leading={<span className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>工作区子工具栏（44px 固定高度）</span>}
+                        trailing={<ActionButton variant="plain" tone="accent"><Check size={14} />完成</ActionButton>}
+                      />
+                      <ScrollArea className="h-32 rounded-[var(--radius-md)] border p-3" style={{ borderColor: 'var(--border-subtle)' }}>
+                        <div className="space-y-2 text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
+                          {Array.from({ length: 10 }).map((_, idx) => (
+                            <p key={idx}>第 {idx + 1} 行：ScrollArea 自动复用 6px 隐形悬停滚动条与稳定槽位基线。</p>
+                          ))}
+                        </div>
+                      </ScrollArea>
+                    </div>
+                  </StoryBlock>
+                  <StoryBlock
+                    titleZh="分栏拖拽手柄"
+                    titleEn="ResizeHandle"
+                    description="拖动中间细线即可实时调整左右分栏宽度。"
+                    exportName="ResizeHandle"
+                  >
+                    <div
+                      className="flex h-28 overflow-hidden rounded-[var(--radius-md)] border"
+                      style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
+                    >
+                      <div className="flex shrink-0 items-center justify-center text-[12px]" style={{ width: splitLeftPx, color: 'var(--text-secondary)' }}>
+                        左栏 {splitLeftPx}px
                       </div>
-                    </ScrollArea>
-                  </div>
-                </StoryBlock>
+                      <ResizeHandle
+                        onResize={(delta) => setSplitLeftPx((w) => Math.max(120, Math.min(380, w + delta)))}
+                      />
+                      <div className="flex min-w-0 flex-1 items-center justify-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                        右栏自适应
+                      </div>
+                    </div>
+                  </StoryBlock>
+                </div>
               )}
             </div>
           )}

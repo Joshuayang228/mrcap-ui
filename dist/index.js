@@ -1,7 +1,7 @@
-import React, { forwardRef, useRef, useImperativeHandle, useState, useCallback, useLayoutEffect, useEffect, createContext, useId, Fragment as Fragment$1, useContext } from 'react';
+import React, { forwardRef, useRef, useImperativeHandle, useState, useCallback, useLayoutEffect, useEffect, createContext, useMemo, useId, Fragment as Fragment$1, useContext } from 'react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
-import { Calendar, ChevronLeft, ChevronRight, ChevronDown, Check, ArrowLeft, X, AlertCircle, Copy, Download, Loader2, Info, CircleAlert, XCircle, MousePointerClick, Save, ExternalLink, Plus } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { Calendar, ChevronLeft, ChevronRight, ChevronDown, Check, Search, ArrowLeft, X, AlertCircle, Copy, Download, Loader2, Info, CircleAlert, XCircle, MousePointerClick, Save, ExternalLink, Plus } from 'lucide-react';
 
 // src/components/ActionButton.tsx
 var SIZE_CLASSES = {
@@ -45,6 +45,62 @@ var ActionButton = forwardRef(function ActionButton2({
     }
   );
 });
+var SIZE_STYLES = {
+  xs: { box: 24, text: "text-[10px]", dot: 6 },
+  sm: { box: 32, text: "text-[12px]", dot: 8 },
+  md: { box: 38, text: "text-[13px]", dot: 9 },
+  lg: { box: 48, text: "text-[16px]", dot: 10 },
+  xl: { box: 64, text: "text-[20px]", dot: 12 }
+};
+var STATUS_COLOR = {
+  online: "var(--success)",
+  busy: "var(--warning)",
+  offline: "var(--text-muted)"
+};
+function Avatar({ src, name, size = "md", status, className = "" }) {
+  const [failed, setFailed] = useState(false);
+  const sz = SIZE_STYLES[size];
+  const initial = Array.from(name.trim())[0]?.toUpperCase() || "?";
+  return /* @__PURE__ */ jsxs(
+    "span",
+    {
+      "data-foundation": "avatar",
+      className: `relative inline-flex shrink-0 items-center justify-center rounded-full border font-medium select-none ${sz.text} ${className}`.trim(),
+      style: {
+        width: sz.box,
+        height: sz.box,
+        borderColor: "var(--border-subtle)",
+        background: "var(--accent-subtle)",
+        color: "var(--accent-fg)"
+      },
+      "aria-label": name,
+      children: [
+        src && !failed ? /* @__PURE__ */ jsx(
+          "img",
+          {
+            src,
+            alt: name,
+            onError: () => setFailed(true),
+            className: "h-full w-full rounded-full object-cover"
+          }
+        ) : /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: initial }),
+        status ? /* @__PURE__ */ jsx(
+          "span",
+          {
+            "aria-hidden": "true",
+            className: "absolute right-0 bottom-0 rounded-full border-2",
+            style: {
+              width: sz.dot,
+              height: sz.dot,
+              background: STATUS_COLOR[status],
+              borderColor: "var(--card-bg)"
+            }
+          }
+        ) : null
+      ]
+    }
+  );
+}
 function Badge({ children, tone = "neutral", className = "" }) {
   const colors = tone === "accent" ? { background: "var(--accent-subtle)", color: "var(--accent-fg)" } : tone === "success" || tone === "warning" || tone === "danger" ? { background: `color-mix(in srgb, var(--${tone}) 15%, transparent)`, color: `var(--${tone})` } : { background: "var(--bg-tertiary)", color: "var(--text-secondary)" };
   return /* @__PURE__ */ jsx(
@@ -86,40 +142,6 @@ var CheckboxField = forwardRef(function CheckboxField2({ label, wrapperClassName
     );
   }
   return input;
-});
-function ConfirmPanel({ title, description, confirmLabel, cancelLabel = "\u53D6\u6D88", busy = false, icon, onConfirm, onCancel }) {
-  const descriptionId = useId();
-  return /* @__PURE__ */ jsxs("section", { role: "group", "aria-label": title, "aria-describedby": descriptionId, "aria-busy": busy, className: "rounded-[var(--radius-md)] border p-3", style: { borderColor: "var(--border-subtle)", background: "var(--card-bg)" }, children: [
-    /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 gap-3", children: [
-      icon && /* @__PURE__ */ jsx("span", { className: "mt-0.5 shrink-0", style: { color: "var(--danger)" }, "aria-hidden": "true", children: icon }),
-      /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
-        /* @__PURE__ */ jsx("div", { className: "break-words text-[12px] font-medium", style: { color: "var(--text-primary)" }, children: title }),
-        /* @__PURE__ */ jsx("p", { id: descriptionId, className: "mt-1 whitespace-pre-wrap break-words text-[11px] leading-5", style: { color: "var(--text-muted)" }, children: description })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxs("div", { className: "mt-3 flex flex-wrap justify-end gap-2", children: [
-      /* @__PURE__ */ jsx(ActionButton, { size: "sm", onClick: onCancel, disabled: busy, children: cancelLabel }),
-      /* @__PURE__ */ jsx(ActionButton, { size: "sm", tone: "danger", "aria-label": confirmLabel, onClick: onConfirm, disabled: busy, children: /* @__PURE__ */ jsxs("span", { className: "grid", children: [
-        /* @__PURE__ */ jsx("span", { className: "col-start-1 row-start-1", style: { visibility: busy ? "hidden" : "visible" }, children: confirmLabel }),
-        /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "col-start-1 row-start-1", style: { visibility: busy ? "visible" : "hidden" }, children: "\u5904\u7406\u4E2D\u2026" })
-      ] }) })
-    ] })
-  ] });
-}
-var IconButton = forwardRef(function IconButton2({ label, children, size = 28, className = "", title, style, ...props }, ref) {
-  return /* @__PURE__ */ jsx(
-    "button",
-    {
-      ...props,
-      type: props.type ?? "button",
-      "aria-label": label,
-      title: title ?? label,
-      ref,
-      className: `foundation-icon-button inline-flex shrink-0 cursor-pointer items-center justify-center rounded transition hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed ${className}`,
-      style: { width: size, height: size, ...style },
-      children
-    }
-  );
 });
 function computeViewportSafePosition(anchor, options) {
   const vw = options.viewport?.width ?? (typeof window !== "undefined" ? window.innerWidth : 1280);
@@ -292,6 +314,742 @@ var FloatingMenuItem = forwardRef(function FloatingMenuItem2({
         ] }),
         trailing && /* @__PURE__ */ jsx("span", { className: "shrink-0", children: trailing })
       ]
+    }
+  );
+});
+function Combobox({
+  options,
+  value,
+  onChange,
+  placeholder = "\u8BF7\u9009\u62E9\u2026",
+  searchPlaceholder = "\u641C\u7D22\u9009\u9879\u2026",
+  emptyText = "\u65E0\u5339\u914D\u9879",
+  disabled = false,
+  ariaLabel,
+  className = ""
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [rect, setRect] = useState(null);
+  const triggerRef = useRef(null);
+  const panelRef = useRef(null);
+  const inputRef = useRef(null);
+  const selectedOption = useMemo(() => options.find((o) => o.value === value), [options, value]);
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter(
+      (o) => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q) || (o.description?.toLowerCase().includes(q) ?? false)
+    );
+  }, [options, query]);
+  useEffect(() => {
+    setActiveIdx(0);
+  }, [query, open]);
+  useEffect(() => {
+    if (!open) {
+      setQuery("");
+      return;
+    }
+    const el = triggerRef.current;
+    if (el) {
+      const box = el.getBoundingClientRect();
+      const width = Math.max(box.width, 220);
+      const pos = computeViewportSafePosition(box, {
+        width,
+        estimatedHeight: 260,
+        preferredSide: "bottom",
+        gap: 6
+      });
+      setRect({ top: pos.top, left: pos.left, width });
+    }
+    requestAnimationFrame(() => inputRef.current?.focus());
+    const onDown = (e) => {
+      const target = e.target;
+      if (triggerRef.current?.contains(target) || panelRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  const commit = (opt) => {
+    if (opt.disabled) return;
+    onChange(opt.value);
+    setOpen(false);
+  };
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsxs(
+      "button",
+      {
+        ref: triggerRef,
+        type: "button",
+        role: "combobox",
+        "aria-expanded": open,
+        "aria-haspopup": "listbox",
+        "aria-label": ariaLabel,
+        disabled,
+        onClick: () => !disabled && setOpen((v) => !v),
+        "data-foundation": "combobox",
+        className: `foundation-text-field foundation-text-field-outlined inline-flex h-9 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3 text-left text-[length:var(--type-control)] disabled:cursor-not-allowed disabled:opacity-50 ${className}`.trim(),
+        style: { color: selectedOption ? "var(--text-primary)" : "var(--text-muted)" },
+        children: [
+          /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate", children: selectedOption?.label ?? placeholder }),
+          /* @__PURE__ */ jsx(
+            ChevronDown,
+            {
+              size: 14,
+              className: `shrink-0 transition-transform ${open ? "rotate-180" : ""}`,
+              style: { color: "var(--text-muted)" },
+              "aria-hidden": "true"
+            }
+          )
+        ]
+      }
+    ),
+    open && rect && typeof document !== "undefined" ? createPortal(
+      /* @__PURE__ */ jsxs(
+        "div",
+        {
+          ref: panelRef,
+          className: "motion-popover fixed z-[var(--z-overlay-select)] overflow-hidden rounded-lg border p-1 shadow-lg",
+          style: {
+            top: rect.top,
+            left: rect.left,
+            width: rect.width,
+            background: "var(--dropdown-bg)",
+            borderColor: "var(--border-color)"
+          },
+          children: [
+            /* @__PURE__ */ jsxs(
+              "div",
+              {
+                className: "mb-1 flex items-center gap-2 border-b px-2 py-1.5",
+                style: { borderColor: "var(--border-subtle)" },
+                children: [
+                  /* @__PURE__ */ jsx(Search, { size: 13, style: { color: "var(--text-muted)" }, "aria-hidden": "true" }),
+                  /* @__PURE__ */ jsx(
+                    "input",
+                    {
+                      ref: inputRef,
+                      type: "text",
+                      value: query,
+                      onChange: (e) => setQuery(e.target.value),
+                      onKeyDown: (e) => {
+                        if (e.nativeEvent.isComposing) return;
+                        if (e.key === "ArrowDown") {
+                          e.preventDefault();
+                          setActiveIdx((idx) => Math.min(filtered.length - 1, idx + 1));
+                        } else if (e.key === "ArrowUp") {
+                          e.preventDefault();
+                          setActiveIdx((idx) => Math.max(0, idx - 1));
+                        } else if (e.key === "Enter" && filtered[activeIdx]) {
+                          e.preventDefault();
+                          commit(filtered[activeIdx]);
+                        }
+                      },
+                      placeholder: searchPlaceholder,
+                      className: "min-w-0 flex-1 bg-transparent text-[12px] outline-none placeholder:text-[var(--text-muted)]",
+                      style: { color: "var(--text-primary)" }
+                    }
+                  )
+                ]
+              }
+            ),
+            /* @__PURE__ */ jsx("div", { role: "listbox", className: "max-h-56 overflow-y-auto scrollbar-hover", children: filtered.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-2.5 py-4 text-center text-[11.5px]", style: { color: "var(--text-muted)" }, children: emptyText }) : filtered.map((opt, idx) => {
+              const selected = opt.value === value;
+              const highlighted = idx === activeIdx;
+              return /* @__PURE__ */ jsxs(
+                "button",
+                {
+                  type: "button",
+                  role: "option",
+                  "aria-selected": selected,
+                  disabled: opt.disabled,
+                  onMouseEnter: () => setActiveIdx(idx),
+                  onClick: () => commit(opt),
+                  className: "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[12px] transition disabled:cursor-not-allowed disabled:opacity-45",
+                  style: {
+                    background: selected ? "var(--accent-subtle)" : highlighted ? "var(--hover-overlay)" : void 0,
+                    color: selected ? "var(--accent-fg)" : "var(--text-primary)"
+                  },
+                  children: [
+                    /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+                      /* @__PURE__ */ jsx("div", { className: "truncate font-medium", children: opt.label }),
+                      opt.description ? /* @__PURE__ */ jsx("div", { className: "truncate text-[10.5px]", style: { color: "var(--text-muted)" }, children: opt.description }) : null
+                    ] }),
+                    selected ? /* @__PURE__ */ jsx(Check, { size: 13, className: "shrink-0", "aria-hidden": "true" }) : null
+                  ]
+                },
+                opt.value
+              );
+            }) })
+          ]
+        }
+      ),
+      document.body
+    ) : null
+  ] });
+}
+function ModalShell({
+  open,
+  onClose,
+  ariaLabel,
+  closeOnBackdrop = true,
+  closeOnEscape = true,
+  backdropTone = "subtle",
+  barePanel = false,
+  testId,
+  className = "",
+  panelClassName = "",
+  panelStyle,
+  children
+}) {
+  useEffect(() => {
+    if (!open || !closeOnEscape) return;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, closeOnEscape, onClose]);
+  if (!open) return null;
+  const backdropStyle = backdropTone === "dim" ? { background: "rgba(0, 0, 0, 0.56)" } : { background: "color-mix(in srgb, #000 38%, transparent)" };
+  const modal = /* @__PURE__ */ jsx(
+    "div",
+    {
+      className: `fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 backdrop-blur-sm ${className}`,
+      style: {
+        paddingTop: "max(1rem, env(safe-area-inset-top))",
+        paddingBottom: "max(1rem, env(safe-area-inset-bottom))",
+        ...backdropStyle
+      },
+      "data-testid": testId,
+      onMouseDown: (event) => {
+        if (closeOnBackdrop && event.target === event.currentTarget) {
+          onClose();
+        }
+      },
+      children: barePanel ? /* @__PURE__ */ jsx("div", { role: "dialog", "aria-modal": "true", "aria-label": ariaLabel, className: panelClassName, style: panelStyle, children }) : /* @__PURE__ */ jsx(
+        "div",
+        {
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-label": ariaLabel,
+          className: `w-full rounded-[var(--radius-card)] border shadow-2xl ${panelClassName}`,
+          style: {
+            borderColor: "var(--border-color)",
+            background: "var(--card-bg)",
+            color: "var(--text-primary)",
+            ...panelStyle
+          },
+          children
+        }
+      )
+    }
+  );
+  if (typeof document !== "undefined") {
+    return createPortal(modal, document.body);
+  }
+  return modal;
+}
+function ConfirmDialog({
+  open,
+  onClose,
+  onConfirm,
+  title,
+  description,
+  icon,
+  tone = "accent",
+  confirmLabel = "\u786E\u8BA4",
+  cancelLabel = "\u53D6\u6D88",
+  confirmIcon,
+  confirmDisabled = false,
+  closeOnBackdrop = true,
+  closeOnEscape = true,
+  footerLeft,
+  testId,
+  maxWidthClassName = "max-w-[440px]",
+  children
+}) {
+  const iconColor = tone === "danger" ? "var(--danger)" : tone === "warning" ? "var(--warning)" : "var(--accent)";
+  return /* @__PURE__ */ jsx(
+    ModalShell,
+    {
+      open,
+      onClose,
+      ariaLabel: title,
+      closeOnBackdrop,
+      closeOnEscape,
+      testId,
+      panelClassName: `${maxWidthClassName} p-5 shadow-xl`,
+      children: /* @__PURE__ */ jsxs("div", { className: "space-y-4", children: [
+        /* @__PURE__ */ jsxs("div", { className: "flex items-start gap-3", children: [
+          icon && /* @__PURE__ */ jsx(
+            "span",
+            {
+              className: "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+              style: {
+                background: `color-mix(in srgb, ${iconColor} 12%, transparent)`,
+                color: iconColor
+              },
+              "aria-hidden": "true",
+              children: icon
+            }
+          ),
+          /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+            /* @__PURE__ */ jsx("h3", { className: "text-[14px] font-semibold leading-snug", style: { color: "var(--text-primary)" }, children: title }),
+            description && /* @__PURE__ */ jsx("div", { className: "mt-1.5 text-[12.5px] leading-5", style: { color: "var(--text-secondary)" }, children: description })
+          ] })
+        ] }),
+        children,
+        /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-2 pt-1", children: [
+          /* @__PURE__ */ jsx("div", { className: "min-w-0 text-[11px]", style: { color: "var(--text-muted)" }, children: footerLeft }),
+          /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 items-center gap-2", children: [
+            /* @__PURE__ */ jsx(ActionButton, { size: "sm", variant: "default", onClick: onClose, children: cancelLabel }),
+            /* @__PURE__ */ jsxs(
+              ActionButton,
+              {
+                size: "sm",
+                variant: "solid",
+                tone: tone === "danger" ? "danger" : "accent",
+                disabled: confirmDisabled,
+                onClick: onConfirm,
+                children: [
+                  confirmIcon,
+                  /* @__PURE__ */ jsx("span", { children: confirmLabel })
+                ]
+              }
+            )
+          ] })
+        ] })
+      ] })
+    }
+  );
+}
+function Kbd({ children, className = "" }) {
+  return /* @__PURE__ */ jsx(
+    "kbd",
+    {
+      className: `rounded px-1.5 py-0.5 font-mono text-[10px] ${className}`,
+      style: { background: "var(--bg-secondary)", color: "var(--text-secondary)" },
+      children
+    }
+  );
+}
+var POSITION_MAP = {
+  bottom: {
+    start: "left-0 top-full mt-1.5",
+    center: "left-1/2 top-full mt-1.5 -translate-x-1/2",
+    end: "right-0 top-full mt-1.5"
+  },
+  top: {
+    start: "bottom-full left-0 mb-1.5",
+    center: "bottom-full left-1/2 mb-1.5 -translate-x-1/2",
+    end: "bottom-full right-0 mb-1.5"
+  },
+  right: {
+    start: "left-full top-0 ml-2",
+    center: "left-full top-1/2 ml-2 -translate-y-1/2",
+    end: "bottom-0 left-full ml-2"
+  },
+  left: {
+    start: "right-full top-0 mr-2",
+    center: "right-full top-1/2 mr-2 -translate-y-1/2",
+    end: "bottom-0 right-full mr-2"
+  }
+};
+function Tooltip({
+  label,
+  shortcut,
+  side = "bottom",
+  align = "start",
+  disabled = false,
+  className = "",
+  children
+}) {
+  const posClass = POSITION_MAP[side][align];
+  return /* @__PURE__ */ jsxs("div", { className: `group/tooltip relative inline-flex items-center ${className}`, children: [
+    children,
+    !disabled && /* @__PURE__ */ jsxs(
+      "div",
+      {
+        role: "tooltip",
+        className: `pointer-events-none absolute z-[var(--z-popover)] hidden items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] border px-2 py-1 text-[11px] font-medium shadow-md backdrop-blur-md group-hover/tooltip:inline-flex group-focus-within/tooltip:inline-flex ${posClass}`,
+        style: {
+          borderColor: "var(--border-color)",
+          background: "color-mix(in srgb, var(--dropdown-bg, var(--card-bg)) 96%, transparent)",
+          color: "var(--text-primary)"
+        },
+        children: [
+          /* @__PURE__ */ jsx("span", { children: label }),
+          shortcut && /* @__PURE__ */ jsx(Kbd, { children: shortcut })
+        ]
+      }
+    )
+  ] });
+}
+function CommandPalette({
+  open,
+  onClose,
+  items,
+  placeholder = "\u8F93\u5165\u547D\u4EE4\u6216\u641C\u7D22\u52A8\u4F5C\u2026",
+  emptyText = "\u6CA1\u6709\u627E\u5230\u5339\u914D\u7684\u547D\u4EE4",
+  ariaLabel = "\u547D\u4EE4\u9762\u677F"
+}) {
+  const [query, setQuery] = useState("");
+  const [activeIdx, setActiveIdx] = useState(0);
+  const inputRef = useRef(null);
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((item) => {
+      const haystack = [item.label, item.group, item.description, ...item.keywords ?? []].filter(Boolean).join(" ").toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [items, query]);
+  useEffect(() => {
+    if (open) {
+      setQuery("");
+      setActiveIdx(0);
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }, [open]);
+  useEffect(() => {
+    setActiveIdx(0);
+  }, [query]);
+  const execute = (item) => {
+    onClose();
+    item.onSelect();
+  };
+  return /* @__PURE__ */ jsxs(
+    ModalShell,
+    {
+      open,
+      onClose,
+      ariaLabel,
+      panelClassName: "w-full max-w-lg overflow-hidden p-0",
+      children: [
+        /* @__PURE__ */ jsxs(
+          "div",
+          {
+            className: "flex items-center gap-2.5 border-b px-4 py-3",
+            style: { borderColor: "var(--border-subtle)" },
+            "data-foundation": "command-palette",
+            children: [
+              /* @__PURE__ */ jsx(Search, { size: 15, style: { color: "var(--text-muted)" }, "aria-hidden": "true" }),
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  ref: inputRef,
+                  type: "text",
+                  value: query,
+                  onChange: (e) => setQuery(e.target.value),
+                  onKeyDown: (e) => {
+                    if (e.nativeEvent.isComposing) return;
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      setActiveIdx((i) => Math.min(filtered.length - 1, i + 1));
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setActiveIdx((i) => Math.max(0, i - 1));
+                    } else if (e.key === "Enter" && filtered[activeIdx]) {
+                      e.preventDefault();
+                      execute(filtered[activeIdx]);
+                    }
+                  },
+                  placeholder,
+                  className: "min-w-0 flex-1 bg-transparent text-[length:var(--type-body)] outline-none placeholder:text-[var(--text-muted)]",
+                  style: { color: "var(--text-primary)" }
+                }
+              ),
+              /* @__PURE__ */ jsx(Kbd, { children: "Esc" })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsx("div", { className: "max-h-80 overflow-y-auto p-1.5 scrollbar-hover", role: "listbox", children: filtered.length === 0 ? /* @__PURE__ */ jsx("div", { className: "py-8 text-center text-[12px]", style: { color: "var(--text-muted)" }, children: emptyText }) : filtered.map((item, idx) => {
+          const active = idx === activeIdx;
+          return /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              role: "option",
+              "aria-selected": active,
+              onMouseEnter: () => setActiveIdx(idx),
+              onClick: () => execute(item),
+              className: "flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-left transition",
+              style: {
+                background: active ? "var(--accent-subtle)" : void 0,
+                color: active ? "var(--accent-fg)" : "var(--text-primary)"
+              },
+              children: [
+                /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 items-center gap-2.5", children: [
+                  item.icon ? /* @__PURE__ */ jsx("span", { className: "flex shrink-0 opacity-80", "aria-hidden": "true", children: item.icon }) : null,
+                  /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
+                    /* @__PURE__ */ jsx("div", { className: "truncate text-[length:var(--type-control)] font-medium", children: item.label }),
+                    item.description ? /* @__PURE__ */ jsx("div", { className: "truncate text-[11px]", style: { color: "var(--text-muted)" }, children: item.description }) : null
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 items-center gap-2", children: [
+                  item.group ? /* @__PURE__ */ jsx("span", { className: "text-[10.5px]", style: { color: "var(--text-muted)" }, children: item.group }) : null,
+                  item.shortcut ? /* @__PURE__ */ jsx(Kbd, { children: item.shortcut }) : null
+                ] })
+              ]
+            },
+            item.id
+          );
+        }) })
+      ]
+    }
+  );
+}
+function ConfirmPanel({ title, description, confirmLabel, cancelLabel = "\u53D6\u6D88", busy = false, icon, onConfirm, onCancel }) {
+  const descriptionId = useId();
+  return /* @__PURE__ */ jsxs("section", { role: "group", "aria-label": title, "aria-describedby": descriptionId, "aria-busy": busy, className: "rounded-[var(--radius-md)] border p-3", style: { borderColor: "var(--border-subtle)", background: "var(--card-bg)" }, children: [
+    /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 gap-3", children: [
+      icon && /* @__PURE__ */ jsx("span", { className: "mt-0.5 shrink-0", style: { color: "var(--danger)" }, "aria-hidden": "true", children: icon }),
+      /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
+        /* @__PURE__ */ jsx("div", { className: "break-words text-[12px] font-medium", style: { color: "var(--text-primary)" }, children: title }),
+        /* @__PURE__ */ jsx("p", { id: descriptionId, className: "mt-1 whitespace-pre-wrap break-words text-[11px] leading-5", style: { color: "var(--text-muted)" }, children: description })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("div", { className: "mt-3 flex flex-wrap justify-end gap-2", children: [
+      /* @__PURE__ */ jsx(ActionButton, { size: "sm", onClick: onCancel, disabled: busy, children: cancelLabel }),
+      /* @__PURE__ */ jsx(ActionButton, { size: "sm", tone: "danger", "aria-label": confirmLabel, onClick: onConfirm, disabled: busy, children: /* @__PURE__ */ jsxs("span", { className: "grid", children: [
+        /* @__PURE__ */ jsx("span", { className: "col-start-1 row-start-1", style: { visibility: busy ? "hidden" : "visible" }, children: confirmLabel }),
+        /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "col-start-1 row-start-1", style: { visibility: busy ? "visible" : "hidden" }, children: "\u5904\u7406\u4E2D\u2026" })
+      ] }) })
+    ] })
+  ] });
+}
+function ContextMenu({
+  items,
+  children,
+  width = 200,
+  className = ""
+}) {
+  const [pos, setPos] = useState(null);
+  const menuRef = useRef(null);
+  const handleContextMenu = (e) => {
+    e.preventDefault();
+    const estimatedHeight = Math.min(320, items.length * 36 + 16);
+    const left = Math.max(8, Math.min(e.clientX, window.innerWidth - width - 8));
+    const top = Math.max(8, Math.min(e.clientY, window.innerHeight - estimatedHeight - 8));
+    setPos({ top, left });
+  };
+  useEffect(() => {
+    if (!pos) return;
+    const close = () => setPos(null);
+    const onDown = (e) => {
+      if (menuRef.current?.contains(e.target)) return;
+      close();
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [pos]);
+  return /* @__PURE__ */ jsxs("div", { onContextMenu: handleContextMenu, className, "data-foundation": "context-menu-host", children: [
+    children,
+    pos && typeof document !== "undefined" ? createPortal(
+      /* @__PURE__ */ jsx(
+        "div",
+        {
+          ref: menuRef,
+          role: "menu",
+          "data-foundation": "context-menu",
+          className: "motion-popover fixed z-[var(--z-popover)] rounded-lg border p-1 shadow-lg",
+          style: {
+            top: pos.top,
+            left: pos.left,
+            width,
+            background: "var(--dropdown-bg)",
+            borderColor: "var(--border-color)"
+          },
+          children: items.map((item) => /* @__PURE__ */ jsxs("div", { children: [
+            item.dividerBefore ? /* @__PURE__ */ jsx("div", { className: "my-1 h-px", style: { background: "var(--border-subtle)" } }) : null,
+            /* @__PURE__ */ jsxs(
+              "button",
+              {
+                type: "button",
+                role: "menuitem",
+                disabled: item.disabled,
+                onClick: () => {
+                  if (item.disabled) return;
+                  setPos(null);
+                  item.onSelect();
+                },
+                className: "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[length:var(--type-control)] transition hover:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45",
+                style: {
+                  color: item.tone === "danger" ? "var(--danger)" : "var(--text-primary)"
+                },
+                children: [
+                  /* @__PURE__ */ jsxs("span", { className: "flex min-w-0 items-center gap-2", children: [
+                    item.icon ? /* @__PURE__ */ jsx("span", { className: "flex shrink-0 opacity-80", "aria-hidden": "true", children: item.icon }) : null,
+                    /* @__PURE__ */ jsx("span", { className: "truncate", children: item.label })
+                  ] }),
+                  item.shortcut ? /* @__PURE__ */ jsx(Kbd, { children: item.shortcut }) : null
+                ]
+              }
+            )
+          ] }, item.id))
+        }
+      ),
+      document.body
+    ) : null
+  ] });
+}
+function EmptyState({
+  title,
+  description,
+  action,
+  icon,
+  variant = "card",
+  as = "section",
+  testId,
+  className = "",
+  centerWithoutAction = true
+}) {
+  const Tag2 = as;
+  if (variant === "minimal") {
+    return /* @__PURE__ */ jsxs(
+      Tag2,
+      {
+        className: `my-auto flex flex-col items-center justify-center px-6 py-10 text-center select-none ${className}`,
+        "aria-label": title,
+        "data-testid": testId,
+        children: [
+          icon && /* @__PURE__ */ jsx(
+            "div",
+            {
+              className: "mb-3 flex h-10 w-10 items-center justify-center rounded-full",
+              style: {
+                background: "color-mix(in srgb, var(--bg-secondary) 85%, transparent)",
+                color: "var(--text-muted)"
+              },
+              "aria-hidden": "true",
+              children: icon
+            }
+          ),
+          /* @__PURE__ */ jsx("p", { className: "text-[13.5px] font-medium", style: { color: "var(--text-primary)" }, children: title }),
+          /* @__PURE__ */ jsx("p", { className: "mt-1.5 max-w-sm whitespace-pre-wrap break-words text-[12px] leading-5", style: { color: "var(--text-muted)" }, children: description }),
+          action && /* @__PURE__ */ jsx("div", { className: "mt-4 flex min-h-7 items-center justify-center gap-2", children: action })
+        ]
+      }
+    );
+  }
+  const balanced = centerWithoutAction && !action;
+  return /* @__PURE__ */ jsxs(
+    Tag2,
+    {
+      className: `flex min-h-28 flex-col items-center justify-center rounded-xl border px-6 py-8 text-center ${className}`,
+      style: { borderColor: "var(--border-color)", background: "var(--bg-secondary)" },
+      "aria-label": title,
+      "data-testid": testId,
+      children: [
+        balanced && /* @__PURE__ */ jsx("div", { "aria-hidden": "true", className: "h-[22px] shrink-0" }),
+        icon && /* @__PURE__ */ jsx(
+          "div",
+          {
+            className: "mb-2.5 flex h-9 w-9 items-center justify-center rounded-full",
+            style: { background: "color-mix(in srgb, var(--bg-tertiary) 75%, transparent)", color: "var(--text-muted)" },
+            "aria-hidden": "true",
+            children: icon
+          }
+        ),
+        /* @__PURE__ */ jsx("p", { className: "text-sm font-medium", style: { color: "var(--text-primary)" }, children: title }),
+        /* @__PURE__ */ jsx("p", { className: "mt-1 max-w-xl whitespace-pre-wrap break-words text-[12px] leading-5", style: { color: "var(--text-muted)" }, children: description }),
+        balanced ? /* @__PURE__ */ jsx("div", { "aria-hidden": "true", className: "h-[22px] shrink-0" }) : /* @__PURE__ */ jsx("div", { className: "mt-4 flex min-h-7 items-center justify-center gap-2", children: action })
+      ]
+    }
+  );
+}
+function DataTable({
+  columns,
+  data,
+  getRowKey,
+  onRowClick,
+  emptyTitle = "\u6682\u65E0\u8BB0\u5F55",
+  emptyDescription = "\u5F53\u524D\u6CA1\u6709\u53EF\u5C55\u793A\u7684\u6570\u636E\u3002",
+  compact = false,
+  className = ""
+}) {
+  if (data.length === 0) {
+    return /* @__PURE__ */ jsx(EmptyState, { title: emptyTitle, description: emptyDescription });
+  }
+  const cellPad = compact ? "px-3 py-2" : "px-4 py-2.5";
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      "data-foundation": "data-table",
+      className: `w-full overflow-x-auto rounded-[var(--radius-card)] border ${className}`.trim(),
+      style: { borderColor: "var(--border-subtle)", background: "var(--card-bg)" },
+      children: /* @__PURE__ */ jsxs("table", { className: "w-full border-collapse text-left text-[length:var(--type-control)]", children: [
+        /* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsx("tr", { style: { background: "var(--bg-secondary)" }, children: columns.map((col) => /* @__PURE__ */ jsx(
+          "th",
+          {
+            className: `whitespace-nowrap border-b font-medium ${cellPad} ${col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left"}`,
+            style: {
+              width: col.width,
+              borderColor: "var(--border-subtle)",
+              color: "var(--text-secondary)"
+            },
+            children: col.header
+          },
+          col.key
+        )) }) }),
+        /* @__PURE__ */ jsx("tbody", { children: data.map((row, rowIdx) => /* @__PURE__ */ jsx(
+          "tr",
+          {
+            onClick: onRowClick ? () => onRowClick(row, rowIdx) : void 0,
+            className: `border-b last:border-b-0 transition-colors ${onRowClick ? "cursor-pointer hover:bg-[var(--hover-overlay)]" : ""}`,
+            style: { borderColor: "var(--border-subtle)" },
+            children: columns.map((col) => /* @__PURE__ */ jsx(
+              "td",
+              {
+                className: `align-middle ${cellPad} ${col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left"}`,
+                style: { color: "var(--text-primary)" },
+                children: col.render(row, rowIdx)
+              },
+              col.key
+            ))
+          },
+          getRowKey(row, rowIdx)
+        )) })
+      ] })
+    }
+  );
+}
+var IconButton = forwardRef(function IconButton2({ label, children, size = 28, className = "", title, style, ...props }, ref) {
+  return /* @__PURE__ */ jsx(
+    "button",
+    {
+      ...props,
+      type: props.type ?? "button",
+      "aria-label": label,
+      title: title ?? label,
+      ref,
+      className: `foundation-icon-button inline-flex shrink-0 cursor-pointer items-center justify-center rounded transition hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed ${className}`,
+      style: { width: size, height: size, ...style },
+      children
     }
   );
 });
@@ -721,67 +1479,195 @@ function Divider({
     }
   );
 }
-function EmptyState({
+function Drawer({
+  open,
+  onClose,
+  side = "right",
   title,
   description,
-  action,
-  icon,
-  variant = "card",
-  as = "section",
-  testId,
-  className = "",
-  centerWithoutAction = true
+  footer,
+  closeOnBackdrop = true,
+  closeOnEscape = true,
+  widthClassName = "w-full max-w-md",
+  ariaLabel,
+  children
 }) {
-  const Tag2 = as;
-  if (variant === "minimal") {
-    return /* @__PURE__ */ jsxs(
-      Tag2,
-      {
-        className: `my-auto flex flex-col items-center justify-center px-6 py-10 text-center select-none ${className}`,
-        "aria-label": title,
-        "data-testid": testId,
-        children: [
-          icon && /* @__PURE__ */ jsx(
-            "div",
-            {
-              className: "mb-3 flex h-10 w-10 items-center justify-center rounded-full",
-              style: {
-                background: "color-mix(in srgb, var(--bg-secondary) 85%, transparent)",
-                color: "var(--text-muted)"
-              },
-              "aria-hidden": "true",
-              children: icon
-            }
-          ),
-          /* @__PURE__ */ jsx("p", { className: "text-[13.5px] font-medium", style: { color: "var(--text-primary)" }, children: title }),
-          /* @__PURE__ */ jsx("p", { className: "mt-1.5 max-w-sm whitespace-pre-wrap break-words text-[12px] leading-5", style: { color: "var(--text-muted)" }, children: description }),
-          action && /* @__PURE__ */ jsx("div", { className: "mt-4 flex min-h-7 items-center justify-center gap-2", children: action })
-        ]
+  useEffect(() => {
+    if (!open || !closeOnEscape) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
       }
-    );
-  }
-  const balanced = centerWithoutAction && !action;
-  return /* @__PURE__ */ jsxs(
-    Tag2,
-    {
-      className: `flex min-h-28 flex-col items-center justify-center rounded-xl border px-6 py-8 text-center ${className}`,
-      style: { borderColor: "var(--border-color)", background: "var(--bg-secondary)" },
-      "aria-label": title,
-      "data-testid": testId,
-      children: [
-        balanced && /* @__PURE__ */ jsx("div", { "aria-hidden": "true", className: "h-[22px] shrink-0" }),
-        icon && /* @__PURE__ */ jsx(
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, closeOnEscape, onClose]);
+  if (!open || typeof document === "undefined") return null;
+  const isBottom = side === "bottom";
+  const alignClass = isBottom ? "items-end justify-center" : side === "left" ? "items-stretch justify-start" : "items-stretch justify-end";
+  const panelShapeClass = isBottom ? "w-full max-w-2xl max-h-[85dvh] rounded-t-[var(--radius-overlay)] border-t" : `${widthClassName} h-full border-${side === "left" ? "r" : "l"}`;
+  return createPortal(
+    /* @__PURE__ */ jsx(
+      "div",
+      {
+        className: `fixed inset-0 z-[var(--z-drawer)] flex ${alignClass} backdrop-blur-xs`,
+        style: { background: "color-mix(in srgb, var(--bg-primary) 42%, rgba(0,0,0,0.34))" },
+        onMouseDown: (e) => {
+          if (closeOnBackdrop && e.target === e.currentTarget) onClose();
+        },
+        "data-foundation": "drawer-backdrop",
+        children: /* @__PURE__ */ jsxs(
           "div",
           {
-            className: "mb-2.5 flex h-9 w-9 items-center justify-center rounded-full",
-            style: { background: "color-mix(in srgb, var(--bg-tertiary) 75%, transparent)", color: "var(--text-muted)" },
-            "aria-hidden": "true",
-            children: icon
+            role: "dialog",
+            "aria-modal": "true",
+            "aria-label": ariaLabel ?? (typeof title === "string" ? title : "\u62BD\u5C49\u9762\u677F"),
+            "data-foundation": "drawer",
+            className: `flex flex-col overflow-hidden shadow-2xl ${panelShapeClass}`,
+            style: {
+              background: "var(--card-bg)",
+              borderColor: "var(--border-color)",
+              paddingTop: isBottom ? void 0 : "env(safe-area-inset-top)",
+              paddingBottom: "env(safe-area-inset-bottom)"
+            },
+            children: [
+              isBottom ? /* @__PURE__ */ jsx("div", { className: "flex justify-center pt-2.5 pb-1", "aria-hidden": "true", children: /* @__PURE__ */ jsx("span", { className: "h-1 w-10 rounded-full", style: { background: "var(--border-color)" } }) }) : null,
+              title || description ? /* @__PURE__ */ jsxs(
+                "div",
+                {
+                  className: "flex items-start justify-between gap-3 border-b px-5 py-4",
+                  style: { borderColor: "var(--border-subtle)" },
+                  children: [
+                    /* @__PURE__ */ jsxs("div", { className: "min-w-0 space-y-0.5", children: [
+                      title ? /* @__PURE__ */ jsx("h2", { className: "text-[length:var(--type-title)] font-semibold", style: { color: "var(--text-primary)" }, children: title }) : null,
+                      description ? /* @__PURE__ */ jsx("p", { className: "text-[length:var(--type-caption)]", style: { color: "var(--text-secondary)" }, children: description }) : null
+                    ] }),
+                    /* @__PURE__ */ jsx(IconButton, { label: "\u5173\u95ED", onClick: onClose, children: /* @__PURE__ */ jsx(X, { size: 15 }) })
+                  ]
+                }
+              ) : null,
+              /* @__PURE__ */ jsx("div", { className: "min-h-0 flex-1 overflow-y-auto px-5 py-4 scrollbar-hover", children }),
+              footer ? /* @__PURE__ */ jsx(
+                "div",
+                {
+                  className: "border-t px-5 py-3.5",
+                  style: { borderColor: "var(--border-subtle)", background: "var(--bg-primary)" },
+                  children: footer
+                }
+              ) : null
+            ]
           }
-        ),
-        /* @__PURE__ */ jsx("p", { className: "text-sm font-medium", style: { color: "var(--text-primary)" }, children: title }),
-        /* @__PURE__ */ jsx("p", { className: "mt-1 max-w-xl whitespace-pre-wrap break-words text-[12px] leading-5", style: { color: "var(--text-muted)" }, children: description }),
-        balanced ? /* @__PURE__ */ jsx("div", { "aria-hidden": "true", className: "h-[22px] shrink-0" }) : /* @__PURE__ */ jsx("div", { className: "mt-4 flex min-h-7 items-center justify-center gap-2", children: action })
+        )
+      }
+    ),
+    document.body
+  );
+}
+function DropdownMenu({
+  trigger,
+  items,
+  align = "start",
+  width = 200,
+  className = ""
+}) {
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const updatePos = () => {
+    const el = triggerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const estimatedHeight = Math.min(320, items.length * 36 + 16);
+    const computed = computeViewportSafePosition(rect, {
+      width,
+      estimatedHeight,
+      preferredSide: "bottom",
+      gap: 6
+    });
+    const left = align === "end" ? Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)) : computed.left;
+    setPos({ top: computed.top, left });
+  };
+  useEffect(() => {
+    if (!open) return;
+    updatePos();
+    const onPointerDown = (e) => {
+      const target = e.target;
+      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const onScroll = () => setOpen(false);
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", updatePos);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", updatePos);
+    };
+  }, [open, items.length, width, align]);
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      ref: triggerRef,
+      className: `inline-flex ${className}`.trim(),
+      onClick: () => setOpen((v) => !v),
+      "data-foundation": "dropdown-menu-trigger",
+      children: [
+        trigger,
+        open && pos && typeof document !== "undefined" ? createPortal(
+          /* @__PURE__ */ jsx(
+            "div",
+            {
+              ref: menuRef,
+              role: "menu",
+              "data-foundation": "dropdown-menu",
+              className: "motion-popover fixed z-[var(--z-popover)] rounded-lg border p-1 shadow-lg",
+              style: {
+                top: pos.top,
+                left: pos.left,
+                width,
+                background: "var(--dropdown-bg)",
+                borderColor: "var(--border-color)"
+              },
+              onClick: (e) => e.stopPropagation(),
+              children: items.map((item) => /* @__PURE__ */ jsxs("div", { children: [
+                item.dividerBefore ? /* @__PURE__ */ jsx("div", { className: "my-1 h-px", style: { background: "var(--border-subtle)" } }) : null,
+                /* @__PURE__ */ jsxs(
+                  "button",
+                  {
+                    type: "button",
+                    role: "menuitem",
+                    disabled: item.disabled,
+                    onClick: () => {
+                      if (item.disabled) return;
+                      setOpen(false);
+                      item.onSelect();
+                    },
+                    className: "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[length:var(--type-control)] transition hover:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45",
+                    style: {
+                      color: item.tone === "danger" ? "var(--danger)" : "var(--text-primary)"
+                    },
+                    children: [
+                      /* @__PURE__ */ jsxs("span", { className: "flex min-w-0 items-center gap-2", children: [
+                        item.icon ? /* @__PURE__ */ jsx("span", { className: "flex shrink-0 opacity-80", "aria-hidden": "true", children: item.icon }) : null,
+                        /* @__PURE__ */ jsx("span", { className: "truncate", children: item.label })
+                      ] }),
+                      item.shortcut ? /* @__PURE__ */ jsx(Kbd, { children: item.shortcut }) : null
+                    ]
+                  }
+                )
+              ] }, item.id))
+            }
+          ),
+          document.body
+        ) : null
       ]
     }
   );
@@ -1378,145 +2264,6 @@ function MetricStrip({
     }
   );
 }
-function ModalShell({
-  open,
-  onClose,
-  ariaLabel,
-  closeOnBackdrop = true,
-  closeOnEscape = true,
-  backdropTone = "subtle",
-  barePanel = false,
-  testId,
-  className = "",
-  panelClassName = "",
-  panelStyle,
-  children
-}) {
-  useEffect(() => {
-    if (!open || !closeOnEscape) return;
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, closeOnEscape, onClose]);
-  if (!open) return null;
-  const backdropStyle = backdropTone === "dim" ? { background: "rgba(0, 0, 0, 0.56)" } : { background: "color-mix(in srgb, #000 38%, transparent)" };
-  const modal = /* @__PURE__ */ jsx(
-    "div",
-    {
-      className: `fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 backdrop-blur-sm ${className}`,
-      style: {
-        paddingTop: "max(1rem, env(safe-area-inset-top))",
-        paddingBottom: "max(1rem, env(safe-area-inset-bottom))",
-        ...backdropStyle
-      },
-      "data-testid": testId,
-      onMouseDown: (event) => {
-        if (closeOnBackdrop && event.target === event.currentTarget) {
-          onClose();
-        }
-      },
-      children: barePanel ? /* @__PURE__ */ jsx("div", { role: "dialog", "aria-modal": "true", "aria-label": ariaLabel, className: panelClassName, style: panelStyle, children }) : /* @__PURE__ */ jsx(
-        "div",
-        {
-          role: "dialog",
-          "aria-modal": "true",
-          "aria-label": ariaLabel,
-          className: `w-full rounded-[var(--radius-card)] border shadow-2xl ${panelClassName}`,
-          style: {
-            borderColor: "var(--border-color)",
-            background: "var(--card-bg)",
-            color: "var(--text-primary)",
-            ...panelStyle
-          },
-          children
-        }
-      )
-    }
-  );
-  if (typeof document !== "undefined") {
-    return createPortal(modal, document.body);
-  }
-  return modal;
-}
-function ConfirmDialog({
-  open,
-  onClose,
-  onConfirm,
-  title,
-  description,
-  icon,
-  tone = "accent",
-  confirmLabel = "\u786E\u8BA4",
-  cancelLabel = "\u53D6\u6D88",
-  confirmIcon,
-  confirmDisabled = false,
-  closeOnBackdrop = true,
-  closeOnEscape = true,
-  footerLeft,
-  testId,
-  maxWidthClassName = "max-w-[440px]",
-  children
-}) {
-  const iconColor = tone === "danger" ? "var(--danger)" : tone === "warning" ? "var(--warning)" : "var(--accent)";
-  return /* @__PURE__ */ jsx(
-    ModalShell,
-    {
-      open,
-      onClose,
-      ariaLabel: title,
-      closeOnBackdrop,
-      closeOnEscape,
-      testId,
-      panelClassName: `${maxWidthClassName} p-5 shadow-xl`,
-      children: /* @__PURE__ */ jsxs("div", { className: "space-y-4", children: [
-        /* @__PURE__ */ jsxs("div", { className: "flex items-start gap-3", children: [
-          icon && /* @__PURE__ */ jsx(
-            "span",
-            {
-              className: "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-              style: {
-                background: `color-mix(in srgb, ${iconColor} 12%, transparent)`,
-                color: iconColor
-              },
-              "aria-hidden": "true",
-              children: icon
-            }
-          ),
-          /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
-            /* @__PURE__ */ jsx("h3", { className: "text-[14px] font-semibold leading-snug", style: { color: "var(--text-primary)" }, children: title }),
-            description && /* @__PURE__ */ jsx("div", { className: "mt-1.5 text-[12.5px] leading-5", style: { color: "var(--text-secondary)" }, children: description })
-          ] })
-        ] }),
-        children,
-        /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-2 pt-1", children: [
-          /* @__PURE__ */ jsx("div", { className: "min-w-0 text-[11px]", style: { color: "var(--text-muted)" }, children: footerLeft }),
-          /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 items-center gap-2", children: [
-            /* @__PURE__ */ jsx(ActionButton, { size: "sm", variant: "default", onClick: onClose, children: cancelLabel }),
-            /* @__PURE__ */ jsxs(
-              ActionButton,
-              {
-                size: "sm",
-                variant: "solid",
-                tone: tone === "danger" ? "danger" : "accent",
-                disabled: confirmDisabled,
-                onClick: onConfirm,
-                children: [
-                  confirmIcon,
-                  /* @__PURE__ */ jsx("span", { children: confirmLabel })
-                ]
-              }
-            )
-          ] })
-        ] })
-      ] })
-    }
-  );
-}
 function PageHeader({
   title,
   subtitle,
@@ -1617,6 +2364,153 @@ function Progress({
       }
     )
   ] });
+}
+function RadioGroup({
+  options,
+  value,
+  onChange,
+  variant = "inline",
+  ariaLabel,
+  className = ""
+}) {
+  const groupName = useId();
+  if (variant === "cards") {
+    return /* @__PURE__ */ jsx(
+      "div",
+      {
+        role: "radiogroup",
+        "aria-label": ariaLabel,
+        "data-foundation": "radio-group",
+        className: `grid gap-2.5 sm:grid-cols-2 ${className}`.trim(),
+        children: options.map((opt) => {
+          const checked = opt.value === value;
+          return /* @__PURE__ */ jsxs(
+            "label",
+            {
+              className: `flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-md)] border p-3 transition ${opt.disabled ? "cursor-not-allowed opacity-45" : "hover:bg-[var(--hover-overlay)]"}`,
+              style: {
+                borderColor: checked ? "var(--accent)" : "var(--border-color)",
+                background: checked ? "var(--accent-subtle)" : "var(--card-bg)",
+                boxShadow: checked ? "0 0 0 2px var(--accent-subtle)" : void 0
+              },
+              children: [
+                /* @__PURE__ */ jsx(
+                  "input",
+                  {
+                    type: "radio",
+                    name: groupName,
+                    value: opt.value,
+                    checked,
+                    disabled: opt.disabled,
+                    onChange: () => !opt.disabled && onChange(opt.value),
+                    className: "mt-0.5 h-4 w-4 shrink-0 cursor-pointer",
+                    style: { accentColor: "var(--accent-emphasis)" }
+                  }
+                ),
+                /* @__PURE__ */ jsxs("span", { className: "min-w-0 space-y-0.5", children: [
+                  /* @__PURE__ */ jsx("span", { className: "block text-[length:var(--type-control)] font-medium", style: { color: "var(--text-primary)" }, children: opt.label }),
+                  opt.description ? /* @__PURE__ */ jsx("span", { className: "block text-[length:var(--type-caption)]", style: { color: "var(--text-secondary)" }, children: opt.description }) : null
+                ] })
+              ]
+            },
+            opt.value
+          );
+        })
+      }
+    );
+  }
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      role: "radiogroup",
+      "aria-label": ariaLabel,
+      "data-foundation": "radio-group",
+      className: `flex flex-wrap items-center gap-4 ${className}`.trim(),
+      children: options.map((opt) => {
+        const checked = opt.value === value;
+        return /* @__PURE__ */ jsxs(
+          "label",
+          {
+            className: `inline-flex items-center gap-2 text-[length:var(--type-control)] ${opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"}`,
+            style: { color: "var(--text-primary)" },
+            children: [
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  type: "radio",
+                  name: groupName,
+                  value: opt.value,
+                  checked,
+                  disabled: opt.disabled,
+                  onChange: () => !opt.disabled && onChange(opt.value),
+                  className: "h-4 w-4 shrink-0 cursor-pointer",
+                  style: { accentColor: "var(--accent-emphasis)" }
+                }
+              ),
+              /* @__PURE__ */ jsx("span", { children: opt.label })
+            ]
+          },
+          opt.value
+        );
+      })
+    }
+  );
+}
+function ResizeHandle({
+  orientation = "vertical",
+  onResize,
+  onResizeEnd,
+  ariaLabel = "\u8C03\u6574\u5206\u680F\u5927\u5C0F",
+  className = ""
+}) {
+  const [dragging, setDragging] = useState(false);
+  const lastPosRef = useRef(0);
+  const isVertical = orientation === "vertical";
+  const handlePointerDown = (e) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    lastPosRef.current = isVertical ? e.clientX : e.clientY;
+    setDragging(true);
+  };
+  const handlePointerMove = (e) => {
+    if (!dragging) return;
+    const current = isVertical ? e.clientX : e.clientY;
+    const delta = current - lastPosRef.current;
+    if (delta !== 0) {
+      lastPosRef.current = current;
+      onResize(delta);
+    }
+  };
+  const handlePointerUp = (e) => {
+    if (!dragging) return;
+    e.currentTarget.releasePointerCapture(e.pointerId);
+    setDragging(false);
+    onResizeEnd?.();
+  };
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      role: "separator",
+      "aria-orientation": orientation,
+      "aria-label": ariaLabel,
+      tabIndex: 0,
+      "data-foundation": "resize-handle",
+      onPointerDown: handlePointerDown,
+      onPointerMove: handlePointerMove,
+      onPointerUp: handlePointerUp,
+      onPointerCancel: handlePointerUp,
+      className: `group relative shrink-0 select-none touch-none ${isVertical ? "w-2 cursor-col-resize" : "h-2 cursor-row-resize"} ${className}`.trim(),
+      children: /* @__PURE__ */ jsx(
+        "span",
+        {
+          className: `pointer-events-none absolute rounded-full transition-colors ${isVertical ? "inset-y-0 left-1/2 w-[2px] -translate-x-1/2" : "inset-x-0 top-1/2 h-[2px] -translate-y-1/2"}`,
+          style: {
+            background: dragging ? "var(--accent)" : "var(--border-subtle)"
+          }
+        }
+      )
+    }
+  );
 }
 var ScrollArea = forwardRef(function ScrollArea2({
   stableGutter = true,
@@ -1968,6 +2862,43 @@ function Skeleton({
       }
     }
   );
+}
+function Slider({
+  value,
+  onChange,
+  min = 0,
+  max = 100,
+  step = 1,
+  label,
+  unit = "",
+  showValue = true,
+  disabled = false,
+  className = ""
+}) {
+  const id = useId();
+  return /* @__PURE__ */ jsxs("div", { className: `w-full min-w-0 space-y-1.5 ${className}`.trim(), "data-foundation": "slider", children: [
+    label || showValue ? /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-2 text-[length:var(--type-caption)]", children: [
+      label ? /* @__PURE__ */ jsx("label", { htmlFor: id, className: "font-medium", style: { color: "var(--text-primary)" }, children: label }) : /* @__PURE__ */ jsx("span", {}),
+      showValue ? /* @__PURE__ */ jsxs("output", { htmlFor: id, className: "font-mono text-[11.5px] tabular-nums", style: { color: "var(--accent-fg)" }, children: [
+        value,
+        unit
+      ] }) : null
+    ] }) : null,
+    /* @__PURE__ */ jsx(
+      "input",
+      {
+        id,
+        type: "range",
+        min,
+        max,
+        step,
+        value,
+        disabled,
+        onChange: (e) => onChange(Number(e.target.value)),
+        className: "w-full cursor-pointer accent-[var(--accent-emphasis)] disabled:cursor-not-allowed disabled:opacity-45"
+      }
+    )
+  ] });
 }
 var SIZE_MAP = {
   sm: 14,
@@ -2507,68 +3438,6 @@ function ToastPreview({ items }) {
     item.id
   )) });
 }
-function Kbd({ children, className = "" }) {
-  return /* @__PURE__ */ jsx(
-    "kbd",
-    {
-      className: `rounded px-1.5 py-0.5 font-mono text-[10px] ${className}`,
-      style: { background: "var(--bg-secondary)", color: "var(--text-secondary)" },
-      children
-    }
-  );
-}
-var POSITION_MAP = {
-  bottom: {
-    start: "left-0 top-full mt-1.5",
-    center: "left-1/2 top-full mt-1.5 -translate-x-1/2",
-    end: "right-0 top-full mt-1.5"
-  },
-  top: {
-    start: "bottom-full left-0 mb-1.5",
-    center: "bottom-full left-1/2 mb-1.5 -translate-x-1/2",
-    end: "bottom-full right-0 mb-1.5"
-  },
-  right: {
-    start: "left-full top-0 ml-2",
-    center: "left-full top-1/2 ml-2 -translate-y-1/2",
-    end: "bottom-0 left-full ml-2"
-  },
-  left: {
-    start: "right-full top-0 mr-2",
-    center: "right-full top-1/2 mr-2 -translate-y-1/2",
-    end: "bottom-0 right-full mr-2"
-  }
-};
-function Tooltip({
-  label,
-  shortcut,
-  side = "bottom",
-  align = "start",
-  disabled = false,
-  className = "",
-  children
-}) {
-  const posClass = POSITION_MAP[side][align];
-  return /* @__PURE__ */ jsxs("div", { className: `group/tooltip relative inline-flex items-center ${className}`, children: [
-    children,
-    !disabled && /* @__PURE__ */ jsxs(
-      "div",
-      {
-        role: "tooltip",
-        className: `pointer-events-none absolute z-[var(--z-popover)] hidden items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] border px-2 py-1 text-[11px] font-medium shadow-md backdrop-blur-md group-hover/tooltip:inline-flex group-focus-within/tooltip:inline-flex ${posClass}`,
-        style: {
-          borderColor: "var(--border-color)",
-          background: "color-mix(in srgb, var(--dropdown-bg, var(--card-bg)) 96%, transparent)",
-          color: "var(--text-primary)"
-        },
-        children: [
-          /* @__PURE__ */ jsx("span", { children: label }),
-          shortcut && /* @__PURE__ */ jsx(Kbd, { children: shortcut })
-        ]
-      }
-    )
-  ] });
-}
 function WorkspaceSubtoolbar({
   leading,
   center,
@@ -2957,25 +3826,33 @@ var MRCAP_UI_COMPONENTS = [
   { key: "button", exportName: "Button", labelZh: "\u57FA\u7840\u6309\u94AE", labelEn: "Button", group: "buttons", descriptionZh: "\u901A\u7528\u6309\u94AE\u539F\u8BED\uFF0C\u590D\u7528\u7EDF\u4E00\u5706\u89D2\u3001\u7126\u70B9\u73AF\u4E0E\u7981\u7528\u6001\u5951\u7EA6\u3002" },
   { key: "icon-button", exportName: "IconButton", labelZh: "\u56FE\u6807\u6309\u94AE", labelEn: "IconButton", group: "buttons", descriptionZh: "\u56FA\u5B9A\u547D\u4E2D\u69FD\u4F4D\u7684\u56FE\u6807\u6309\u94AE\uFF0Chover/active \u4E0D\u6539\u53D8\u5C3A\u5BF8\u3002" },
   // 输入与表单
-  { key: "text-field", exportName: "TextField", labelZh: "\u8F93\u5165\u6846", labelEn: "TextField", group: "input-form", descriptionZh: "\u652F\u6301\u5355\u884C/\u591A\u884C\u3001outlined \u4E0E embedded \u53D8\u4F53\u53CA aria-invalid \u9519\u8BEF\u8FB9\u7EBF\u3002" },
+  { key: "text-field", exportName: "TextField", labelZh: "\u8F93\u5165\u6846", labelEn: "TextField", group: "input-form", descriptionZh: "2.0 \u9ED8\u8BA4 outlined \u6210\u54C1\u6846\uFF0C\u652F\u6301\u524D\u7F6E/\u540E\u7F6E\u56FE\u6807\u3001\u591A\u884C\u4E0E embedded \u5D4C\u5165\u6001\u3002" },
   { key: "form-field", exportName: "FormField", labelZh: "\u8868\u5355\u5B57\u6BB5", labelEn: "FormField", group: "input-form", descriptionZh: "\u7EDF\u4E00\u5305\u88C5 label\u3001\u5FC5\u586B\u661F\u6807\u3001\u8F85\u52A9\u8BF4\u660E\u4E0E\u9519\u8BEF\u63D0\u793A\uFF0C\u81EA\u52A8\u5173\u8054 aria-describedby\u3002" },
-  { key: "checkbox-field", exportName: "CheckboxField", labelZh: "\u590D\u9009\u6846", labelEn: "CheckboxField", group: "input-form", descriptionZh: "\u4E3B\u9898\u5316\u590D\u9009\u6846\u4E0E\u6574\u884C\u53EF\u70B9\u51FB\u6807\u7B7E\u3002" },
+  { key: "checkbox-field", exportName: "CheckboxField", labelZh: "\u590D\u9009\u6846", labelEn: "CheckboxField", group: "input-form", descriptionZh: "\u4E3B\u9898\u5316\u590D\u9009\u6846\uFF0C\u652F\u6301\u76F4\u63A5\u4F20 label \u6210\u7EC4\u3002" },
   { key: "switch", exportName: "Switch", labelZh: "\u5F00\u5173", labelEn: "Switch", group: "input-form", descriptionZh: '\u5177\u5907 role="switch" \u8BED\u4E49\u7684\u5373\u65F6\u542F\u505C\u5F00\u5173\u3002' },
+  { key: "radio-group", exportName: "RadioGroup", labelZh: "\u5355\u9009\u7EC4", labelEn: "RadioGroup", group: "input-form", descriptionZh: "\u652F\u6301\u7D27\u51D1\u884C\u5185\u6001\u4E0E\u5361\u7247\u9009\u62E9\u6001\u7684\u4E92\u65A5\u5355\u9009\u7EC4\u3002" },
+  { key: "slider", exportName: "Slider", labelZh: "\u6ED1\u5757", labelEn: "Slider", group: "input-form", descriptionZh: "\u5E26\u7B49\u5BBD\u6570\u503C\u8BFB\u6570\u4E0E\u5355\u4F4D\u7684\u4E3B\u9898\u5316\u8FDE\u7EED\u6ED1\u5757\u3002" },
   // 选择与切换
-  { key: "select-field", exportName: "SelectField", labelZh: "\u4E0B\u62C9\u9009\u62E9", labelEn: "SelectField", group: "selection", descriptionZh: "\u53EF\u89C1 combobox \u89E6\u53D1\u5668 + Portal \u4E3B\u9898\u5316\u6D6E\u5C42 + sr-only \u771F select\uFF0C\u6839\u6CBB Win32/WebView \u539F\u751F\u7F3A\u9677\u3002" },
+  { key: "select-field", exportName: "SelectField", labelZh: "\u4E0B\u62C9\u9009\u62E9", labelEn: "SelectField", group: "selection", descriptionZh: "\u53EF\u89C1 combobox \u89E6\u53D1\u5668 + Portal \u4E3B\u9898\u5316\u6D6E\u5C42 + sr-only \u771F select\u3002" },
+  { key: "combobox", exportName: "Combobox", labelZh: "\u53EF\u641C\u7D22\u9009\u62E9", labelEn: "Combobox", group: "selection", descriptionZh: "\u652F\u6301\u5173\u952E\u8BCD\u5B9E\u65F6\u8FC7\u6EE4\u4E0E\u952E\u76D8\u4E0A\u4E0B/\u56DE\u8F66\u9009\u5B9A\u7684 Portal \u4E0B\u62C9\u6846\u3002" },
   { key: "date-field", exportName: "DateField", labelZh: "\u65E5\u671F\u9009\u62E9", labelEn: "DateField", group: "selection", descriptionZh: '\u4E3B\u9898\u5316\u65E5\u671F\u9009\u62E9\u5668\uFF0C\u66FF\u4EE3\u539F\u751F type="date"\u3002' },
   { key: "time-select", exportName: "TimeSelect", labelZh: "\u6574\u70B9\u65F6\u95F4", labelEn: "TimeSelect", group: "selection", descriptionZh: "\u6309\u6574\u70B9/\u65F6\u95F4\u69FD\u9009\u62E9\u7684\u8F7B\u91CF\u65F6\u95F4\u9009\u62E9\u5668\u3002" },
   { key: "tab-strip", exportName: "TabStrip", labelZh: "\u6807\u7B7E\u5207\u6362", labelEn: "TabStrip", group: "selection", descriptionZh: "\u652F\u6301\u4E0B\u5212\u7EBF\u4E0E surface \u4E24\u79CD\u89C6\u89C9\u5F62\u6001\u7684\u6807\u7B7E\u5207\u6362\u6761\u3002" },
   { key: "segmented-control", exportName: "SegmentedControl", labelZh: "\u5206\u6BB5\u9009\u62E9", labelEn: "SegmentedControl", group: "selection", descriptionZh: "\u80F6\u56CA\u5F0F\u5206\u6BB5\u9009\u62E9\u5668\uFF0C\u517C\u987E\u684C\u9762\u7D27\u51D1\u6001\u4E0E\u79FB\u52A8\u7AEF\u89E6\u63A7\u70ED\u533A\u3002" },
   // 浮层与确认
   { key: "modal-shell", exportName: "ModalShell", labelZh: "\u5BF9\u8BDD\u6846", labelEn: "ModalShell", group: "overlay", descriptionZh: "Portal \u6A21\u6001\u5BB9\u5668\uFF08\u542B ConfirmDialog\uFF09\uFF0C\u652F\u6301 Esc\u3001\u906E\u7F69\u5173\u95ED\u63A7\u5236\u4E0E\u79FB\u52A8\u7AEF\u5B89\u5168\u533A\u3002" },
+  { key: "drawer", exportName: "Drawer", labelZh: "\u62BD\u5C49\u4E0E\u5E95\u90E8\u5F39\u5C42", labelEn: "Drawer", group: "overlay", descriptionZh: "\u652F\u6301\u53F3\u4FA7/\u5DE6\u4FA7\u62BD\u5C49\u4E0E\u79FB\u52A8\u7AEF\u5E95\u90E8 BottomSheet\uFF0C\u81EA\u52A8\u907F\u8BA9\u5B89\u5168\u533A\u3002" },
   { key: "confirm-panel", exportName: "ConfirmPanel", labelZh: "\u5E94\u7528\u5185\u786E\u8BA4\u9762\u677F", labelEn: "ConfirmPanel", group: "overlay", descriptionZh: "\u53EF\u5185\u5D4C\u4E8E\u9875\u9762\u6216\u5F39\u7A97\u7684\u9AD8\u98CE\u9669\u4E8C\u6B21\u786E\u8BA4\u9762\u677F\u3002" },
   { key: "popover-surface", exportName: "PopoverSurface", labelZh: "\u5F39\u51FA\u5C42", labelEn: "PopoverSurface", group: "overlay", descriptionZh: "\u4F7F\u7528 --dropdown-bg \u4E0E --z-popover \u7684\u7EDF\u4E00\u5F39\u51FA\u5C42\u8868\u9762\u3002" },
-  { key: "tooltip", exportName: "Tooltip", labelZh: "\u63D0\u793A\u6D6E\u5C42", labelEn: "Tooltip", group: "overlay", descriptionZh: "\u7EAF\u4FE1\u606F\u63D0\u793A\u6D6E\u5C42\uFF0C\u4E0D\u627F\u8F7D\u4EA4\u4E92\u64CD\u4F5C\u3002" },
+  { key: "dropdown-menu", exportName: "DropdownMenu", labelZh: "\u4E0B\u62C9\u83DC\u5355", labelEn: "DropdownMenu", group: "overlay", descriptionZh: "\u5706\u89D2\u5185\u7F29 2.0 \u83DC\u5355\u9879\u3001\u652F\u6301\u5FEB\u6377\u952E\u4E0E\u5371\u9669\u9879\u7684 Portal \u4E0B\u62C9\u83DC\u5355\u3002" },
+  { key: "context-menu", exportName: "ContextMenu", labelZh: "\u53F3\u952E\u83DC\u5355", labelEn: "ContextMenu", group: "overlay", descriptionZh: "\u53F3\u952E\u89E6\u53D1\u3001\u81EA\u52A8\u9632\u89C6\u53E3\u6EA2\u51FA\u7684 Portal \u4E0A\u4E0B\u6587\u83DC\u5355\u3002" },
+  { key: "command-palette", exportName: "CommandPalette", labelZh: "\u547D\u4EE4\u9762\u677F", labelEn: "CommandPalette", group: "overlay", descriptionZh: "\u2318K \u5168\u5C40\u641C\u7D22\u4E0E\u5FEB\u6377\u52A8\u4F5C\u6267\u884C\u9762\u677F\uFF0C\u652F\u6301\u4E2D\u6587 IME \u4FDD\u62A4\u3002" },
+  { key: "tooltip", exportName: "Tooltip", labelZh: "\u63D0\u793A\u6D6E\u5C42", labelEn: "Tooltip", group: "overlay", descriptionZh: "\u7EAF\u4FE1\u606F\u63D0\u793A\u6D6E\u5C42\uFF08\u542B Kbd \u5FEB\u6377\u952E\u80F6\u56CA\uFF09\uFF0C\u4E0D\u627F\u8F7D\u4EA4\u4E92\u64CD\u4F5C\u3002" },
   { key: "disclosure", exportName: "Disclosure", labelZh: "\u6298\u53E0\u5C55\u5F00", labelEn: "Disclosure", group: "overlay", descriptionZh: "\u5E26\u5E73\u6ED1\u52A8\u6548\u7684\u53EF\u6298\u53E0\u4FE1\u606F\u533A\u5757\u3002" },
   // 徽标与标签
-  { key: "badge", exportName: "Badge", labelZh: "\u5FBD\u6807", labelEn: "Badge", group: "badge-tag", descriptionZh: "\u7D27\u51D1\u72B6\u6001\u4E0E\u8BA1\u6570\u5FBD\u6807\u3002" },
+  { key: "badge", exportName: "Badge", labelZh: "\u5FBD\u6807", labelEn: "Badge", group: "badge-tag", descriptionZh: "\u652F\u6301 5 \u79CD\u8BED\u4E49\u8272\u7684\u7D27\u51D1\u72B6\u6001\u5FBD\u6807\u3002" },
   { key: "tag", exportName: "Tag", labelZh: "\u6807\u7B7E", labelEn: "Tag", group: "badge-tag", descriptionZh: "\u8BED\u4E49\u5206\u7C7B\u6807\u7B7E\u4E0E\u53EF\u79FB\u9664\u82AF\u7247\u3002" },
+  { key: "avatar", exportName: "Avatar", labelZh: "\u5934\u50CF", labelEn: "Avatar", group: "badge-tag", descriptionZh: "\u56FE\u7247\u5931\u8D25\u81EA\u52A8\u56DE\u9000\u9996\u5B57\u7684\u8BED\u4E49\u5934\u50CF\uFF0C\u652F\u6301 5 \u6863\u5C3A\u5BF8\u4E0E\u5728\u7EBF\u72B6\u6001\u70B9\u3002" },
   // 状态与反馈
   { key: "empty-state", exportName: "EmptyState", labelZh: "\u7A7A\u6001", labelEn: "EmptyState", group: "state-feedback", descriptionZh: "\u5168\u5BBD\u8D34\u9876\u57FA\u7EBF\u7684\u7A7A\u72B6\u6001\u5C55\u793A\u7EC4\u4EF6\u3002" },
   { key: "error-state", exportName: "ErrorState", labelZh: "\u9519\u8BEF\u6001", labelEn: "ErrorState", group: "state-feedback", descriptionZh: "\u5E26\u53EF\u8BFB\u8BF4\u660E\u4E0E\u6062\u590D\u52A8\u4F5C\u7684\u9519\u8BEF\u72B6\u6001\u5361\u3002" },
@@ -2988,6 +3865,7 @@ var MRCAP_UI_COMPONENTS = [
   { key: "progress", exportName: "Progress", labelZh: "\u8FDB\u5EA6\u6761", labelEn: "Progress", group: "loading-progress", descriptionZh: "\u786E\u5B9A\u6001\u4E0E\u4E0D\u786E\u5B9A\u6001\u8FDB\u5EA6\u6761\uFF0C\u5E26\u6807\u51C6 progressbar \u8BED\u4E49\u3002" },
   // 卡片与媒体
   { key: "surface-card", exportName: "SurfaceCard", labelZh: "\u5361\u7247", labelEn: "SurfaceCard", group: "cards-media", descriptionZh: "\u4F7F\u7528 --card-bg \u4E0E --radius-card \u7684\u8BED\u4E49\u5BB9\u5668\u5361\u3002" },
+  { key: "data-table", exportName: "DataTable", labelZh: "\u6570\u636E\u8868\u683C", labelEn: "DataTable", group: "cards-media", descriptionZh: "\u9075\u5FAA\u5355\u5C42\u767D\u5361\u3001\u8868\u5934\u4E0D\u6298\u884C\u3001\u65E0\u7AD6\u7EBF\u7F51\u683C\u7684\u8F7B\u91CF\u8868\u683C\u3002" },
   { key: "media-gallery-card", exportName: "MediaGalleryCard", labelZh: "\u5A92\u4F53\u753B\u5ECA\u5361\u7247", labelEn: "MediaGalleryCard", group: "cards-media", descriptionZh: "\u7EDF\u4E00\u56FE\u6587\u753B\u5ECA\u5C55\u793A\u5361\uFF0C\u914D\u5408 MEDIA_FRAME_PRESETS \u4F7F\u7528\u3002" },
   { key: "metric-strip", exportName: "MetricStrip", labelZh: "\u6307\u6807\u6761", labelEn: "MetricStrip", group: "cards-media", descriptionZh: "\u7D27\u51D1\u6A2A\u5411\u5173\u952E\u6307\u6807\u6458\u8981\u6761\u3002" },
   { key: "image-viewer", exportName: "ImageViewer", labelZh: "\u56FE\u7247\u9884\u89C8\u5668", labelEn: "ImageViewer", group: "cards-media", descriptionZh: "\u652F\u6301\u7F29\u653E\u4E0E\u952E\u76D8\u5173\u95ED\u7684\u5168\u5C4F\u56FE\u7247\u67E5\u770B\u5668\u3002" },
@@ -2997,6 +3875,7 @@ var MRCAP_UI_COMPONENTS = [
   { key: "detail-header", exportName: "DetailHeader", labelZh: "\u8BE6\u60C5\u9876\u680F", labelEn: "DetailHeader", group: "layout-nav", descriptionZh: "\u4E0E\u6B63\u6587\u5DE6\u8FB9\u754C\u5BF9\u9F50\u7684\u8BE6\u60C5\u9875\u8FD4\u56DE\u9876\u680F\u3002" },
   { key: "scroll-area", exportName: "ScrollArea", labelZh: "\u6EDA\u52A8\u533A\u57DF", labelEn: "ScrollArea", group: "layout-nav", descriptionZh: "\u590D\u7528 6px \u60AC\u505C\u9690\u5F62\u6EDA\u52A8\u6761\u4E0E\u7A33\u5B9A\u69FD\u4F4D\u57FA\u7EBF\u7684\u6EDA\u52A8\u5BB9\u5668\u3002" },
   { key: "divider", exportName: "Divider", labelZh: "\u5206\u9694\u7EBF", labelEn: "Divider", group: "layout-nav", descriptionZh: "\u6D88\u8D39 --border-subtle \u7684\u6C34\u5E73/\u5782\u76F4\u5206\u9694\u7EBF\u3002" },
+  { key: "resize-handle", exportName: "ResizeHandle", labelZh: "\u5206\u680F\u62D6\u62FD", labelEn: "ResizeHandle", group: "layout-nav", descriptionZh: "\u9690\u5F62\u7EC6\u70ED\u533A\u3001\u652F\u6301\u6307\u9488\u6355\u83B7\u7684\u6C34\u5E73/\u5782\u76F4\u5206\u680F\u62D6\u62FD\u624B\u67C4\u3002" },
   { key: "workspace-subtoolbar", exportName: "WorkspaceSubtoolbar", labelZh: "\u5DE5\u4F5C\u533A\u5B50\u5DE5\u5177\u680F", labelEn: "WorkspaceSubtoolbar", group: "layout-nav", descriptionZh: "44px \u56FA\u5B9A\u9AD8\u5EA6\u7684\u8F7B\u91CF\u4E8C\u7EA7\u5DE5\u5177\u680F\u3002" },
   { key: "workspace-tool-menu", exportName: "WorkspaceToolMenu", labelZh: "\u5DE5\u4F5C\u533A\u5DE5\u5177\u83DC\u5355", labelEn: "WorkspaceToolMenu", group: "layout-nav", descriptionZh: "\u57FA\u4E8E PopoverSurface \u7684\u7EDF\u4E00\u5DE5\u4F5C\u533A\u4E0B\u62C9\u52A8\u4F5C\u83DC\u5355\u3002" },
   { key: "use-surface-theme", exportName: "useSurfaceTheme", labelZh: "\u8868\u9762\u4E3B\u9898\u94A9\u5B50", labelEn: "useSurfaceTheme", group: "layout-nav", descriptionZh: "\u54CD\u5E94\u5F0F\u8BFB\u53D6\u5F53\u524D\u6839\u8282\u70B9\u8BED\u4E49\u4E3B\u9898\u4E0E\u660E\u6697\u72B6\u6001\u7684 Hook\u3002" }
@@ -3005,6 +3884,6 @@ function getComponentsByGroup(groupId) {
   return MRCAP_UI_COMPONENTS.filter((item) => item.group === groupId);
 }
 
-export { ActionButton, Badge, Button, CONTENT_LAYOUT, CheckboxField, ConfirmDialog, ConfirmPanel, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DateField, DetailHeader, Disclosure, Divider, EmptyState, ErrorBoundary, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FloatingMenuItem, FormField, IconButton, ImagePreviewImage, ImageViewer, InlineNotice, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, MediaGalleryCard, MediaSceneBanner, MetricStrip, ModalShell, PageHeader, PopoverSurface, Progress, RootErrorBoundary, SPACING, ScrollArea, SegmentedControl, SelectField, Skeleton, Spinner, SurfaceCard, Switch, SwitchTrack, TabStrip, Tag, TextField, TimeSelect, ToastBubble, ToastPreview, ToastProvider, Tooltip, WorkspaceSubtoolbar, WorkspaceToolMenu, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };
+export { ActionButton, Avatar, Badge, Button, CONTENT_LAYOUT, CheckboxField, Combobox, CommandPalette, ConfirmDialog, ConfirmPanel, ContextMenu, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, DateField, DetailHeader, Disclosure, Divider, Drawer, DropdownMenu, EmptyState, ErrorBoundary, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FloatingMenuItem, FormField, IconButton, ImagePreviewImage, ImageViewer, InlineNotice, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, MediaGalleryCard, MediaSceneBanner, MetricStrip, ModalShell, PageHeader, PopoverSurface, Progress, RadioGroup, ResizeHandle, RootErrorBoundary, SPACING, ScrollArea, SegmentedControl, SelectField, Skeleton, Slider, Spinner, SurfaceCard, Switch, SwitchTrack, TabStrip, Tag, TextField, TimeSelect, ToastBubble, ToastPreview, ToastProvider, Tooltip, WorkspaceSubtoolbar, WorkspaceToolMenu, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map
