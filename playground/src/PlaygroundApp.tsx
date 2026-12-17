@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import {
   Bell,
   Blocks,
+  BookOpen,
   Check,
   Folder,
   Palette,
@@ -58,8 +59,9 @@ import {
   type ThemeId,
 } from 'mrcap-ui'
 import { DesignLanguageView } from './DesignLanguageView'
+import { DesignPromptsView } from './DesignPromptsView'
 
-type PrimaryTab = 'design-language' | 'components'
+type PrimaryTab = 'design-language' | 'components' | 'prompts'
 
 function StoryBlock({
   titleZh,
@@ -144,7 +146,7 @@ export function PlaygroundApp() {
               mrcap-ui
             </span>
             <span className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
-              v0.2.0
+              v0.2.1
             </span>
           </div>
 
@@ -157,6 +159,7 @@ export function PlaygroundApp() {
                 [
                   ['design-language', '设计语言', Palette],
                   ['components', '基础组件', Blocks],
+                  ['prompts', '设计规范', BookOpen],
                 ] as const
               ).map(([id, label, Icon]) => {
                 const active = primaryTab === id
@@ -248,12 +251,14 @@ export function PlaygroundApp() {
           <header className="playground-page-header mb-6 flex flex-wrap items-baseline justify-between gap-3 border-b pb-4">
             <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
               <h1 className="shrink-0 text-[1.05rem] font-semibold tracking-[-0.015em]" style={{ color: 'var(--text-primary)' }}>
-                {primaryTab === 'design-language' ? '设计语言' : '基础组件'}
+                {primaryTab === 'design-language' ? '设计语言' : primaryTab === 'components' ? '基础组件' : '设计规范与提示词'}
               </h1>
               <p className="min-w-0 truncate text-[11.5px] leading-5" style={{ color: 'var(--text-muted)' }}>
                 {primaryTab === 'design-language'
-                  ? '4 套正式语义主题、色彩阶梯、圆角、层级与动效节拍'
-                  : `${activeGroup.labelZh}（${activeGroupCount} 项）· ${activeGroup.descriptionZh}`}
+                  ? '4 套正式语义主题、色彩、布局、透明度、圆角与动效'
+                  : primaryTab === 'components'
+                    ? `${activeGroup.labelZh}（${activeGroupCount} 项）· ${activeGroup.descriptionZh}`
+                    : '直接渲染自 skills/*.md 单一事实源，随包提供给所有新项目的 AI'}
               </p>
             </div>
             <code className="shrink-0 font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
@@ -268,6 +273,8 @@ export function PlaygroundApp() {
               onSelectTheme={handleThemeChange}
               onSelectScale={handleScaleChange}
             />
+          ) : primaryTab === 'prompts' ? (
+            <DesignPromptsView />
           ) : (
             <div className="space-y-5">
               {/* 顶部横向 9 组切换（对齐 OpenMigo 2.0 FoundationComponentsPanel） */}
