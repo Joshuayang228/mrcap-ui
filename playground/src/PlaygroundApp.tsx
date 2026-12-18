@@ -174,7 +174,7 @@ export function PlaygroundApp() {
               mrcap-ui
             </span>
             <span className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
-              v0.4.0
+              v0.5.0
             </span>
           </div>
 

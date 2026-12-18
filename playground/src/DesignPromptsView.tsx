@@ -1,24 +1,22 @@
 import { useState, type ReactNode } from 'react'
-import { Check, Copy } from 'lucide-react'
-import { ActionButton, useToast } from 'mrcap-ui'
-import mrcapUiMd from '../../skills/mrcap-ui.md?raw'
-import infoArchMd from '../../skills/info-architecture.md?raw'
-import designTasteMd from '../../skills/design-taste.md?raw'
-import settingsFormsMd from '../../skills/settings-and-forms.md?raw'
-import stateConcurrencyMd from '../../skills/state-and-concurrency.md?raw'
-import interactionMd from '../../skills/interaction-rules.md?raw'
+import { Check, CheckCircle2, Copy, Pencil, Trash2, XCircle } from 'lucide-react'
+import {
+  ActionButton,
+  Badge,
+  Divider,
+  ErrorState,
+  IconButton,
+  ListCell,
+  ListGroup,
+  SegmentedControl,
+  useToast,
+} from 'mrcap-ui'
+import visualInfoMd from '../../skills/visual-and-info.md?raw'
+import interactionStateMd from '../../skills/interaction-and-state.md?raw'
 import mobileMd from '../../skills/mobile-guidelines.md?raw'
-import auditChecklistMd from '../../skills/ui-audit-checklist.md?raw'
+import auditGatesMd from '../../skills/audit-and-gates.md?raw'
 
-type SkillDocId =
-  | 'info-architecture'
-  | 'design-taste'
-  | 'settings-and-forms'
-  | 'state-and-concurrency'
-  | 'interaction-rules'
-  | 'mobile-guidelines'
-  | 'ui-audit-checklist'
-  | 'mrcap-ui'
+type SkillDocId = 'visual-and-info' | 'interaction-and-state' | 'mobile-guidelines' | 'audit-and-gates'
 
 interface SkillDocEntry {
   id: SkillDocId
@@ -28,15 +26,308 @@ interface SkillDocEntry {
 }
 
 const SKILL_DOCS: readonly SkillDocEntry[] = [
-  { id: 'info-architecture', label: '信息呈现', filePath: 'skills/info-architecture.md', content: infoArchMd },
-  { id: 'design-taste', label: '视觉审美', filePath: 'skills/design-taste.md', content: designTasteMd },
-  { id: 'settings-and-forms', label: '设置与表单', filePath: 'skills/settings-and-forms.md', content: settingsFormsMd },
-  { id: 'state-and-concurrency', label: '状态与并发', filePath: 'skills/state-and-concurrency.md', content: stateConcurrencyMd },
-  { id: 'interaction-rules', label: '交互防呆', filePath: 'skills/interaction-rules.md', content: interactionMd },
-  { id: 'mobile-guidelines', label: '移动端规范', filePath: 'skills/mobile-guidelines.md', content: mobileMd },
-  { id: 'ui-audit-checklist', label: '审计清单', filePath: 'skills/ui-audit-checklist.md', content: auditChecklistMd },
-  { id: 'mrcap-ui', label: '总入口与红线', filePath: 'skills/mrcap-ui.md', content: mrcapUiMd },
+  { id: 'visual-and-info', label: '1. 视觉与信息', filePath: 'skills/visual-and-info.md', content: visualInfoMd },
+  { id: 'interaction-and-state', label: '2. 交互与状态', filePath: 'skills/interaction-and-state.md', content: interactionStateMd },
+  { id: 'mobile-guidelines', label: '3. 移动端专章', filePath: 'skills/mobile-guidelines.md', content: mobileMd },
+  { id: 'audit-and-gates', label: '4. 审计与红线', filePath: 'skills/audit-and-gates.md', content: auditGatesMd },
 ]
+
+function CompareGrid({
+  title,
+  dontTitle,
+  doTitle,
+  dontContent,
+  doContent,
+}: {
+  title: string
+  dontTitle: string
+  doTitle: string
+  dontContent: ReactNode
+  doContent: ReactNode
+}) {
+  return (
+    <section className="playground-story-block space-y-3.5 p-5">
+      <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+        {title}
+      </h3>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div
+          className="flex flex-col gap-3 rounded-[var(--radius-md)] border p-3.5"
+          style={{
+            borderColor: 'color-mix(in srgb, var(--danger) 35%, var(--border-subtle))',
+            background: 'color-mix(in srgb, var(--danger) 4%, var(--bg-primary))',
+          }}
+        >
+          <div className="flex items-center gap-1.5 text-[11.5px] font-medium" style={{ color: 'var(--danger)' }}>
+            <XCircle size={14} aria-hidden="true" />
+            <span>反例：{dontTitle}</span>
+          </div>
+          <div className="flex-1">{dontContent}</div>
+        </div>
+        <div
+          className="flex flex-col gap-3 rounded-[var(--radius-md)] border p-3.5"
+          style={{
+            borderColor: 'color-mix(in srgb, var(--success) 38%, var(--border-subtle))',
+            background: 'color-mix(in srgb, var(--success) 4%, var(--bg-primary))',
+          }}
+        >
+          <div className="flex items-center gap-1.5 text-[11.5px] font-medium" style={{ color: 'var(--success)' }}>
+            <CheckCircle2 size={14} aria-hidden="true" />
+            <span>正例：{doTitle}</span>
+          </div>
+          <div className="flex-1">{doContent}</div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function VisualInfoShowcase() {
+  return (
+    <div className="space-y-4">
+      <CompareGrid
+        title="对照 1：标题零废话 + 单层白卡（拒绝套框与左侧粗色条）"
+        dontTitle="硬凑复述副标题 + 左侧粗色条 + 多层灰白套框"
+        doTitle="标题自明 + 单层白卡 + 轻分割线"
+        dontContent={
+          <div
+            className="rounded-[var(--radius-md)] border p-3"
+            style={{ borderColor: 'var(--border-color)', background: 'var(--card-bg)' }}
+          >
+            <div
+              className="rounded-md border p-2.5"
+              style={{
+                borderColor: 'var(--border-color)',
+                background: 'var(--bg-secondary)',
+                borderLeftWidth: 4,
+                borderLeftColor: 'var(--accent)',
+              }}
+            >
+              <div className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                外观设置
+              </div>
+              <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                在这里可以调整外观设置，点击下方选项即可切换界面主题颜色
+              </div>
+              <div
+                className="mt-2 rounded border p-2 text-[11.5px]"
+                style={{ borderColor: 'var(--border-color)', background: 'var(--card-bg)', color: 'var(--text-secondary)' }}
+              >
+                当前主题：瓷青（本机）
+              </div>
+            </div>
+          </div>
+        }
+        doContent={
+          <div
+            className="rounded-[var(--radius-card)] border p-4"
+            style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}
+          >
+            <div className="text-[13.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+              外观
+            </div>
+            <Divider className="my-2.5" />
+            <div className="flex items-center justify-between text-[12.5px]">
+              <span style={{ color: 'var(--text-secondary)' }}>主题</span>
+              <Badge tone="accent">瓷青</Badge>
+            </div>
+          </div>
+        }
+      />
+
+      <CompareGrid
+        title="对照 2：数据六态诚实呈现（失败绝不伪装成「0 条记录」）"
+        dontTitle="接口报错时仍显示 0 条与成功空态"
+        doTitle="明确区分读取失败并提供重试入口"
+        dontContent={
+          <div
+            className="space-y-2 rounded-[var(--radius-card)] border p-4 text-center"
+            style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}
+          >
+            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              共 0 条记录
+            </div>
+            <div className="text-[12.5px]" style={{ color: 'var(--text-secondary)' }}>
+              暂无数据
+            </div>
+          </div>
+        }
+        doContent={
+          <ErrorState
+            title="未能读取记录"
+            description="本地服务暂时无响应，已有数据未受影响。"
+            action={<ActionButton size="sm" variant="default">重新读取</ActionButton>}
+          />
+        }
+      />
+    </div>
+  )
+}
+
+function InteractionStateShowcase() {
+  const [badHover, setBadHover] = useState(false)
+  const [goodHover, setGoodHover] = useState(false)
+  const [seg, setSeg] = useState('standard')
+
+  return (
+    <div className="space-y-4">
+      <CompareGrid
+        title="对照 1：悬停零抖动（把鼠标分别移到下方两行试试）"
+        dontTitle="悬停才动态插入按钮，挤动旁边文字跳动"
+        doTitle="预留固定槽位原位互斥显隐，位移 = 0px"
+        dontContent={
+          <div
+            onMouseEnter={() => setBadHover(true)}
+            onMouseLeave={() => setBadHover(false)}
+            className="flex cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2.5"
+            style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}
+          >
+            <span className="truncate text-[12.5px]" style={{ color: 'var(--text-primary)' }}>
+              鼠标悬停到我身上看右侧日期
+            </span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                今天 10:15
+              </span>
+              {badHover ? (
+                <ActionButton size="sm" variant="plain">删除</ActionButton>
+              ) : null}
+            </div>
+          </div>
+        }
+        doContent={
+          <div
+            onMouseEnter={() => setGoodHover(true)}
+            onMouseLeave={() => setGoodHover(false)}
+            className="flex cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2.5"
+            style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}
+          >
+            <span className="truncate text-[12.5px]" style={{ color: 'var(--text-primary)' }}>
+              鼠标悬停到我身上看原位替换
+            </span>
+            <div className="grid shrink-0 items-center justify-items-end">
+              <span
+                className={`col-start-1 row-start-1 text-[11px] ${goodHover ? 'invisible' : 'visible'}`}
+                style={{ color: 'var(--text-muted)' }}
+              >
+                今天 10:15
+              </span>
+              <div className={`col-start-1 row-start-1 flex items-center gap-1 ${goodHover ? 'visible' : 'invisible'}`}>
+                <IconButton label="编辑" size={24}><Pencil size={13} /></IconButton>
+                <IconButton label="删除" size={24}><Trash2 size={13} /></IconButton>
+              </div>
+            </div>
+          </div>
+        }
+      />
+
+      <CompareGrid
+        title="对照 2：≤4 项互斥用分段切换 + 按钮写清动作后果"
+        dontTitle="3 项硬塞下拉 + 危险按钮与孤立「确定」同重并排"
+        doTitle="分段一目了然 + 主次分组且写清动作后果"
+        dontContent={
+          <div className="space-y-3 rounded-[var(--radius-md)] border p-3.5" style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}>
+            <div className="rounded-md border px-2.5 py-1.5 text-[12px]" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
+              密度：标准 ▾（点开才知道有几项）
+            </div>
+            <div className="flex justify-end gap-2">
+              <ActionButton size="sm" variant="solid" tone="danger">确定</ActionButton>
+              <ActionButton size="sm" variant="solid" tone="accent">确定</ActionButton>
+            </div>
+          </div>
+        }
+        doContent={
+          <div className="space-y-3 rounded-[var(--radius-md)] border p-3.5" style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}>
+            <SegmentedControl
+              ariaLabel="界面密度"
+              value={seg}
+              onChange={setSeg}
+              items={[
+                { id: 'compact', label: '紧凑' },
+                { id: 'standard', label: '标准' },
+                { id: 'relaxed', label: '宽松' },
+              ]}
+            />
+            <div className="flex items-center justify-between gap-2">
+              <ActionButton size="sm" variant="plain" tone="danger">删除草稿</ActionButton>
+              <div className="flex gap-2">
+                <ActionButton size="sm" variant="plain">取消</ActionButton>
+                <ActionButton size="sm" variant="solid" tone="accent">保存设置</ActionButton>
+              </div>
+            </div>
+          </div>
+        }
+      />
+    </div>
+  )
+}
+
+function MobileShowcaseCompare() {
+  return (
+    <CompareGrid
+      title="移动端铁律：无 Hover 依赖 + ≥44px 拇指热区"
+      dontTitle="24px 碎按钮挤在一起，且把关键操作藏在 hover 后"
+      doTitle="48px ListCell 整行可点，操作入口常驻清晰"
+      dontContent={
+        <div className="rounded-[var(--radius-md)] border p-3" style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}>
+          <div className="flex items-center justify-between text-[11px]">
+            <span style={{ color: 'var(--text-primary)' }}>语音播报</span>
+            <span style={{ color: 'var(--text-muted)' }}>（手机端悬停不出来，点不到编辑）</span>
+          </div>
+        </div>
+      }
+      doContent={
+        <ListGroup>
+          <ListCell title="语音播报" value="自动盲听" showArrow onClick={() => {}} />
+          <ListCell title="清空本地缓存" tone="danger" showArrow onClick={() => {}} />
+        </ListGroup>
+      }
+    />
+  )
+}
+
+function AuditGatesShowcase() {
+  const pairs = [
+    ['原生表单', '<select> / <input type="date">', '<SelectField> / <DateField>'],
+    ['Tailwind v4 裸线', 'className="ring-2 divide-y"', 'ring-1 ring-[var(--border-color)] divide-y divide-[var(--border-subtle)]'],
+    ['魔法层级', 'className="z-[9999]" / "z-50"', 'z-[var(--z-modal)] / Z_INDEX.modal'],
+    ['fieldset 陷阱', '<fieldset className="m-0 space-y-3">', '<fieldset className="space-y-3">'],
+    ['菜单被裁切', '<section className="overflow-hidden"><div role="menu">', '<DropdownMenu />（Portal 挂载）'],
+    ['滚动条冲突', 'scrollbar-width: thin;', '继承全局 6px 隐形悬停滚动条'],
+  ] as const
+
+  return (
+    <section className="playground-story-block space-y-3.5 p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+          mrcap-ui/gate 自动拦截对照速查
+        </h3>
+        <code className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+          import &#123; auditMrcapUi &#125; from &apos;mrcap-ui/gate&apos;
+        </code>
+      </div>
+      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        {pairs.map(([name, bad, good]) => (
+          <div
+            key={name}
+            className="space-y-1.5 rounded-[var(--radius-md)] border p-3"
+            style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
+          >
+            <div className="text-[12px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+              {name}
+            </div>
+            <div className="rounded px-2 py-1 font-mono text-[10.5px]" style={{ background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)' }}>
+              ✕ {bad}
+            </div>
+            <div className="rounded px-2 py-1 font-mono text-[10.5px]" style={{ background: 'color-mix(in srgb, var(--success) 10%, transparent)', color: 'var(--success)' }}>
+              ✓ {good}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
 
 function renderInline(text: string): ReactNode[] {
   const parts: ReactNode[] = []
@@ -46,9 +337,7 @@ function renderInline(text: string): ReactNode[] {
   let key = 0
 
   while ((match = regex.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push(text.slice(lastIndex, match.index))
-    }
+    if (match.index > lastIndex) parts.push(text.slice(lastIndex, match.index))
     const token = match[0]
     if (token.startsWith('`')) {
       parts.push(
@@ -69,10 +358,7 @@ function renderInline(text: string): ReactNode[] {
     }
     lastIndex = match.index + token.length
   }
-
-  if (lastIndex < text.length) {
-    parts.push(text.slice(lastIndex))
-  }
+  if (lastIndex < text.length) parts.push(text.slice(lastIndex))
   return parts
 }
 
@@ -83,15 +369,11 @@ function MarkdownDocument({ source }: { source: string }) {
   let key = 0
 
   while (i < lines.length) {
-    const line = lines[i]
-    const trimmed = line.trim()
-
+    const trimmed = lines[i].trim()
     if (!trimmed) {
       i++
       continue
     }
-
-    // Fenced code block
     if (trimmed.startsWith('```')) {
       const codeLines: string[] = []
       i++
@@ -104,26 +386,16 @@ function MarkdownDocument({ source }: { source: string }) {
         <pre
           key={key++}
           className="overflow-x-auto rounded-[var(--radius-md)] border p-3.5 font-mono text-[11.5px] leading-6"
-          style={{
-            borderColor: 'var(--border-subtle)',
-            background: 'var(--bg-primary)',
-            color: 'var(--text-primary)',
-          }}
+          style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)', color: 'var(--text-primary)' }}
         >
           <code>{codeLines.join('\n')}</code>
         </pre>,
       )
       continue
     }
-
-    // Headings
     if (trimmed.startsWith('# ')) {
       blocks.push(
-        <h2
-          key={key++}
-          className="font-display text-[19px] font-semibold tracking-tight"
-          style={{ color: 'var(--text-primary)' }}
-        >
+        <h2 key={key++} className="font-display text-[18px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
           {renderInline(trimmed.slice(2))}
         </h2>,
       )
@@ -134,7 +406,7 @@ function MarkdownDocument({ source }: { source: string }) {
       blocks.push(
         <h3
           key={key++}
-          className="border-b pt-3 pb-1.5 text-[14px] font-semibold tracking-tight"
+          className="border-b pt-2.5 pb-1.5 text-[13.5px] font-semibold tracking-tight"
           style={{ color: 'var(--text-primary)', borderColor: 'var(--border-subtle)' }}
         >
           {renderInline(trimmed.slice(3))}
@@ -145,15 +417,13 @@ function MarkdownDocument({ source }: { source: string }) {
     }
     if (trimmed.startsWith('### ')) {
       blocks.push(
-        <h4 key={key++} className="pt-2 text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+        <h4 key={key++} className="pt-1.5 text-[12.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
           {renderInline(trimmed.slice(4))}
         </h4>,
       )
       i++
       continue
     }
-
-    // Blockquote（遵循公理 1：柔边浅底圆角框，无粗竖条）
     if (trimmed.startsWith('> ')) {
       const quoteLines: string[] = []
       while (i < lines.length && lines[i].trim().startsWith('> ')) {
@@ -163,12 +433,8 @@ function MarkdownDocument({ source }: { source: string }) {
       blocks.push(
         <div
           key={key++}
-          className="rounded-[var(--radius-md)] border px-3.5 py-2.5 text-[12px] leading-6"
-          style={{
-            borderColor: 'var(--border-subtle)',
-            background: 'var(--bg-primary)',
-            color: 'var(--text-secondary)',
-          }}
+          className="rounded-[var(--radius-md)] border px-3.5 py-2 text-[12px] leading-6"
+          style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)', color: 'var(--text-secondary)' }}
         >
           {quoteLines.map((ql, idx) => (
             <p key={idx}>{renderInline(ql)}</p>
@@ -177,16 +443,9 @@ function MarkdownDocument({ source }: { source: string }) {
       )
       continue
     }
-
-    // GFM Table
     if (trimmed.startsWith('|') && i + 1 < lines.length && /^\|[\s:-]+\|/.test(lines[i + 1].trim())) {
       const parseRow = (row: string) =>
-        row
-          .trim()
-          .replace(/^\|/, '')
-          .replace(/\|$/, '')
-          .split('|')
-          .map((cell) => cell.trim())
+        row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim())
       const headers = parseRow(trimmed)
       i += 2
       const rows: string[][] = []
@@ -195,20 +454,12 @@ function MarkdownDocument({ source }: { source: string }) {
         i++
       }
       blocks.push(
-        <div
-          key={key++}
-          className="overflow-x-auto rounded-[var(--radius-md)] border"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
+        <div key={key++} className="overflow-x-auto rounded-[var(--radius-md)] border" style={{ borderColor: 'var(--border-subtle)' }}>
           <table className="w-full border-collapse text-left text-[12px]">
             <thead>
               <tr style={{ background: 'var(--bg-secondary)' }}>
                 {headers.map((h, idx) => (
-                  <th
-                    key={idx}
-                    className="whitespace-nowrap border-b px-3 py-2 font-medium"
-                    style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
-                  >
+                  <th key={idx} className="whitespace-nowrap border-b px-3 py-2 font-medium" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}>
                     {renderInline(h)}
                   </th>
                 ))}
@@ -218,11 +469,7 @@ function MarkdownDocument({ source }: { source: string }) {
               {rows.map((r, rIdx) => (
                 <tr key={rIdx} className="border-b last:border-b-0" style={{ borderColor: 'var(--border-subtle)' }}>
                   {r.map((cell, cIdx) => (
-                    <td
-                      key={cIdx}
-                      className="px-3 py-2 align-top leading-6"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
+                    <td key={cIdx} className="px-3 py-2 align-top leading-6" style={{ color: 'var(--text-secondary)' }}>
                       {renderInline(cell)}
                     </td>
                   ))}
@@ -234,8 +481,6 @@ function MarkdownDocument({ source }: { source: string }) {
       )
       continue
     }
-
-    // Unordered list
     if (trimmed.startsWith('- ')) {
       const items: string[] = []
       while (i < lines.length && lines[i].trim().startsWith('- ')) {
@@ -243,7 +488,7 @@ function MarkdownDocument({ source }: { source: string }) {
         i++
       }
       blocks.push(
-        <ul key={key++} className="space-y-1.5 pl-4 text-[12.5px] leading-6 list-disc" style={{ color: 'var(--text-secondary)' }}>
+        <ul key={key++} className="list-disc space-y-1.5 pl-4 text-[12.5px] leading-6" style={{ color: 'var(--text-secondary)' }}>
           {items.map((item, idx) => (
             <li key={idx}>{renderInline(item)}</li>
           ))}
@@ -251,8 +496,6 @@ function MarkdownDocument({ source }: { source: string }) {
       )
       continue
     }
-
-    // Ordered list
     if (/^\d+\.\s/.test(trimmed)) {
       const items: string[] = []
       while (i < lines.length && /^\d+\.\s/.test(lines[i].trim())) {
@@ -260,7 +503,7 @@ function MarkdownDocument({ source }: { source: string }) {
         i++
       }
       blocks.push(
-        <ol key={key++} className="space-y-1.5 pl-5 text-[12.5px] leading-6 list-decimal" style={{ color: 'var(--text-secondary)' }}>
+        <ol key={key++} className="list-decimal space-y-1.5 pl-5 text-[12.5px] leading-6" style={{ color: 'var(--text-secondary)' }}>
           {items.map((item, idx) => (
             <li key={idx}>{renderInline(item)}</li>
           ))}
@@ -268,8 +511,6 @@ function MarkdownDocument({ source }: { source: string }) {
       )
       continue
     }
-
-    // Paragraph
     blocks.push(
       <p key={key++} className="text-[12.5px] leading-6" style={{ color: 'var(--text-secondary)' }}>
         {renderInline(trimmed)}
@@ -278,16 +519,12 @@ function MarkdownDocument({ source }: { source: string }) {
     i++
   }
 
-  return <div className="space-y-3.5">{blocks}</div>
+  return <div className="space-y-3">{blocks}</div>
 }
 
-/**
- * AI 设计与信息呈现提示词展厅视图。
- * 直接通过 Vite `?raw` 导入 `skills/*.md` 单一事实源，修改提示词后展厅与消费项目 AI 自动保持一致。
- */
 export function DesignPromptsView() {
   const { toast } = useToast()
-  const [activeId, setActiveId] = useState<SkillDocId>('info-architecture')
+  const [activeId, setActiveId] = useState<SkillDocId>('visual-and-info')
   const [copied, setCopied] = useState(false)
 
   const activeDoc = SKILL_DOCS.find((d) => d.id === activeId) ?? SKILL_DOCS[0]
@@ -306,7 +543,7 @@ export function DesignPromptsView() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div data-playground-switcher role="tablist" aria-label="AI 设计规范提示词切换">
+        <div data-playground-switcher role="tablist" aria-label="4 份去重专题规范">
           {SKILL_DOCS.map((doc) => (
             <button
               key={doc.id}
@@ -325,11 +562,18 @@ export function DesignPromptsView() {
           </code>
           <ActionButton size="sm" variant="default" tone="accent" onClick={handleCopy}>
             {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? '已复制' : '复制提示词'}
+            {copied ? '已复制' : '复制给 AI'}
           </ActionButton>
         </div>
       </div>
 
+      {/* 顶部活体 ❌/✅ 可视化对照区 */}
+      {activeId === 'visual-and-info' && <VisualInfoShowcase />}
+      {activeId === 'interaction-and-state' && <InteractionStateShowcase />}
+      {activeId === 'mobile-guidelines' && <MobileShowcaseCompare />}
+      {activeId === 'audit-and-gates' && <AuditGatesShowcase />}
+
+      {/* 下方单一事实源规范正文 */}
       <article className="playground-story-block p-6 sm:p-7">
         <MarkdownDocument source={activeDoc.content} />
       </article>
