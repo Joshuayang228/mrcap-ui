@@ -50,6 +50,17 @@ const MOTIONS = [
   { name: '--motion-slow', ms: '280ms', label: '大范围变化', usage: '滚动条淡出、面板过渡' },
 ] as const
 
+const Z_LAYERS = [
+  { key: 'base', z: 1, label: '正文层', usage: '页面正文、普通卡片与列表' },
+  { key: 'sticky', z: 20, label: '吸顶层', usage: '表头、手机顶栏 MobileTopBar、底栏 BottomTabBar' },
+  { key: 'floating', z: 30, label: '悬浮层', usage: '右下角 FAB 按钮、回到顶部按钮' },
+  { key: 'drawer', z: 40, label: '抽屉层', usage: '侧边 Drawer、移动端底部 BottomSheet' },
+  { key: 'popover', z: 60, label: '浮层菜单', usage: 'DropdownMenu、ContextMenu、Popover、Tooltip' },
+  { key: 'modal', z: 80, label: '模态弹窗', usage: 'ModalShell、ConfirmDialog、CommandPalette' },
+  { key: 'overlaySelect', z: 90, label: '弹窗内下拉', usage: '弹窗内部弹出的 SelectField / Combobox，专门盖过 Modal' },
+  { key: 'toast', z: 100, label: '全局通知', usage: 'ToastProvider，永远在最顶层不被任何弹窗遮挡' },
+] as const
+
 export function DesignLanguageView({
   activeTheme,
   activeScale,
@@ -63,6 +74,7 @@ export function DesignLanguageView({
 }) {
   const [sub, setSub] = useState<DesignSubTab>('themes')
   const [motionPulse, setMotionPulse] = useState(false)
+  const [activeZKey, setActiveZKey] = useState<(typeof Z_LAYERS)[number]['key']>('overlaySelect')
   const [alpha, setAlpha] = useState(40)
   const [densityId, setDensityId] = useState<LayoutDensityId>('standard')
   const [customGutter, setCustomGutter] = useState<number>(LAYOUT_DENSITIES.standard.gutter)
@@ -477,29 +489,91 @@ export function DesignLanguageView({
           </div>
 
           <div className="playground-story-block p-5">
-            <div className="mb-4 flex items-baseline justify-between">
+            <div className="mb-4 flex items-baseline justify-between gap-2">
               <h3 className="text-[length:var(--type-control)] font-semibold" style={{ color: 'var(--text-primary)' }}>
                 8 级层级阶梯（Z_INDEX）
               </h3>
               <span className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
-                禁止手写 z-[999] 与裸 z-30/40/50
+                从顶到底叠加顺序 · 点击任意层查看遮挡关系
               </span>
             </div>
-            <div className="grid gap-2 sm:grid-cols-4">
-              {Object.entries(Z_INDEX).map(([key, cssVar], idx) => (
-                <div
-                  key={key}
-                  className="flex items-center justify-between rounded-[var(--radius-md)] border px-3 py-2"
-                  style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
-                >
-                  <span className="text-[length:var(--type-caption)] font-medium" style={{ color: 'var(--text-primary)' }}>
-                    {idx + 1}. {key}
-                  </span>
-                  <code className="font-mono text-[length:var(--type-meta)]" style={{ color: 'var(--accent-fg)' }}>
-                    {cssVar.replace(/^var\(|\)$/g, '')}
-                  </code>
-                </div>
-              ))}
+            <div className="grid gap-6 md:grid-cols-[1.25fr_1fr] md:items-center">
+              {/* 真实阶梯叠层视图（从顶层 100 叠到底层 1） */}
+              <div className="space-y-1.5">
+                {[...Z_LAYERS].reverse().map((layer, revIdx) => {
+                  const active = layer.key === activeZKey
+                  const depth = Z_LAYERS.length - 1 - revIdx
+                  return (
+                    <button
+                      key={layer.key}
+                      type="button"
+                      onClick={() => setActiveZKey(layer.key)}
+                      onMouseEnter={() => setActiveZKey(layer.key)}
+                      className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-md)] border px-3.5 py-2 text-left transition-all"
+                      style={{
+                        marginLeft: `${depth * 10}px`,
+                        width: `calc(100% - ${depth * 10}px)`,
+                        borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                        background: active ? 'var(--accent-subtle)' : 'var(--bg-primary)',
+                        boxShadow: active
+                          ? '0 4px 14px color-mix(in srgb, var(--accent) 16%, transparent)'
+                          : `0 ${Math.max(1, Math.floor(depth / 2))}px ${depth + 2}px color-mix(in srgb, var(--text-primary) 4%, transparent)`,
+                      }}
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span
+                          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[length:var(--type-meta)] font-semibold"
+                          style={{
+                            background: active ? 'var(--accent-emphasis)' : 'var(--bg-secondary)',
+                            color: active ? 'var(--bg-primary)' : 'var(--text-secondary)',
+                          }}
+                        >
+                          {depth + 1}
+                        </span>
+                        <span
+                          className="truncate text-[length:var(--type-caption)] font-medium"
+                          style={{ color: active ? 'var(--accent-fg)' : 'var(--text-primary)' }}
+                        >
+                          {layer.label}
+                        </span>
+                      </span>
+                      <code className="shrink-0 font-mono text-[length:var(--type-meta)]" style={{ color: active ? 'var(--accent-fg)' : 'var(--text-muted)' }}>
+                        z: {layer.z}
+                      </code>
+                    </button>
+                  )
+                })}
+              </div>
+
+              {/* 右侧当前选中层的真实用途与遮挡关系 */}
+              {(() => {
+                const currentIdx = Z_LAYERS.findIndex((l) => l.key === activeZKey)
+                const current = Z_LAYERS[currentIdx] ?? Z_LAYERS[0]
+                const below = currentIdx > 0 ? Z_LAYERS[currentIdx - 1] : null
+                const above = currentIdx < Z_LAYERS.length - 1 ? Z_LAYERS[currentIdx + 1] : null
+                return (
+                  <div
+                    className="space-y-3 rounded-[var(--radius-card)] border p-4"
+                    style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-[length:var(--type-body)] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                        第 {currentIdx + 1} 层 · {current.label}
+                      </span>
+                      <code className="font-mono text-[length:var(--type-meta)]" style={{ color: 'var(--accent-fg)' }}>
+                        {Z_INDEX[current.key].replace(/^var\(|\)$/g, '')} ({current.z})
+                      </code>
+                    </div>
+                    <p className="text-[length:var(--type-caption)] leading-6" style={{ color: 'var(--text-secondary)' }}>
+                      {current.usage}
+                    </p>
+                    <div className="space-y-1 border-t pt-2.5 text-[length:var(--type-meta)]" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}>
+                      <div>盖住下层：{below ? `${below.label} (${below.z})` : '最底层'}</div>
+                      <div>让位上层：{above ? `${above.label} (${above.z})` : '最顶层，永不被遮挡'}</div>
+                    </div>
+                  </div>
+                )
+              })()}
             </div>
           </div>
         </div>
