@@ -46,32 +46,22 @@ function CompareGrid({
   doContent: ReactNode
 }) {
   return (
-    <section className="playground-story-block space-y-3.5 p-5">
-      <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-        {title}
-      </h3>
-      <div className="grid gap-4 md:grid-cols-2">
-        <div
-          className="flex flex-col gap-3 rounded-[var(--radius-md)] border p-3.5"
-          style={{
-            borderColor: 'color-mix(in srgb, var(--danger) 35%, var(--border-subtle))',
-            background: 'color-mix(in srgb, var(--danger) 4%, var(--bg-primary))',
-          }}
-        >
-          <div className="flex items-center gap-1.5 text-[11.5px] font-medium" style={{ color: 'var(--danger)' }}>
+    <section className="playground-story-block overflow-hidden">
+      <div className="border-b px-5 py-3" style={{ borderColor: 'var(--border-subtle)' }}>
+        <h3 className="text-[length:var(--type-control)] font-semibold" style={{ color: 'var(--text-primary)' }}>
+          {title}
+        </h3>
+      </div>
+      <div className="grid divide-y divide-[var(--border-subtle)] md:grid-cols-2 md:divide-x md:divide-y-0">
+        <div className="flex flex-col gap-3 p-5">
+          <div className="flex items-center gap-1.5 text-[length:var(--type-caption)] font-medium" style={{ color: 'var(--danger)' }}>
             <XCircle size={14} aria-hidden="true" />
             <span>反例：{dontTitle}</span>
           </div>
           <div className="flex-1">{dontContent}</div>
         </div>
-        <div
-          className="flex flex-col gap-3 rounded-[var(--radius-md)] border p-3.5"
-          style={{
-            borderColor: 'color-mix(in srgb, var(--success) 38%, var(--border-subtle))',
-            background: 'color-mix(in srgb, var(--success) 4%, var(--bg-primary))',
-          }}
-        >
-          <div className="flex items-center gap-1.5 text-[11.5px] font-medium" style={{ color: 'var(--success)' }}>
+        <div className="flex flex-col gap-3 p-5">
+          <div className="flex items-center gap-1.5 text-[length:var(--type-caption)] font-medium" style={{ color: 'var(--success)' }}>
             <CheckCircle2 size={14} aria-hidden="true" />
             <span>正例：{doTitle}</span>
           </div>
@@ -103,14 +93,14 @@ function VisualInfoShowcase() {
                 borderLeftColor: 'var(--accent)',
               }}
             >
-              <div className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+              <div className="text-[length:var(--type-control)] font-semibold" style={{ color: 'var(--text-primary)' }}>
                 外观设置
               </div>
-              <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <div className="mt-0.5 text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
                 在这里可以调整外观设置，点击下方选项即可切换界面主题颜色
               </div>
               <div
-                className="mt-2 rounded border p-2 text-[11.5px]"
+                className="mt-2 rounded border p-2 text-[length:var(--type-caption)]"
                 style={{ borderColor: 'var(--border-color)', background: 'var(--card-bg)', color: 'var(--text-secondary)' }}
               >
                 当前主题：瓷青（本机）
@@ -123,11 +113,11 @@ function VisualInfoShowcase() {
             className="rounded-[var(--radius-card)] border p-4"
             style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}
           >
-            <div className="text-[13.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+            <div className="text-[length:var(--type-body)] font-semibold" style={{ color: 'var(--text-primary)' }}>
               外观
             </div>
             <Divider className="my-2.5" />
-            <div className="flex items-center justify-between text-[12.5px]">
+            <div className="flex items-center justify-between text-[length:var(--type-control)]">
               <span style={{ color: 'var(--text-secondary)' }}>主题</span>
               <Badge tone="accent">瓷青</Badge>
             </div>
@@ -144,10 +134,10 @@ function VisualInfoShowcase() {
             className="space-y-2 rounded-[var(--radius-card)] border p-4 text-center"
             style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}
           >
-            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            <div className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
               共 0 条记录
             </div>
-            <div className="text-[12.5px]" style={{ color: 'var(--text-secondary)' }}>
+            <div className="text-[length:var(--type-control)]" style={{ color: 'var(--text-secondary)' }}>
               暂无数据
             </div>
           </div>
@@ -182,11 +172,11 @@ function InteractionStateShowcase() {
             className="flex cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2.5"
             style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}
           >
-            <span className="truncate text-[12.5px]" style={{ color: 'var(--text-primary)' }}>
+            <span className="truncate text-[length:var(--type-control)]" style={{ color: 'var(--text-primary)' }}>
               鼠标悬停到我身上看右侧日期
             </span>
             <div className="flex shrink-0 items-center gap-1.5">
-              <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
                 今天 10:15
               </span>
               {badHover ? (
@@ -202,12 +192,12 @@ function InteractionStateShowcase() {
             className="flex cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2.5"
             style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}
           >
-            <span className="truncate text-[12.5px]" style={{ color: 'var(--text-primary)' }}>
+            <span className="truncate text-[length:var(--type-control)]" style={{ color: 'var(--text-primary)' }}>
               鼠标悬停到我身上看原位替换
             </span>
             <div className="grid shrink-0 items-center justify-items-end">
               <span
-                className={`col-start-1 row-start-1 text-[11px] ${goodHover ? 'invisible' : 'visible'}`}
+                className={`col-start-1 row-start-1 text-[length:var(--type-meta)] ${goodHover ? 'invisible' : 'visible'}`}
                 style={{ color: 'var(--text-muted)' }}
               >
                 今天 10:15
@@ -227,7 +217,7 @@ function InteractionStateShowcase() {
         doTitle="分段一目了然 + 主次分组且写清动作后果"
         dontContent={
           <div className="space-y-3 rounded-[var(--radius-md)] border p-3.5" style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}>
-            <div className="rounded-md border px-2.5 py-1.5 text-[12px]" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
+            <div className="rounded-md border px-2.5 py-1.5 text-[length:var(--type-caption)]" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
               密度：标准 ▾（点开才知道有几项）
             </div>
             <div className="flex justify-end gap-2">
@@ -270,7 +260,7 @@ function MobileShowcaseCompare() {
       doTitle="48px ListCell 整行可点，操作入口常驻清晰"
       dontContent={
         <div className="rounded-[var(--radius-md)] border p-3" style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}>
-          <div className="flex items-center justify-between text-[11px]">
+          <div className="flex items-center justify-between text-[length:var(--type-meta)]">
             <span style={{ color: 'var(--text-primary)' }}>语音播报</span>
             <span style={{ color: 'var(--text-muted)' }}>（手机端悬停不出来，点不到编辑）</span>
           </div>
@@ -297,7 +287,7 @@ function AuditGatesShowcase() {
     ['系统弹窗', 'window.alert() / confirm()', '<ModalShell> / <ToastProvider>'],
     ['硬编码色值', 'bg-[#216f8b] / text-[#fff]', 'var(--accent) / var(--text-primary)'],
     ['移动端 100vh', 'h-screen / 100vh', 'h-dvh / 100dvh'],
-    ['过小碎字', 'text-[9px] / text-[11px]', 'var(--type-meta) (11px+)'],
+    ['过小碎字', 'text-[9px] / text-[length:var(--type-meta)]', 'var(--type-meta) (11px+)'],
     ['裸比例与抢滚轮', 'aspect-[4/3] / 卡片内滚轮', 'MEDIA_FRAME_PRESETS / 外栏唯一滚'],
     ['移动端隐藏操作', 'opacity-0 group-hover:opacity-100', 'mobile: true 拦截，入口常驻可见'],
   ] as const
@@ -306,13 +296,13 @@ function AuditGatesShowcase() {
     <section className="playground-story-block space-y-3.5 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+          <h3 className="text-[length:var(--type-control)] font-semibold" style={{ color: 'var(--text-primary)' }}>
             18 条 AST 代码门禁自动拦截速查
           </h3>
           <Badge tone="success">AST 机器硬拦截</Badge>
           <Badge tone="neutral">+ 16 项 AI 提示词巡检</Badge>
         </div>
-        <code className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+        <code className="font-mono text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
           import &#123; auditMrcapUi &#125; from &apos;mrcap-ui/gate&apos;
         </code>
       </div>
@@ -324,15 +314,15 @@ function AuditGatesShowcase() {
             style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+              <span className="text-[length:var(--type-caption)] font-semibold" style={{ color: 'var(--text-primary)' }}>
                 {name}
               </span>
               <Badge tone="accent">AST</Badge>
             </div>
-            <div className="rounded px-2 py-1 font-mono text-[11px]" style={{ background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)' }}>
+            <div className="rounded px-2 py-1 font-mono text-[length:var(--type-meta)]" style={{ background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)' }}>
               ✕ {bad}
             </div>
-            <div className="rounded px-2 py-1 font-mono text-[11px]" style={{ background: 'color-mix(in srgb, var(--success) 10%, transparent)', color: 'var(--success)' }}>
+            <div className="rounded px-2 py-1 font-mono text-[length:var(--type-meta)]" style={{ background: 'color-mix(in srgb, var(--success) 10%, transparent)', color: 'var(--success)' }}>
               ✓ {good}
             </div>
           </div>
@@ -356,7 +346,7 @@ function renderInline(text: string): ReactNode[] {
       parts.push(
         <code
           key={key++}
-          className="mx-0.5 rounded-[var(--radius-sm)] px-1.5 py-0.5 font-mono text-[11px]"
+          className="mx-0.5 rounded-[var(--radius-sm)] px-1.5 py-0.5 font-mono text-[length:var(--type-meta)]"
           style={{ background: 'var(--bg-secondary)', color: 'var(--accent-fg)' }}
         >
           {token.slice(1, -1)}
@@ -398,7 +388,7 @@ function MarkdownDocument({ source }: { source: string }) {
       blocks.push(
         <pre
           key={key++}
-          className="overflow-x-auto rounded-[var(--radius-md)] border p-3.5 font-mono text-[11.5px] leading-6"
+          className="overflow-x-auto rounded-[var(--radius-md)] border p-3.5 font-mono text-[length:var(--type-caption)] leading-6"
           style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)', color: 'var(--text-primary)' }}
         >
           <code>{codeLines.join('\n')}</code>
@@ -408,7 +398,7 @@ function MarkdownDocument({ source }: { source: string }) {
     }
     if (trimmed.startsWith('# ')) {
       blocks.push(
-        <h2 key={key++} className="font-display text-[18px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+        <h2 key={key++} className="font-display text-[length:var(--type-title)] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
           {renderInline(trimmed.slice(2))}
         </h2>,
       )
@@ -419,7 +409,7 @@ function MarkdownDocument({ source }: { source: string }) {
       blocks.push(
         <h3
           key={key++}
-          className="border-b pt-2.5 pb-1.5 text-[13.5px] font-semibold tracking-tight"
+          className="border-b pt-2.5 pb-1.5 text-[length:var(--type-body)] font-semibold tracking-tight"
           style={{ color: 'var(--text-primary)', borderColor: 'var(--border-subtle)' }}
         >
           {renderInline(trimmed.slice(3))}
@@ -430,7 +420,7 @@ function MarkdownDocument({ source }: { source: string }) {
     }
     if (trimmed.startsWith('### ')) {
       blocks.push(
-        <h4 key={key++} className="pt-1.5 text-[12.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+        <h4 key={key++} className="pt-1.5 text-[length:var(--type-control)] font-semibold" style={{ color: 'var(--text-primary)' }}>
           {renderInline(trimmed.slice(4))}
         </h4>,
       )
@@ -446,7 +436,7 @@ function MarkdownDocument({ source }: { source: string }) {
       blocks.push(
         <div
           key={key++}
-          className="rounded-[var(--radius-md)] border px-3.5 py-2 text-[12px] leading-6"
+          className="rounded-[var(--radius-md)] border px-3.5 py-2 text-[length:var(--type-caption)] leading-6"
           style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)', color: 'var(--text-secondary)' }}
         >
           {quoteLines.map((ql, idx) => (
@@ -468,7 +458,7 @@ function MarkdownDocument({ source }: { source: string }) {
       }
       blocks.push(
         <div key={key++} className="overflow-x-auto rounded-[var(--radius-md)] border" style={{ borderColor: 'var(--border-subtle)' }}>
-          <table className="w-full border-collapse text-left text-[12px]">
+          <table className="w-full border-collapse text-left text-[length:var(--type-caption)]">
             <thead>
               <tr style={{ background: 'var(--bg-secondary)' }}>
                 {headers.map((h, idx) => (
@@ -501,7 +491,7 @@ function MarkdownDocument({ source }: { source: string }) {
         i++
       }
       blocks.push(
-        <ul key={key++} className="list-disc space-y-1.5 pl-4 text-[12.5px] leading-6" style={{ color: 'var(--text-secondary)' }}>
+        <ul key={key++} className="list-disc space-y-1.5 pl-4 text-[length:var(--type-control)] leading-6" style={{ color: 'var(--text-secondary)' }}>
           {items.map((item, idx) => (
             <li key={idx}>{renderInline(item)}</li>
           ))}
@@ -516,7 +506,7 @@ function MarkdownDocument({ source }: { source: string }) {
         i++
       }
       blocks.push(
-        <ol key={key++} className="list-decimal space-y-1.5 pl-5 text-[12.5px] leading-6" style={{ color: 'var(--text-secondary)' }}>
+        <ol key={key++} className="list-decimal space-y-1.5 pl-5 text-[length:var(--type-control)] leading-6" style={{ color: 'var(--text-secondary)' }}>
           {items.map((item, idx) => (
             <li key={idx}>{renderInline(item)}</li>
           ))}
@@ -525,7 +515,7 @@ function MarkdownDocument({ source }: { source: string }) {
       continue
     }
     blocks.push(
-      <p key={key++} className="text-[12.5px] leading-6" style={{ color: 'var(--text-secondary)' }}>
+      <p key={key++} className="text-[length:var(--type-control)] leading-6" style={{ color: 'var(--text-secondary)' }}>
         {renderInline(trimmed)}
       </p>,
     )
@@ -570,7 +560,7 @@ export function DesignPromptsView() {
           ))}
         </div>
         <div className="flex items-center gap-2.5">
-          <code className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          <code className="font-mono text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
             {activeDoc.filePath}
           </code>
           <ActionButton size="sm" variant="default" tone="accent" onClick={handleCopy}>
@@ -586,9 +576,15 @@ export function DesignPromptsView() {
       {activeId === 'mobile-guidelines' && <MobileShowcaseCompare />}
       {activeId === 'audit-and-gates' && <AuditGatesShowcase />}
 
-      {/* 下方单一事实源规范正文 */}
+      {/* 下方单一事实源规范正文（审计页跳过已可视化展示的 §1 表格，避免同屏重复） */}
       <article className="playground-story-block p-6 sm:p-7">
-        <MarkdownDocument source={activeDoc.content} />
+        <MarkdownDocument
+          source={
+            activeId === 'audit-and-gates'
+              ? activeDoc.content.replace(/## 1\. 18 条机器拦截硬红线[\s\S]*?(?=## 2\.)/, '')
+              : activeDoc.content
+          }
+        />
       </article>
     </div>
   )

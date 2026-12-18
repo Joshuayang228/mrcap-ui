@@ -24,7 +24,7 @@ export function Bad() {
       <input type="date" />
       <TextField title="too long" />
       <fieldset className="m-0 space-y-2" />
-      <div className="ring-2 divide-y z-[999] z-50 border-l-4 bg-[#123456] text-[9px] aspect-[16/9]" />
+      <div className="ring-2 divide-y z-[999] z-50 border-l-4 bg-[#123456] text-[12.5px] aspect-[16/9]" />
       <div className="flex items-center justify-center p-8">
         <EmptyState title="empty" />
       </div>

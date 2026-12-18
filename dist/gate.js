@@ -143,9 +143,13 @@ function auditMrcapUi(options) {
         if (/\b(?:min-)?h-screen\b/.test(cls) || /\b100vh\b/.test(cls) || /\b100vh\b/.test(styleText)) {
           push("no-100vh", node, "\u7981\u6B62\u4F7F\u7528 h-screen / 100vh\uFF0C\u8BF7\u6539\u7528 h-dvh / min-h-dvh / 100dvh \u4EE5\u517C\u5BB9\u79FB\u52A8\u7AEF\u89C6\u53E3");
         }
-        const microFont = cls.match(/\btext-\[(?:[6-9]|10)(?:\.\d+)?px\]/);
-        if (microFont) {
-          push("no-micro-font", node, `\u7981\u6B62\u4F7F\u7528\u8FC7\u5C0F\u788E\u5B57 ${microFont[0]}\uFF0C\u6700\u5C0F\u8BF7\u4F7F\u7528 var(--type-meta)\uFF0811px\uFF09`);
+        const rogueFont = cls.match(/\btext-\[(?:(?:[6-9]|10)(?:\.\d+)?|\d+\.\d+)px\]/);
+        if (rogueFont) {
+          push(
+            "no-micro-font",
+            node,
+            `\u7981\u6B62\u4F7F\u7528\u8FC7\u5C0F\u788E\u5B57\u6216\u6742\u6563\u5C0F\u6570\u50CF\u7D20\u5B57\u53F7 ${rogueFont[0]}\uFF0C\u8BF7\u7EDF\u4E00\u4F7F\u7528 5 \u6863 --type-* \u8BED\u4E49\u5B57\u9636`
+          );
         }
         const bareAspect = cls.match(/\baspect-\[[^\]]+\]/);
         if (bareAspect) {

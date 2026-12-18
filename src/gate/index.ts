@@ -240,10 +240,14 @@ export function auditMrcapUi(options: MrcapGateOptions): MrcapGateViolation[] {
           push('no-100vh', node, '禁止使用 h-screen / 100vh，请改用 h-dvh / min-h-dvh / 100dvh 以兼容移动端视口')
         }
 
-        // 15. 禁止小于 11px 的碎字
-        const microFont = cls.match(/\btext-\[(?:[6-9]|10)(?:\.\d+)?px\]/)
-        if (microFont) {
-          push('no-micro-font', node, `禁止使用过小碎字 ${microFont[0]}，最小请使用 var(--type-meta)（11px）`)
+        // 15. 禁止小于 11px 的碎字与杂散小数像素字号（强制走 5 档 --type-* 语义字阶）
+        const rogueFont = cls.match(/\btext-\[(?:(?:[6-9]|10)(?:\.\d+)?|\d+\.\d+)px\]/)
+        if (rogueFont) {
+          push(
+            'no-micro-font',
+            node,
+            `禁止使用过小碎字或杂散小数像素字号 ${rogueFont[0]}，请统一使用 5 档 --type-* 语义字阶`,
+          )
         }
 
         // 16. 禁止手写裸 aspect-[...]（须使用 MEDIA_FRAME_PRESETS / mediaFrameStyle）

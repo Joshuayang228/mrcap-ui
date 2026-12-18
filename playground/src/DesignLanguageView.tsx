@@ -127,37 +127,26 @@ export function DesignLanguageView({
             return (
               <article
                 key={t.id}
-                onClick={() => onSelectTheme(t.id)}
-                className="group cursor-pointer overflow-hidden rounded-[var(--radius-card)] border transition-all"
+                onClick={selected ? undefined : () => onSelectTheme(t.id)}
+                className={`group overflow-hidden rounded-[var(--radius-card)] border transition-all ${selected ? '' : 'cursor-pointer'}`}
                 style={style}
               >
                 <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-4">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-display text-[17px] leading-none tracking-tight">{t.labelZh}</h3>
+                      <h3 className="font-display text-[length:var(--type-title)] leading-none tracking-tight">{t.labelZh}</h3>
                       <span
-                        className="rounded-full border px-1.5 py-0.5 text-[11px]"
+                        className="rounded-full border px-1.5 py-0.5 text-[length:var(--type-meta)]"
                         style={{ borderColor: colors.border, color: colors.muted }}
                       >
                         {t.isDark ? '深色' : '浅色'}
                       </span>
-                      {selected ? (
-                        <span
-                          className="rounded-full px-1.5 py-0.5 text-[11px] font-medium"
-                          style={{
-                            background: `color-mix(in srgb, ${colors.accent} 18%, transparent)`,
-                            color: colors.accent,
-                          }}
-                        >
-                          当前生效
-                        </span>
-                      ) : null}
                     </div>
-                    <p className="mt-1.5 truncate text-[11px]" style={{ color: colors.muted }}>
+                    <p className="mt-1.5 truncate text-[length:var(--type-meta)]" style={{ color: colors.muted }}>
                       {t.material} · {t.descriptionZh}
                     </p>
                   </div>
-                  <code className="shrink-0 font-mono text-[11px] opacity-65">{t.id}</code>
+                  <code className="shrink-0 font-mono text-[length:var(--type-meta)] opacity-65">{t.id}</code>
                 </div>
 
                 {/* 四色条 */}
@@ -178,7 +167,7 @@ export function DesignLanguageView({
                     {['工作台', '组件', '设置'].map((nav, idx) => (
                       <div
                         key={nav}
-                        className="truncate text-[11px]"
+                        className="truncate text-[length:var(--type-meta)]"
                         style={{
                           color: idx === 0 ? colors.text : colors.muted,
                           fontWeight: idx === 0 ? 600 : 400,
@@ -190,27 +179,30 @@ export function DesignLanguageView({
                   </div>
                   <div className="flex flex-col justify-between p-3.5">
                     <div className="space-y-1.5">
-                      <div className="text-[11.5px] font-medium">安静、克制、耐看</div>
-                      <div className="text-[11px] leading-relaxed" style={{ color: colors.muted }}>
-                        通过浅深面阶梯与低饱和强调色建立秩序，长时间阅读不疲劳。
+                      <div className="text-[length:var(--type-caption)] font-medium">安静、克制、耐看</div>
+                      <div className="text-[length:var(--type-meta)] leading-relaxed" style={{ color: colors.muted }}>
+                        通过浅深面阶梯与低饱和强调色建立秩序。
                       </div>
                     </div>
-                    <div className="flex items-center justify-between pt-3">
-                      <span
-                        className="rounded-full px-2 py-0.5 text-[11px]"
-                        style={{
-                          background: `color-mix(in srgb, ${colors.accent} 14%, transparent)`,
-                          color: colors.accent,
-                        }}
-                      >
-                        语义高亮
-                      </span>
-                      <span
-                        className="rounded-[var(--radius-sm)] px-2.5 py-1 text-[11px] font-medium text-white"
-                        style={{ background: colors.accent }}
-                      >
-                        应用此主题
-                      </span>
+                    <div className="flex items-center justify-end pt-3">
+                      {selected ? (
+                        <span
+                          className="rounded-full px-2.5 py-0.5 text-[length:var(--type-meta)] font-medium"
+                          style={{
+                            background: `color-mix(in srgb, ${colors.accent} 16%, transparent)`,
+                            color: colors.accent,
+                          }}
+                        >
+                          当前生效
+                        </span>
+                      ) : (
+                        <span
+                          className="rounded-[var(--radius-sm)] px-2.5 py-1 text-[length:var(--type-meta)] font-medium text-white"
+                          style={{ background: colors.accent }}
+                        >
+                          切换至此主题
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -230,14 +222,14 @@ export function DesignLanguageView({
               />
               <div className="space-y-0.5 p-3">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[12.5px] font-medium" style={{ color: 'var(--text-primary)' }}>
+                  <span className="text-[length:var(--type-control)] font-medium" style={{ color: 'var(--text-primary)' }}>
                     {label}
                   </span>
-                  <code className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  <code className="font-mono text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
                     {token}
                   </code>
                 </div>
-                <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                <p className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-secondary)' }}>
                   {usage}
                 </p>
               </div>
@@ -291,10 +283,10 @@ export function DesignLanguageView({
                   ['卡片内边距', customCard, 8, 40, setCustomCard],
                 ] as const
               ).map(([label, val, min, max, setter]) => (
-                <label key={label} className="space-y-1.5 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+                <label key={label} className="space-y-1.5 text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
                   <div className="flex items-center justify-between">
                     <span>{label}</span>
-                    <code className="font-mono text-[11px]" style={{ color: 'var(--accent-fg)' }}>
+                    <code className="font-mono text-[length:var(--type-meta)]" style={{ color: 'var(--accent-fg)' }}>
                       {val}px
                     </code>
                   </div>
@@ -319,10 +311,10 @@ export function DesignLanguageView({
                     className={`rounded-[var(--radius-md)] border ${LAYOUT_CLASSES.card}`}
                     style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
                   >
-                    <h4 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    <h4 className="text-[length:var(--type-control)] font-semibold" style={{ color: 'var(--text-primary)' }}>
                       短正文节奏
                     </h4>
-                    <p className="mt-1.5 text-[12.5px] leading-6" style={{ color: 'var(--text-secondary)' }}>
+                    <p className="mt-1.5 text-[length:var(--type-control)] leading-6" style={{ color: 'var(--text-secondary)' }}>
                       同一组内容共享对齐线与间距；留白优先于额外边框。
                     </p>
                   </article>
@@ -330,10 +322,10 @@ export function DesignLanguageView({
                     className={`rounded-[var(--radius-md)] border ${LAYOUT_CLASSES.card}`}
                     style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
                   >
-                    <h4 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    <h4 className="text-[length:var(--type-control)] font-semibold" style={{ color: 'var(--text-primary)' }}>
                       长正文与阅读限宽
                     </h4>
-                    <p className="mt-1.5 text-[12.5px] leading-6" style={{ color: 'var(--text-secondary)' }}>
+                    <p className="mt-1.5 text-[length:var(--type-control)] leading-6" style={{ color: 'var(--text-secondary)' }}>
                       阅读型内容默认控制在 672px 左右，避免超宽屏幕下一行文字过长导致视线折返疲劳。
                     </p>
                   </article>
@@ -353,7 +345,7 @@ export function DesignLanguageView({
                       style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
                     >
                       <div
-                        className="mb-2 flex w-full items-center justify-center rounded-[var(--radius-sm)] text-[11px]"
+                        className="mb-2 flex w-full items-center justify-center rounded-[var(--radius-sm)] text-[length:var(--type-meta)]"
                         style={{
                           aspectRatio: MEDIA_FRAME_PRESETS[preset].aspectRatio,
                           maxHeight: 110,
@@ -363,7 +355,7 @@ export function DesignLanguageView({
                       >
                         {MEDIA_FRAME_PRESETS[preset].aspectRatio}
                       </div>
-                      <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <div className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
                         {title}
                       </div>
                     </div>
@@ -379,10 +371,10 @@ export function DesignLanguageView({
         <div className="playground-story-block space-y-5 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+              <h3 className="text-[length:var(--type-control)] font-semibold" style={{ color: 'var(--text-primary)' }}>
                 表面透明度与毛玻璃标尺
               </h3>
-              <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+              <p className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-muted)' }}>
                 普通内容保持实面（85%–100%）；透明与毛玻璃只用于浮层和背景分离
               </p>
             </div>
@@ -401,7 +393,7 @@ export function DesignLanguageView({
             </div>
           </div>
 
-          <label className="flex items-center gap-4 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
+          <label className="flex items-center gap-4 text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
             <span className="shrink-0">实时调节</span>
             <input
               aria-label="表面透明度"
@@ -413,7 +405,7 @@ export function DesignLanguageView({
               onChange={(e) => setAlpha(Number(e.target.value))}
               className="min-w-0 flex-1 accent-[var(--accent-emphasis)]"
             />
-            <output className="w-12 text-right font-mono text-[11.5px] tabular-nums" style={{ color: 'var(--accent-fg)' }}>
+            <output className="w-12 text-right font-mono text-[length:var(--type-caption)] tabular-nums" style={{ color: 'var(--accent-fg)' }}>
               {alpha}%
             </output>
           </label>
@@ -433,10 +425,10 @@ export function DesignLanguageView({
                 background: `color-mix(in srgb, var(--card-bg) ${alpha}%, transparent)`,
               }}
             >
-              <span className="font-display text-[17px]" style={{ color: 'var(--text-primary)' }}>
+              <span className="font-display text-[length:var(--type-title)]" style={{ color: 'var(--text-primary)' }}>
                 浮层材质对照 · {alpha}%
               </span>
-              <span className="text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+              <span className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
                 {alpha <= 20
                   ? '极轻悬浮层：适合画布微光，不适合直接放长正文'
                   : alpha <= 65
@@ -452,10 +444,10 @@ export function DesignLanguageView({
         <div className="space-y-5">
           <div className="playground-story-block p-5">
             <div className="mb-4 flex items-baseline justify-between">
-              <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+              <h3 className="text-[length:var(--type-control)] font-semibold" style={{ color: 'var(--text-primary)' }}>
                 圆角阶梯
               </h3>
-              <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
                 从轻控件到大浮层逐级递增
               </span>
             </div>
@@ -463,7 +455,7 @@ export function DesignLanguageView({
               {RADII.map((r) => (
                 <div key={r.name} className="space-y-2 text-center">
                   <div
-                    className="mx-auto flex h-16 w-full items-center justify-center border text-[11px] font-medium"
+                    className="mx-auto flex h-16 w-full items-center justify-center border text-[length:var(--type-meta)] font-medium"
                     style={{
                       borderRadius: `var(${r.name})`,
                       borderColor: 'var(--border-color)',
@@ -473,10 +465,10 @@ export function DesignLanguageView({
                   >
                     {r.px}
                   </div>
-                  <div className="text-[12px] font-medium" style={{ color: 'var(--text-primary)' }}>
+                  <div className="text-[length:var(--type-caption)] font-medium" style={{ color: 'var(--text-primary)' }}>
                     {r.label}
                   </div>
-                  <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  <div className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
                     {r.usage}
                   </div>
                 </div>
@@ -486,10 +478,10 @@ export function DesignLanguageView({
 
           <div className="playground-story-block p-5">
             <div className="mb-4 flex items-baseline justify-between">
-              <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+              <h3 className="text-[length:var(--type-control)] font-semibold" style={{ color: 'var(--text-primary)' }}>
                 8 级层级阶梯（Z_INDEX）
               </h3>
-              <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
                 禁止手写 z-[999] 与裸 z-30/40/50
               </span>
             </div>
@@ -500,10 +492,10 @@ export function DesignLanguageView({
                   className="flex items-center justify-between rounded-[var(--radius-md)] border px-3 py-2"
                   style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
                 >
-                  <span className="text-[12px] font-medium" style={{ color: 'var(--text-primary)' }}>
+                  <span className="text-[length:var(--type-caption)] font-medium" style={{ color: 'var(--text-primary)' }}>
                     {idx + 1}. {key}
                   </span>
-                  <code className="font-mono text-[11px]" style={{ color: 'var(--accent-fg)' }}>
+                  <code className="font-mono text-[length:var(--type-meta)]" style={{ color: 'var(--accent-fg)' }}>
                     {cssVar.replace(/^var\(|\)$/g, '')}
                   </code>
                 </div>
@@ -518,10 +510,10 @@ export function DesignLanguageView({
           <div className="playground-story-block space-y-4 p-5">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                <h3 className="text-[length:var(--type-control)] font-semibold" style={{ color: 'var(--text-primary)' }}>
                   动效节拍
                 </h3>
-                <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
                   点击右侧按钮直观感受三档过渡时长
                 </p>
               </div>
@@ -532,11 +524,11 @@ export function DesignLanguageView({
             <div className="space-y-3">
               {MOTIONS.map((m) => (
                 <div key={m.name} className="space-y-1">
-                  <div className="flex items-baseline justify-between text-[11.5px]">
+                  <div className="flex items-baseline justify-between text-[length:var(--type-caption)]">
                     <span style={{ color: 'var(--text-primary)' }}>
                       {m.label} <span style={{ color: 'var(--text-muted)' }}>· {m.usage}</span>
                     </span>
-                    <code className="font-mono text-[11px]" style={{ color: 'var(--accent-fg)' }}>
+                    <code className="font-mono text-[length:var(--type-meta)]" style={{ color: 'var(--accent-fg)' }}>
                       {m.name} ({m.ms})
                     </code>
                   </div>
@@ -558,10 +550,10 @@ export function DesignLanguageView({
           <div className="playground-story-block space-y-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                <h3 className="text-[length:var(--type-control)] font-semibold" style={{ color: 'var(--text-primary)' }}>
                   全局字号缩放
                 </h3>
-                <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                <p className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
                   以 html 根字号为基准，所有 --type-* 角色等比缩放
                 </p>
               </div>
