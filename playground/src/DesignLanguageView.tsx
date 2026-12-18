@@ -136,14 +136,14 @@ export function DesignLanguageView({
                     <div className="flex items-center gap-2">
                       <h3 className="font-display text-[17px] leading-none tracking-tight">{t.labelZh}</h3>
                       <span
-                        className="rounded-full border px-1.5 py-0.5 text-[9.5px]"
+                        className="rounded-full border px-1.5 py-0.5 text-[11px]"
                         style={{ borderColor: colors.border, color: colors.muted }}
                       >
                         {t.isDark ? '深色' : '浅色'}
                       </span>
                       {selected ? (
                         <span
-                          className="rounded-full px-1.5 py-0.5 text-[9.5px] font-medium"
+                          className="rounded-full px-1.5 py-0.5 text-[11px] font-medium"
                           style={{
                             background: `color-mix(in srgb, ${colors.accent} 18%, transparent)`,
                             color: colors.accent,
@@ -153,11 +153,11 @@ export function DesignLanguageView({
                         </span>
                       ) : null}
                     </div>
-                    <p className="mt-1.5 truncate text-[10.5px]" style={{ color: colors.muted }}>
+                    <p className="mt-1.5 truncate text-[11px]" style={{ color: colors.muted }}>
                       {t.material} · {t.descriptionZh}
                     </p>
                   </div>
-                  <code className="shrink-0 font-mono text-[10px] opacity-65">{t.id}</code>
+                  <code className="shrink-0 font-mono text-[11px] opacity-65">{t.id}</code>
                 </div>
 
                 {/* 四色条 */}
@@ -178,7 +178,7 @@ export function DesignLanguageView({
                     {['工作台', '组件', '设置'].map((nav, idx) => (
                       <div
                         key={nav}
-                        className="truncate text-[9.5px]"
+                        className="truncate text-[11px]"
                         style={{
                           color: idx === 0 ? colors.text : colors.muted,
                           fontWeight: idx === 0 ? 600 : 400,
@@ -191,13 +191,13 @@ export function DesignLanguageView({
                   <div className="flex flex-col justify-between p-3.5">
                     <div className="space-y-1.5">
                       <div className="text-[11.5px] font-medium">安静、克制、耐看</div>
-                      <div className="text-[10px] leading-relaxed" style={{ color: colors.muted }}>
+                      <div className="text-[11px] leading-relaxed" style={{ color: colors.muted }}>
                         通过浅深面阶梯与低饱和强调色建立秩序，长时间阅读不疲劳。
                       </div>
                     </div>
                     <div className="flex items-center justify-between pt-3">
                       <span
-                        className="rounded-full px-2 py-0.5 text-[9.5px]"
+                        className="rounded-full px-2 py-0.5 text-[11px]"
                         style={{
                           background: `color-mix(in srgb, ${colors.accent} 14%, transparent)`,
                           color: colors.accent,
@@ -206,7 +206,7 @@ export function DesignLanguageView({
                         语义高亮
                       </span>
                       <span
-                        className="rounded-[var(--radius-sm)] px-2.5 py-1 text-[9.5px] font-medium text-white"
+                        className="rounded-[var(--radius-sm)] px-2.5 py-1 text-[11px] font-medium text-white"
                         style={{ background: colors.accent }}
                       >
                         应用此主题
@@ -233,7 +233,7 @@ export function DesignLanguageView({
                   <span className="text-[12.5px] font-medium" style={{ color: 'var(--text-primary)' }}>
                     {label}
                   </span>
-                  <code className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                  <code className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
                     {token}
                   </code>
                 </div>
@@ -294,7 +294,7 @@ export function DesignLanguageView({
                 <label key={label} className="space-y-1.5 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
                   <div className="flex items-center justify-between">
                     <span>{label}</span>
-                    <code className="font-mono text-[10.5px]" style={{ color: 'var(--accent-fg)' }}>
+                    <code className="font-mono text-[11px]" style={{ color: 'var(--accent-fg)' }}>
                       {val}px
                     </code>
                   </div>
@@ -476,7 +476,7 @@ export function DesignLanguageView({
                   <div className="text-[12px] font-medium" style={{ color: 'var(--text-primary)' }}>
                     {r.label}
                   </div>
-                  <div className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                  <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                     {r.usage}
                   </div>
                 </div>
@@ -503,7 +503,7 @@ export function DesignLanguageView({
                   <span className="text-[12px] font-medium" style={{ color: 'var(--text-primary)' }}>
                     {idx + 1}. {key}
                   </span>
-                  <code className="font-mono text-[10px]" style={{ color: 'var(--accent-fg)' }}>
+                  <code className="font-mono text-[11px]" style={{ color: 'var(--accent-fg)' }}>
                     {cssVar.replace(/^var\(|\)$/g, '')}
                   </code>
                 </div>
@@ -536,7 +536,7 @@ export function DesignLanguageView({
                     <span style={{ color: 'var(--text-primary)' }}>
                       {m.label} <span style={{ color: 'var(--text-muted)' }}>· {m.usage}</span>
                     </span>
-                    <code className="font-mono text-[10.5px]" style={{ color: 'var(--accent-fg)' }}>
+                    <code className="font-mono text-[11px]" style={{ color: 'var(--accent-fg)' }}>
                       {m.name} ({m.ms})
                     </code>
                   </div>

@@ -2,18 +2,21 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { auditMrcapUi, formatMrcapGateViolations } from '../src/gate/index'
+import { auditMrcapUi, formatMrcapGateViolations, type MrcapGateRuleId } from '../src/gate/index'
 
-describe('mrcap-ui/gate AST 防退化门禁', () => {
-  it('能够精准拦截全部 9 类反模式负例', () => {
+describe('mrcap-ui/gate 18 条 AST 防退化门禁', () => {
+  it('能够精准拦截全部 18 类反模式负例（含 mobile 严格模式）', () => {
     const dir = mkdtempSync(join(tmpdir(), 'mrcap-gate-neg-'))
     try {
       writeFileSync(
         join(dir, 'Bad.tsx'),
         `
 export function Bad() {
+  const onClick = () => {
+    window.alert('bad')
+  }
   return (
-    <section className="overflow-hidden">
+    <section className="overflow-hidden h-screen">
       <div role="menu" />
       <select><option>a</option></select>
       <textarea />
@@ -21,10 +24,14 @@ export function Bad() {
       <input type="date" />
       <TextField title="too long" />
       <fieldset className="m-0 space-y-2" />
-      <div className="ring-2 divide-y z-[999] z-50" />
+      <div className="ring-2 divide-y z-[999] z-50 border-l-4 bg-[#123456] text-[9px] aspect-[16/9]" />
       <div className="flex items-center justify-center p-8">
         <EmptyState title="empty" />
       </div>
+      <SurfaceCard>
+        <div className="max-h-[240px] overflow-y-auto">inner</div>
+      </SurfaceCard>
+      <button type="button" onClick={onClick} className="opacity-0 group-hover:opacity-100">del</button>
     </section>
   )
 }
@@ -35,19 +42,33 @@ export function Bad() {
       const violations = auditMrcapUi({
         srcDir: dir,
         cssPath: join(dir, 'bad.css'),
+        mobile: true,
         cwd: dir,
       })
       const rules = new Set(violations.map((v) => v.rule))
-      expect(rules.has('raw-form-control')).toBe(true)
-      expect(rules.has('raw-date-input')).toBe(true)
-      expect(rules.has('textfield-title')).toBe(true)
-      expect(rules.has('fieldset-margin-zero')).toBe(true)
-      expect(rules.has('bare-ring')).toBe(true)
-      expect(rules.has('bare-divide')).toBe(true)
-      expect(rules.has('magic-z-index')).toBe(true)
-      expect(rules.has('clipped-menu-section')).toBe(true)
-      expect(rules.has('centered-state-wrapper')).toBe(true)
-      expect(rules.has('scrollbar-width-thin')).toBe(true)
+      const expectedRules: MrcapGateRuleId[] = [
+        'raw-form-control',
+        'raw-date-input',
+        'textfield-title',
+        'fieldset-margin-zero',
+        'bare-ring',
+        'bare-divide',
+        'magic-z-index',
+        'clipped-menu-section',
+        'centered-state-wrapper',
+        'scrollbar-width-thin',
+        'no-left-accent-stripe',
+        'no-system-dialog',
+        'no-hardcoded-color',
+        'no-100vh',
+        'no-micro-font',
+        'no-bare-aspect',
+        'no-card-inner-scroll',
+        'mobile-no-hover-only',
+      ]
+      for (const r of expectedRules) {
+        expect(rules.has(r), `应拦截规则: ${r}`).toBe(true)
+      }
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

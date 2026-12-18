@@ -1,10 +1,10 @@
-# 4. 上线审计清单与 AST 机器硬红线（Audit & Gates）
+# 4. 上线审计清单与 18 条 AST 机器硬红线（Audit & Gates）
 
 > 适用于：新页面上线前、大改版收口前，或界面感觉「乱/丑/别扭」时的系统化体检。
 
-## 1. 9 条机器拦截硬红线（`mrcap-ui/gate` 自动卡死）
+## 1. 18 条机器拦截硬红线（`mrcap-ui/gate` 自动卡死）
 
-运行 `auditMrcapUi({ srcDir: 'src/components', cssPath: 'src/index.css' })`，必须 **0 违规**：
+运行 `auditMrcapUi({ srcDir: 'src/components', cssPath: 'src/index.css', mobile: true })`，必须 **0 违规**：
 
 | 规则 ID | 拦截对象（❌ 禁止） | 正确写法（✅ 替换） |
 |---|---|---|
@@ -18,6 +18,14 @@
 | `clipped-menu-section` | `overflow-hidden` 的 `<section>` 内嵌 `role="menu"` | 改用 Portal 菜单（`DropdownMenu` / `PopoverSurface`） |
 | `centered-state-wrapper` | `EmptyState` / `ErrorState` 外套 `items-center justify-center p-8` | 直接放入共享内容区全宽贴顶展示 |
 | `scrollbar-width-thin` | CSS 写 `scrollbar-width: thin` | 删除它，继承全局 6px 悬停隐形滚动条 |
+| `no-left-accent-stripe` | 卡片/列表行写 `border-l-2/4/8` 粗左竖条 | 用底色、字重和留白建立层级 |
+| `no-system-dialog` | 调用 `window.alert()` / `confirm()` / `prompt()` | 复用 `ModalShell` / `ConfirmDialog` / `ToastProvider` |
+| `no-hardcoded-color` | JSX 写 `bg-[#...]` / `text-[#...]` / `border-[#...]` | 使用语义 CSS 变量（`var(--accent)` 等） |
+| `no-100vh` | 写 `h-screen` / `min-h-screen` / `100vh` | 改用 `h-dvh` / `min-h-dvh` / `100dvh` |
+| `no-micro-font` | 手写 `text-[8px]` / `text-[9px]` / `text-[10px]` | 最小使用 `var(--type-meta)`（11px） |
+| `no-bare-aspect` | 手写裸 `aspect-[...]` | 复用 `MEDIA_FRAME_PRESETS` / `mediaFrameStyle()` |
+| `no-card-inner-scroll` | `SurfaceCard` 内再套 `max-h-[...] overflow-y-auto` | 保持外栏唯一滚动，或用展开其余 N 项 |
+| `mobile-no-hover-only` | 移动端用 `opacity-0 group-hover:opacity-100` 藏按钮 | 传 `mobile: true` 拦截，移动端操作入口必须常驻可见 |
 
 ## 2. 16 项上线人工/AI 巡检清单
 

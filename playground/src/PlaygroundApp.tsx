@@ -103,7 +103,7 @@ function StoryBlock({
             <h3 className="text-[13.5px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
               {titleZh}
             </h3>
-            <span className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+            <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
               {titleEn}
             </span>
           </div>
@@ -111,7 +111,7 @@ function StoryBlock({
             {description}
           </p>
         </div>
-        <code className="shrink-0 font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+        <code className="shrink-0 font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
           {`import { ${exportName} } from 'mrcap-ui'`}
         </code>
       </div>
@@ -169,13 +169,16 @@ export function PlaygroundApp() {
         aria-label="mrcap-ui 展厅一级导航"
       >
         <div>
-          <div className="mb-5 flex items-center justify-between px-2.5">
-            <span className="font-display text-[15px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              mrcap-ui
-            </span>
-            <span className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
-              v0.5.0
-            </span>
+          <div className="mb-5 space-y-1.5 px-2.5">
+            <div className="flex items-center justify-between">
+              <span className="font-display text-[15px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+                mrcap-ui
+              </span>
+              <Badge tone="accent">v0.6.0</Badge>
+            </div>
+            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              UI 单一事实源 · 全站调优主阵地
+            </div>
           </div>
 
           <section className="mb-5" aria-label="设计系统">
@@ -220,7 +223,7 @@ export function PlaygroundApp() {
         {/* 底部极简主题色点与字号速切，不抢占导航视觉重心 */}
         <div className="space-y-2.5 border-t px-2 pt-3" style={{ borderColor: 'var(--border-subtle)' }}>
           <div className="flex items-center justify-between">
-            <span className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+            <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
               主题
             </span>
             <div className="flex items-center gap-1.5">
@@ -245,7 +248,7 @@ export function PlaygroundApp() {
             </div>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+            <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
               字号
             </span>
             <div className="flex items-center gap-1">
@@ -256,7 +259,7 @@ export function PlaygroundApp() {
                     key={s.id}
                     type="button"
                     onClick={() => handleScaleChange(s.id)}
-                    className="cursor-pointer rounded px-1.5 py-0.5 text-[10.5px] transition"
+                    className="cursor-pointer rounded px-1.5 py-0.5 text-[11px] transition"
                     style={{
                       background: active ? 'var(--accent-subtle)' : 'transparent',
                       color: active ? 'var(--accent-fg)' : 'var(--text-muted)',
@@ -289,8 +292,8 @@ export function PlaygroundApp() {
                     : '直接渲染自 skills/*.md 单一事实源，随包提供给所有新项目的 AI'}
               </p>
             </div>
-            <code className="shrink-0 font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-              {MRCAP_UI_COMPONENTS.length} components · 4 themes · Tailwind v4
+            <code className="shrink-0 font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              {MRCAP_UI_COMPONENTS.length} 组件 · 18 条 AST 门禁 · 4 份规范
             </code>
           </header>
 
@@ -828,7 +831,8 @@ export function PlaygroundApp() {
                       <ImagePreviewImage
                         src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='420' viewBox='0 0 640 420'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23216f8b'/%3E%3Cstop offset='100%25' stop-color='%23317b66'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='420' fill='url(%23g)'/%3E%3Ccircle cx='490' cy='110' r='70' fill='rgba(255,255,255,0.16)'/%3E%3Ctext x='48' y='350' fill='white' font-family='sans-serif' font-size='28' font-weight='600'%3Emrcap-ui Media Preview%3C/text%3E%3C/svg%3E"
                         alt="mrcap-ui 媒体预览示例"
-                        className="aspect-[4/3] w-full rounded-[var(--radius-md)] object-cover"
+                        className="w-full rounded-[var(--radius-md)] object-cover"
+                        style={{ aspectRatio: '4 / 3' }}
                       />
                     </div>
                   </StoryBlock>

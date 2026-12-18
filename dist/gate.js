@@ -53,18 +53,33 @@ function auditMrcapUi(options) {
       const { line } = ast.getLineAndCharacterOfPosition(node.getStart(ast));
       violations.push({ rule, file: rel, line: line + 1, message });
     };
-    const visit = (node, insideClippedSection) => {
+    const visit = (node, insideClippedSection, insideSurfaceCard) => {
       let nextClipped = insideClippedSection;
+      let nextInsideCard = insideSurfaceCard;
       if (ts.isJsxElement(node)) {
         const openTag = node.openingElement.tagName.getText(ast);
         const openCls = getStringAttr(node.openingElement, ast, "className") ?? "";
         if (openTag === "section" && openCls.includes("overflow-hidden")) {
           nextClipped = true;
         }
+        if (openTag === "SurfaceCard") {
+          nextInsideCard = true;
+        }
+      }
+      if (ts.isCallExpression(node)) {
+        const exprText = node.expression.getText(ast);
+        if (/^(?:window\.)?(?:alert|confirm|prompt)$/.test(exprText)) {
+          push(
+            "no-system-dialog",
+            node,
+            `\u7981\u6B62\u8C03\u7528\u7CFB\u7EDF\u539F\u751F ${exprText}()\uFF0C\u8BF7\u4F7F\u7528 mrcap-ui \u7684 ModalShell / ConfirmDialog / ToastProvider`
+          );
+        }
       }
       if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
         const tag = node.tagName.getText(ast);
         const cls = getStringAttr(node, ast, "className") ?? "";
+        const styleText = getStringAttr(node, ast, "style") ?? "";
         if (tag === "select" || tag === "textarea") {
           push("raw-form-control", node, `\u7981\u6B62\u624B\u5199\u539F\u751F <${tag}>\uFF0C\u8BF7\u4F7F\u7528 mrcap-ui \u7684 SelectField / TextField`);
         } else if (tag === "input") {
@@ -118,10 +133,34 @@ function auditMrcapUi(options) {
             }
           }
         }
+        if (/\bborder-l-(?:2|4|8)\b/.test(cls)) {
+          push("no-left-accent-stripe", node, "\u7981\u6B62\u4F7F\u7528\u5DE6\u4FA7\u7C97\u7AD6\u6761\uFF08border-l-2/4/8\uFF09\u6807\u72B6\u6001\u6216\u5C42\u7EA7\uFF0C\u8BF7\u6539\u7528\u5E95\u8272\u3001\u5B57\u91CD\u4E0E\u7559\u767D");
+        }
+        const hexMatch = cls.match(/\b(?:bg|text|border|from|to|via)-\[#[0-9a-fA-F]{3,8}\]/g);
+        if (hexMatch) {
+          push("no-hardcoded-color", node, `\u7981\u6B62\u786C\u7F16\u7801\u88F8\u8272\u503C ${hexMatch[0]}\uFF0C\u8BF7\u4F7F\u7528\u8BED\u4E49 CSS \u53D8\u91CF\uFF08\u5982 var(--accent)\uFF09`);
+        }
+        if (/\b(?:min-)?h-screen\b/.test(cls) || /\b100vh\b/.test(cls) || /\b100vh\b/.test(styleText)) {
+          push("no-100vh", node, "\u7981\u6B62\u4F7F\u7528 h-screen / 100vh\uFF0C\u8BF7\u6539\u7528 h-dvh / min-h-dvh / 100dvh \u4EE5\u517C\u5BB9\u79FB\u52A8\u7AEF\u89C6\u53E3");
+        }
+        const microFont = cls.match(/\btext-\[(?:[6-9]|10)(?:\.\d+)?px\]/);
+        if (microFont) {
+          push("no-micro-font", node, `\u7981\u6B62\u4F7F\u7528\u8FC7\u5C0F\u788E\u5B57 ${microFont[0]}\uFF0C\u6700\u5C0F\u8BF7\u4F7F\u7528 var(--type-meta)\uFF0811px\uFF09`);
+        }
+        const bareAspect = cls.match(/\baspect-\[[^\]]+\]/);
+        if (bareAspect) {
+          push("no-bare-aspect", node, `\u7981\u6B62\u624B\u5199\u88F8 ${bareAspect[0]}\uFF0C\u8BF7\u590D\u7528 MEDIA_FRAME_PRESETS / mediaFrameStyle()`);
+        }
+        if (insideSurfaceCard && /\bmax-h-\[/.test(cls) && /\boverflow-y-auto\b/.test(cls)) {
+          push("no-card-inner-scroll", node, "\u7981\u6B62\u5728 SurfaceCard \u5185\u518D\u5957 max-h-[...] overflow-y-auto \u4E0E\u5916\u680F\u62A2\u6EDA\u8F6E");
+        }
+        if (options.mobile && /\bopacity-0\b/.test(cls) && /\bgroup-hover:opacity-100\b/.test(cls)) {
+          push("mobile-no-hover-only", node, "\u79FB\u52A8\u7AEF\u7981\u6B62\u7528 opacity-0 group-hover:opacity-100 \u9690\u85CF\u64CD\u4F5C\u5165\u53E3\uFF08\u624B\u673A\u7AEF\u65E0 hover\uFF09");
+        }
       }
-      ts.forEachChild(node, (child) => visit(child, nextClipped));
+      ts.forEachChild(node, (child) => visit(child, nextClipped, nextInsideCard));
     };
-    visit(ast, false);
+    visit(ast, false, false);
   }
   if (options.cssPath && !disabled.has("scrollbar-width-thin")) {
     const cssFull = resolve(cwd, options.cssPath);

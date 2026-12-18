@@ -289,20 +289,30 @@ function MobileShowcaseCompare() {
 function AuditGatesShowcase() {
   const pairs = [
     ['原生表单', '<select> / <input type="date">', '<SelectField> / <DateField>'],
-    ['Tailwind v4 裸线', 'className="ring-2 divide-y"', 'ring-1 ring-[var(--border-color)] divide-y divide-[var(--border-subtle)]'],
-    ['魔法层级', 'className="z-[9999]" / "z-50"', 'z-[var(--z-modal)] / Z_INDEX.modal'],
-    ['fieldset 陷阱', '<fieldset className="m-0 space-y-3">', '<fieldset className="space-y-3">'],
-    ['菜单被裁切', '<section className="overflow-hidden"><div role="menu">', '<DropdownMenu />（Portal 挂载）'],
-    ['滚动条冲突', 'scrollbar-width: thin;', '继承全局 6px 隐形悬停滚动条'],
+    ['Tailwind v4 裸线', 'ring-2 / divide-y', 'ring-1 ring-[var(--border-color)]'],
+    ['魔法层级', 'z-[9999] / z-50', 'z-[var(--z-modal)] / Z_INDEX'],
+    ['fieldset 陷阱', '<fieldset className="m-0">', '<fieldset className="space-y-3">'],
+    ['菜单被裁切', 'section overflow-hidden + menu', '<DropdownMenu />（Portal）'],
+    ['左侧粗色条', 'border-l-4 标状态', '底色、字重与留白'],
+    ['系统弹窗', 'window.alert() / confirm()', '<ModalShell> / <ToastProvider>'],
+    ['硬编码色值', 'bg-[#216f8b] / text-[#fff]', 'var(--accent) / var(--text-primary)'],
+    ['移动端 100vh', 'h-screen / 100vh', 'h-dvh / 100dvh'],
+    ['过小碎字', 'text-[9px] / text-[11px]', 'var(--type-meta) (11px+)'],
+    ['裸比例与抢滚轮', 'aspect-[4/3] / 卡片内滚轮', 'MEDIA_FRAME_PRESETS / 外栏唯一滚'],
+    ['移动端隐藏操作', 'opacity-0 group-hover:opacity-100', 'mobile: true 拦截，入口常驻可见'],
   ] as const
 
   return (
     <section className="playground-story-block space-y-3.5 p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-          mrcap-ui/gate 自动拦截对照速查
-        </h3>
-        <code className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h3 className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+            18 条 AST 代码门禁自动拦截速查
+          </h3>
+          <Badge tone="success">AST 机器硬拦截</Badge>
+          <Badge tone="neutral">+ 16 项 AI 提示词巡检</Badge>
+        </div>
+        <code className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
           import &#123; auditMrcapUi &#125; from &apos;mrcap-ui/gate&apos;
         </code>
       </div>
@@ -313,13 +323,16 @@ function AuditGatesShowcase() {
             className="space-y-1.5 rounded-[var(--radius-md)] border p-3"
             style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
           >
-            <div className="text-[12px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-              {name}
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                {name}
+              </span>
+              <Badge tone="accent">AST</Badge>
             </div>
-            <div className="rounded px-2 py-1 font-mono text-[10.5px]" style={{ background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)' }}>
+            <div className="rounded px-2 py-1 font-mono text-[11px]" style={{ background: 'color-mix(in srgb, var(--danger) 10%, transparent)', color: 'var(--danger)' }}>
               ✕ {bad}
             </div>
-            <div className="rounded px-2 py-1 font-mono text-[10.5px]" style={{ background: 'color-mix(in srgb, var(--success) 10%, transparent)', color: 'var(--success)' }}>
+            <div className="rounded px-2 py-1 font-mono text-[11px]" style={{ background: 'color-mix(in srgb, var(--success) 10%, transparent)', color: 'var(--success)' }}>
               ✓ {good}
             </div>
           </div>
@@ -557,7 +570,7 @@ export function DesignPromptsView() {
           ))}
         </div>
         <div className="flex items-center gap-2.5">
-          <code className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+          <code className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
             {activeDoc.filePath}
           </code>
           <ActionButton size="sm" variant="default" tone="accent" onClick={handleCopy}>

@@ -13,6 +13,14 @@ export type MrcapGateRuleId =
   | 'clipped-menu-section'
   | 'centered-state-wrapper'
   | 'scrollbar-width-thin'
+  | 'no-left-accent-stripe'
+  | 'no-system-dialog'
+  | 'no-hardcoded-color'
+  | 'no-100vh'
+  | 'no-micro-font'
+  | 'no-bare-aspect'
+  | 'no-card-inner-scroll'
+  | 'mobile-no-hover-only'
 
 export interface MrcapGateViolation {
   rule: MrcapGateRuleId
@@ -30,6 +38,8 @@ export interface MrcapGateOptions {
   excludePathSegments?: string[]
   /** 可选：跳过特定规则 */
   disabledRules?: MrcapGateRuleId[]
+  /** 开启移动端严格模式（额外启用 mobile-no-hover-only 规则） */
+  mobile?: boolean
   /** 相对路径基准目录（默认 process.cwd()） */
   cwd?: string
 }
@@ -83,10 +93,10 @@ function hasAttr(
 }
 
 /**
- * 对消费项目的 React/TSX 组件源码执行与 OpenMigo 对齐的 AST 防退化门禁。
+ * 对消费项目的 React/TSX 组件源码执行 18 条零误报 TypeScript AST 防退化门禁。
  *
- * 背景：仅靠正则容易误伤注释与字符串，且此前 L2 门禁漏掉了大量 Tailwind v4 与浮层血坑规则。
- * 设计意图：返回纯数据结构 `MrcapGateViolation[]`，不强绑定 Vitest/Jest 版本，任意测试框架一行断言即可接入。
+ * 背景：仅靠提示词无法保证 100% 遵守，确定性工程与视觉红线必须由 AST 门禁自动拦截。
+ * 设计意图：返回纯数据结构 `MrcapGateViolation[]`，不绑定测试框架；移动端项目可传 `mobile: true` 启用无 hover 检查。
  * 关键约束：不依赖 React DOM，可在纯 Node 环境执行；`typescript` 作为可选 peerDependency。
  */
 export function auditMrcapUi(options: MrcapGateOptions): MrcapGateViolation[] {
@@ -109,8 +119,9 @@ export function auditMrcapUi(options: MrcapGateOptions): MrcapGateViolation[] {
       violations.push({ rule, file: rel, line: line + 1, message })
     }
 
-    const visit = (node: ts.Node, insideClippedSection: boolean) => {
+    const visit = (node: ts.Node, insideClippedSection: boolean, insideSurfaceCard: boolean) => {
       let nextClipped = insideClippedSection
+      let nextInsideCard = insideSurfaceCard
 
       if (ts.isJsxElement(node)) {
         const openTag = node.openingElement.tagName.getText(ast)
@@ -118,11 +129,27 @@ export function auditMrcapUi(options: MrcapGateOptions): MrcapGateViolation[] {
         if (openTag === 'section' && openCls.includes('overflow-hidden')) {
           nextClipped = true
         }
+        if (openTag === 'SurfaceCard') {
+          nextInsideCard = true
+        }
+      }
+
+      // 12. 禁止调用系统原生 window.alert / confirm / prompt
+      if (ts.isCallExpression(node)) {
+        const exprText = node.expression.getText(ast)
+        if (/^(?:window\.)?(?:alert|confirm|prompt)$/.test(exprText)) {
+          push(
+            'no-system-dialog',
+            node,
+            `禁止调用系统原生 ${exprText}()，请使用 mrcap-ui 的 ModalShell / ConfirmDialog / ToastProvider`,
+          )
+        }
       }
 
       if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
         const tag = node.tagName.getText(ast)
         const cls = getStringAttr(node, ast, 'className') ?? ''
+        const styleText = getStringAttr(node, ast, 'style') ?? ''
 
         // 1. 禁止原生未主题化表单控件
         if (tag === 'select' || tag === 'textarea') {
@@ -196,15 +223,53 @@ export function auditMrcapUi(options: MrcapGateOptions): MrcapGateViolation[] {
             }
           }
         }
+
+        // 11. 禁止左侧粗竖条标状态（公理 1）
+        if (/\bborder-l-(?:2|4|8)\b/.test(cls)) {
+          push('no-left-accent-stripe', node, '禁止使用左侧粗竖条（border-l-2/4/8）标状态或层级，请改用底色、字重与留白')
+        }
+
+        // 13. 禁止在 className 中硬编码十六进制裸色值
+        const hexMatch = cls.match(/\b(?:bg|text|border|from|to|via)-\[#[0-9a-fA-F]{3,8}\]/g)
+        if (hexMatch) {
+          push('no-hardcoded-color', node, `禁止硬编码裸色值 ${hexMatch[0]}，请使用语义 CSS 变量（如 var(--accent)）`)
+        }
+
+        // 14. 禁止使用 100vh / h-screen / min-h-screen（移动端地址栏裁切）
+        if (/\b(?:min-)?h-screen\b/.test(cls) || /\b100vh\b/.test(cls) || /\b100vh\b/.test(styleText)) {
+          push('no-100vh', node, '禁止使用 h-screen / 100vh，请改用 h-dvh / min-h-dvh / 100dvh 以兼容移动端视口')
+        }
+
+        // 15. 禁止小于 11px 的碎字
+        const microFont = cls.match(/\btext-\[(?:[6-9]|10)(?:\.\d+)?px\]/)
+        if (microFont) {
+          push('no-micro-font', node, `禁止使用过小碎字 ${microFont[0]}，最小请使用 var(--type-meta)（11px）`)
+        }
+
+        // 16. 禁止手写裸 aspect-[...]（须使用 MEDIA_FRAME_PRESETS / mediaFrameStyle）
+        const bareAspect = cls.match(/\baspect-\[[^\]]+\]/)
+        if (bareAspect) {
+          push('no-bare-aspect', node, `禁止手写裸 ${bareAspect[0]}，请复用 MEDIA_FRAME_PRESETS / mediaFrameStyle()`)
+        }
+
+        // 17. 禁止在 SurfaceCard 内再套 max-h-[...] overflow-y-auto 抢滚轮
+        if (insideSurfaceCard && /\bmax-h-\[/.test(cls) && /\boverflow-y-auto\b/.test(cls)) {
+          push('no-card-inner-scroll', node, '禁止在 SurfaceCard 内再套 max-h-[...] overflow-y-auto 与外栏抢滚轮')
+        }
+
+        // 18. 移动端严格模式：禁止把操作藏在 group-hover:opacity-100 中
+        if (options.mobile && /\bopacity-0\b/.test(cls) && /\bgroup-hover:opacity-100\b/.test(cls)) {
+          push('mobile-no-hover-only', node, '移动端禁止用 opacity-0 group-hover:opacity-100 隐藏操作入口（手机端无 hover）')
+        }
       }
 
-      ts.forEachChild(node, (child) => visit(child, nextClipped))
+      ts.forEachChild(node, (child) => visit(child, nextClipped, nextInsideCard))
     }
 
-    visit(ast, false)
+    visit(ast, false, false)
   }
 
-  // 9. 检查宿主 CSS 禁止与 scrollbar-width: thin 冲突
+  // 10. 检查宿主 CSS 禁止与 scrollbar-width: thin 冲突
   if (options.cssPath && !disabled.has('scrollbar-width-thin')) {
     const cssFull = resolve(cwd, options.cssPath)
     if (existsSync(cssFull)) {
