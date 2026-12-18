@@ -1,13 +1,14 @@
 import React, { forwardRef, useRef, useImperativeHandle, useState, useCallback, useLayoutEffect, useEffect, createContext, useMemo, useId, Fragment as Fragment$1, useContext } from 'react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { createPortal } from 'react-dom';
-import { Calendar, ChevronLeft, ChevronRight, ChevronDown, Check, X, Search, ArrowLeft, AlertCircle, Copy, Download, Loader2, Info, CircleAlert, XCircle, MousePointerClick, Save, ExternalLink, Plus } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, ChevronDown, Check, Search, ArrowLeft, X, AlertCircle, Copy, Download, Loader2, Info, CircleAlert, XCircle, MousePointerClick, Save, ExternalLink, Plus } from 'lucide-react';
 
 // src/components/ActionButton.tsx
 var SIZE_CLASSES = {
-  sm: { height: "min-h-7", pad: "px-2.5", text: "text-[11.5px]" },
+  sm: { height: "min-h-7", pad: "px-2.5", text: "text-[length:var(--type-meta)]" },
   md: { height: "min-h-8", pad: "px-3.5", text: "text-[length:var(--type-control)]" },
-  lg: { height: "min-h-9", pad: "px-4", text: "text-[length:var(--type-body)]" }
+  lg: { height: "min-h-9", pad: "px-4", text: "text-[length:var(--type-body)]" },
+  xl: { height: "min-h-[var(--mobile-button)] min-w-[var(--mobile-touch)]", pad: "px-5", text: "text-[length:var(--type-title)]" }
 };
 var ActionButton = forwardRef(function ActionButton2({
   children,
@@ -45,36 +46,17 @@ var ActionButton = forwardRef(function ActionButton2({
     }
   );
 });
-var IconButton = forwardRef(function IconButton2({ label, children, size = 28, className = "", title, style, ...props }, ref) {
-  return /* @__PURE__ */ jsx(
-    "button",
-    {
-      ...props,
-      type: props.type ?? "button",
-      "aria-label": label,
-      title: title ?? label,
-      ref,
-      className: `foundation-icon-button inline-flex shrink-0 cursor-pointer items-center justify-center rounded transition hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed ${className}`,
-      style: { width: size, height: size, ...style },
-      children
-    }
-  );
-});
-function Drawer({
+function ActionSheet({
   open,
   onClose,
-  side = "right",
   title,
   description,
-  footer,
-  closeOnBackdrop = true,
-  closeOnEscape = true,
-  widthClassName = "w-full max-w-md",
-  ariaLabel,
-  children
+  actions,
+  cancelLabel = "\u53D6\u6D88",
+  contained = false
 }) {
   useEffect(() => {
-    if (!open || !closeOnEscape) return;
+    if (!open) return;
     const onKey = (e) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -83,137 +65,95 @@ function Drawer({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, closeOnEscape, onClose]);
-  if (!open || typeof document === "undefined") return null;
-  const isBottom = side === "bottom";
-  const alignClass = isBottom ? "items-end justify-center" : side === "left" ? "items-stretch justify-start" : "items-stretch justify-end";
-  const panelShapeClass = isBottom ? "w-full max-w-2xl max-h-[85dvh] rounded-t-[var(--radius-overlay)] border-t" : `${widthClassName} h-full border-${side === "left" ? "r" : "l"}`;
-  return createPortal(
-    /* @__PURE__ */ jsx(
-      "div",
-      {
-        className: `fixed inset-0 z-[var(--z-drawer)] flex ${alignClass} backdrop-blur-xs`,
-        style: { background: "color-mix(in srgb, var(--bg-primary) 42%, rgba(0,0,0,0.34))" },
-        onMouseDown: (e) => {
-          if (closeOnBackdrop && e.target === e.currentTarget) onClose();
-        },
-        "data-foundation": "drawer-backdrop",
-        children: /* @__PURE__ */ jsxs(
-          "div",
-          {
-            role: "dialog",
-            "aria-modal": "true",
-            "aria-label": ariaLabel ?? (typeof title === "string" ? title : "\u62BD\u5C49\u9762\u677F"),
-            "data-foundation": "drawer",
-            className: `flex flex-col overflow-hidden shadow-2xl ${panelShapeClass}`,
-            style: {
-              background: "var(--card-bg)",
-              borderColor: "var(--border-color)",
-              paddingTop: isBottom ? void 0 : "env(safe-area-inset-top)",
-              paddingBottom: "env(safe-area-inset-bottom)"
-            },
-            children: [
-              isBottom ? /* @__PURE__ */ jsx("div", { className: "flex justify-center pt-2.5 pb-1", "aria-hidden": "true", children: /* @__PURE__ */ jsx("span", { className: "h-1 w-10 rounded-full", style: { background: "var(--border-color)" } }) }) : null,
-              title || description ? /* @__PURE__ */ jsxs(
-                "div",
-                {
-                  className: "flex items-start justify-between gap-3 border-b px-5 py-4",
-                  style: { borderColor: "var(--border-subtle)" },
-                  children: [
-                    /* @__PURE__ */ jsxs("div", { className: "min-w-0 space-y-0.5", children: [
-                      title ? /* @__PURE__ */ jsx("h2", { className: "text-[length:var(--type-title)] font-semibold", style: { color: "var(--text-primary)" }, children: title }) : null,
-                      description ? /* @__PURE__ */ jsx("p", { className: "text-[length:var(--type-caption)]", style: { color: "var(--text-secondary)" }, children: description }) : null
-                    ] }),
-                    /* @__PURE__ */ jsx(IconButton, { label: "\u5173\u95ED", onClick: onClose, children: /* @__PURE__ */ jsx(X, { size: 15 }) })
-                  ]
-                }
-              ) : null,
-              /* @__PURE__ */ jsx("div", { className: "min-h-0 flex-1 overflow-y-auto px-5 py-4 scrollbar-hover", children }),
-              footer ? /* @__PURE__ */ jsx(
-                "div",
-                {
-                  className: "border-t px-5 py-3.5",
-                  style: { borderColor: "var(--border-subtle)", background: "var(--bg-primary)" },
-                  children: footer
-                }
-              ) : null
-            ]
-          }
-        )
-      }
-    ),
-    document.body
-  );
-}
-function ActionSheet({
-  open,
-  onClose,
-  title,
-  description,
-  actions,
-  cancelLabel = "\u53D6\u6D88"
-}) {
-  return /* @__PURE__ */ jsx(
-    Drawer,
+  }, [open, onClose]);
+  if (!open || !contained && typeof document === "undefined") return null;
+  const sheet = /* @__PURE__ */ jsx(
+    "div",
     {
-      open,
-      onClose,
-      side: "bottom",
-      ariaLabel: typeof title === "string" ? title : "\u64CD\u4F5C\u83DC\u5355",
-      children: /* @__PURE__ */ jsxs("div", { className: "space-y-3", "data-foundation": "action-sheet", children: [
-        title || description ? /* @__PURE__ */ jsxs("div", { className: "space-y-0.5 px-1 text-center", children: [
-          title ? /* @__PURE__ */ jsx("div", { className: "text-[14px] font-semibold", style: { color: "var(--text-primary)" }, children: title }) : null,
-          description ? /* @__PURE__ */ jsx("div", { className: "text-[12px]", style: { color: "var(--text-muted)" }, children: description }) : null
-        ] }) : null,
-        /* @__PURE__ */ jsx(
-          "div",
-          {
-            className: "overflow-hidden rounded-[var(--radius-card)] border",
-            style: { borderColor: "var(--border-subtle)", background: "var(--bg-primary)" },
-            children: actions.map((action, idx) => /* @__PURE__ */ jsxs(
+      className: `${contained ? "absolute" : "fixed"} inset-0 z-[var(--z-drawer)] flex items-end justify-center bg-black/35 px-2.5`,
+      style: {
+        paddingBottom: "calc(0.625rem + env(safe-area-inset-bottom))"
+      },
+      onMouseDown: (e) => {
+        if (e.target === e.currentTarget) onClose();
+      },
+      "data-foundation": "action-sheet-backdrop",
+      children: /* @__PURE__ */ jsxs(
+        "div",
+        {
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-label": typeof title === "string" ? title : "\u64CD\u4F5C\u83DC\u5355",
+          "data-foundation": "action-sheet",
+          className: "flex max-h-full w-full max-w-md flex-col gap-[var(--mobile-group-gap)]",
+          children: [
+            /* @__PURE__ */ jsxs(
+              "div",
+              {
+                className: "min-h-0 overflow-y-auto overscroll-contain rounded-[var(--radius-card)] backdrop-blur-xl",
+                style: { background: "color-mix(in srgb, var(--card-bg) 94%, transparent)" },
+                children: [
+                  title || description ? /* @__PURE__ */ jsxs("div", { className: "space-y-1 px-[var(--mobile-inset)] py-3.5 text-center", children: [
+                    title ? /* @__PURE__ */ jsx("div", { className: "text-[length:var(--type-caption)] font-semibold", style: { color: "var(--text-muted)" }, children: title }) : null,
+                    description ? /* @__PURE__ */ jsx("div", { className: "text-[length:var(--type-meta)] leading-relaxed", style: { color: "var(--text-muted)" }, children: description }) : null
+                  ] }) : null,
+                  actions.map((action, idx) => {
+                    const showDivider = idx > 0 || Boolean(title || description);
+                    return /* @__PURE__ */ jsxs(
+                      "button",
+                      {
+                        type: "button",
+                        disabled: action.disabled,
+                        onClick: () => {
+                          if (action.disabled) return;
+                          onClose();
+                          action.onSelect();
+                        },
+                        className: "relative flex min-h-[var(--mobile-action)] w-full cursor-pointer items-center justify-center gap-2 px-[var(--mobile-inset)] py-3 text-center transition hover:bg-[var(--hover-overlay)] active:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45",
+                        style: {
+                          color: action.tone === "danger" ? "var(--danger)" : "var(--text-primary)"
+                        },
+                        children: [
+                          showDivider ? /* @__PURE__ */ jsx(
+                            "span",
+                            {
+                              className: "pointer-events-none absolute top-0 right-0 left-0 h-[0.5px]",
+                              style: { background: "color-mix(in srgb, var(--border-color) 55%, transparent)" },
+                              "aria-hidden": "true"
+                            }
+                          ) : null,
+                          action.icon ? /* @__PURE__ */ jsx("span", { className: "flex shrink-0", "aria-hidden": "true", children: action.icon }) : null,
+                          /* @__PURE__ */ jsxs("span", { className: "min-w-0 break-words", children: [
+                            /* @__PURE__ */ jsx("span", { className: "block text-[length:var(--type-title)] font-normal leading-[1.5]", children: action.label }),
+                            action.description ? /* @__PURE__ */ jsx("span", { className: "mt-[var(--mobile-text-gap)] block text-[length:var(--type-meta)]", style: { color: "var(--text-muted)" }, children: action.description }) : null
+                          ] })
+                        ]
+                      },
+                      action.id
+                    );
+                  })
+                ]
+              }
+            ),
+            /* @__PURE__ */ jsx(
               "button",
               {
                 type: "button",
-                disabled: action.disabled,
-                onClick: () => {
-                  if (action.disabled) return;
-                  onClose();
-                  action.onSelect();
-                },
-                className: `flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 px-4 py-3 text-center transition active:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45 ${idx > 0 ? "border-t" : ""}`,
+                onClick: onClose,
+                className: "flex min-h-[var(--mobile-action)] w-full cursor-pointer items-center shrink-0 justify-center rounded-[var(--radius-card)] text-[length:var(--type-title)] font-semibold transition hover:bg-[var(--hover-overlay)] active:bg-[var(--hover-overlay)]",
                 style: {
-                  borderColor: "var(--border-subtle)",
-                  color: action.tone === "danger" ? "var(--danger)" : "var(--text-primary)"
+                  background: "var(--card-bg)",
+                  color: "var(--text-primary)"
                 },
-                children: [
-                  action.icon ? /* @__PURE__ */ jsx("span", { className: "flex shrink-0", "aria-hidden": "true", children: action.icon }) : null,
-                  /* @__PURE__ */ jsxs("span", { className: "min-w-0", children: [
-                    /* @__PURE__ */ jsx("span", { className: "block text-[14px] font-medium", children: action.label }),
-                    action.description ? /* @__PURE__ */ jsx("span", { className: "block text-[11.5px]", style: { color: "var(--text-muted)" }, children: action.description }) : null
-                  ] })
-                ]
-              },
-              action.id
-            ))
-          }
-        ),
-        /* @__PURE__ */ jsx(
-          "button",
-          {
-            type: "button",
-            onClick: onClose,
-            className: "flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[var(--radius-card)] border text-[14px] font-medium transition active:bg-[var(--hover-overlay)]",
-            style: {
-              borderColor: "var(--border-subtle)",
-              background: "var(--card-bg)",
-              color: "var(--text-secondary)"
-            },
-            children: cancelLabel
-          }
-        )
-      ] })
+                children: cancelLabel
+              }
+            )
+          ]
+        }
+      )
     }
   );
+  return contained ? sheet : createPortal(sheet, document.body);
 }
 var SIZE_STYLES = {
   xs: { box: 24, text: "text-[10px]", dot: 6 },
@@ -305,7 +245,7 @@ function BottomTabBar({
       children: /* @__PURE__ */ jsx(
         "div",
         {
-          className: "grid h-14 items-stretch",
+          className: "grid min-h-[var(--mobile-tabs)] items-stretch",
           style: { gridTemplateColumns: `repeat(${Math.max(1, items.length)}, minmax(0, 1fr))` },
           children: items.map((item) => {
             const active = item.id === activeId;
@@ -316,7 +256,7 @@ function BottomTabBar({
                 disabled: item.disabled,
                 "aria-current": active ? "page" : void 0,
                 onClick: () => !item.disabled && onSelect(item.id),
-                className: "relative flex cursor-pointer flex-col items-center justify-center gap-0.5 px-1 transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40",
+                className: "relative flex min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 px-1 transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40",
                 style: { color: active ? "var(--accent-fg)" : "var(--text-muted)" },
                 children: [
                   /* @__PURE__ */ jsxs("span", { className: "relative flex h-6 w-6 items-center justify-center", "aria-hidden": "true", children: [
@@ -330,13 +270,13 @@ function BottomTabBar({
                     ) : typeof item.badge === "number" && item.badge > 0 ? /* @__PURE__ */ jsx(
                       "span",
                       {
-                        className: "absolute -top-1 -right-2.5 flex min-w-4 items-center justify-center rounded-full px-1 text-[9.5px] font-semibold leading-4 text-white",
+                        className: "absolute -top-1 -right-2.5 flex min-w-4 items-center justify-center rounded-full px-1 text-[length:var(--type-meta)] font-semibold leading-4 text-white",
                         style: { background: "var(--danger)" },
                         children: item.badge > 99 ? "99+" : item.badge
                       }
                     ) : null
                   ] }),
-                  /* @__PURE__ */ jsx("span", { className: `truncate text-[10.5px] leading-tight ${active ? "font-semibold" : "font-normal"}`, children: item.label })
+                  /* @__PURE__ */ jsx("span", { className: `max-w-full truncate text-[length:var(--type-meta)] leading-tight ${active ? "font-semibold" : "font-normal"}`, children: item.label })
                 ]
               },
               item.id
@@ -1272,6 +1212,22 @@ function DataTable({
     }
   );
 }
+var IconButton = forwardRef(function IconButton2({ label, children, size = 28, className = "", title, style, ...props }, ref) {
+  const dimension = size === 44 ? "var(--mobile-touch)" : size;
+  return /* @__PURE__ */ jsx(
+    "button",
+    {
+      ...props,
+      type: props.type ?? "button",
+      "aria-label": label,
+      title: title ?? label,
+      ref,
+      className: `foundation-icon-button inline-flex shrink-0 cursor-pointer items-center justify-center rounded transition active:bg-[var(--hover-overlay)] hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed ${className}`,
+      style: { width: dimension, height: dimension, ...style },
+      children
+    }
+  );
+});
 var ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 var WEEKDAYS = ["\u4E00", "\u4E8C", "\u4E09", "\u56DB", "\u4E94", "\u516D", "\u65E5"];
 function formatIsoDate(year, month, day) {
@@ -1698,6 +1654,93 @@ function Divider({
     }
   );
 }
+function Drawer({
+  open,
+  onClose,
+  side = "right",
+  detent = "half",
+  title,
+  description,
+  footer,
+  closeOnBackdrop = true,
+  closeOnEscape = true,
+  contained = false,
+  widthClassName = "w-full max-w-md",
+  ariaLabel,
+  children
+}) {
+  useEffect(() => {
+    if (!open || !closeOnEscape) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, closeOnEscape, onClose]);
+  if (!open || !contained && typeof document === "undefined") return null;
+  const isBottom = side === "bottom";
+  const alignClass = isBottom ? "items-end justify-center" : side === "left" ? "items-stretch justify-start" : "items-stretch justify-end";
+  const bottomHeightClass = contained ? detent === "tall" ? "h-[82%]" : detent === "compact" ? "max-h-[50%]" : "h-[55%]" : detent === "tall" ? "h-[82dvh]" : detent === "compact" ? "max-h-[50dvh]" : "h-[55dvh]";
+  const panelShapeClass = isBottom ? `${contained ? "w-full" : "w-full max-w-2xl"} ${bottomHeightClass} rounded-t-[var(--radius-overlay)] border-t` : `${widthClassName} h-full border-${side === "left" ? "r" : "l"}`;
+  const overlay = /* @__PURE__ */ jsx(
+    "div",
+    {
+      className: `${contained ? "absolute" : "fixed"} inset-0 z-[var(--z-drawer)] flex ${alignClass} backdrop-blur-xs`,
+      style: { background: "color-mix(in srgb, var(--bg-primary) 42%, rgba(0,0,0,0.34))" },
+      onMouseDown: (e) => {
+        if (closeOnBackdrop && e.target === e.currentTarget) onClose();
+      },
+      "data-foundation": "drawer-backdrop",
+      children: /* @__PURE__ */ jsxs(
+        "div",
+        {
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-label": ariaLabel ?? (typeof title === "string" ? title : "\u62BD\u5C49\u9762\u677F"),
+          "data-foundation": "drawer",
+          "data-detent": isBottom ? detent : void 0,
+          className: `flex flex-col overflow-hidden shadow-2xl ${panelShapeClass}`,
+          style: {
+            background: "var(--card-bg)",
+            borderColor: "var(--border-color)",
+            paddingTop: isBottom ? void 0 : "env(safe-area-inset-top)",
+            paddingBottom: "env(safe-area-inset-bottom)"
+          },
+          children: [
+            isBottom ? /* @__PURE__ */ jsx("div", { className: "flex justify-center pt-2.5 pb-1", "aria-hidden": "true", children: /* @__PURE__ */ jsx("span", { className: "h-1 w-9 rounded-full", style: { background: "var(--border-color)" } }) }) : null,
+            title || description ? /* @__PURE__ */ jsxs(
+              "div",
+              {
+                className: `flex items-start justify-between gap-3 ${isBottom ? "px-[var(--mobile-inset)] pt-1.5 pb-3" : "border-b px-5 py-4"}`,
+                style: { borderColor: isBottom ? void 0 : "var(--border-subtle)" },
+                children: [
+                  /* @__PURE__ */ jsxs("div", { className: "min-w-0 space-y-0.5", children: [
+                    title ? /* @__PURE__ */ jsx("h2", { className: "text-[length:var(--type-title)] font-semibold", style: { color: "var(--text-primary)" }, children: title }) : null,
+                    description ? /* @__PURE__ */ jsx("p", { className: "text-[length:var(--type-caption)]", style: { color: "var(--text-secondary)" }, children: description }) : null
+                  ] }),
+                  /* @__PURE__ */ jsx(IconButton, { label: "\u5173\u95ED", size: isBottom ? 44 : 28, onClick: onClose, children: /* @__PURE__ */ jsx(X, { size: 15 }) })
+                ]
+              }
+            ) : null,
+            /* @__PURE__ */ jsx("div", { className: `min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-hover ${isBottom ? "px-[var(--mobile-inset)] py-1" : "px-5 py-4"}`, children }),
+            footer ? /* @__PURE__ */ jsx(
+              "div",
+              {
+                className: isBottom ? "px-[var(--mobile-inset)] pt-3 pb-5" : "border-t px-5 py-3.5",
+                style: isBottom ? void 0 : { borderColor: "var(--border-subtle)", background: "var(--bg-primary)" },
+                children: footer
+              }
+            ) : null
+          ]
+        }
+      )
+    }
+  );
+  return contained ? overlay : createPortal(overlay, document.body);
+}
 function DropdownMenu({
   trigger,
   items,
@@ -1906,15 +1949,15 @@ function FloatingActionButton({
       disabled,
       onClick,
       "data-foundation": "fab",
-      className: `${fixed ? "fixed" : "absolute"} right-5 z-[var(--z-floating)] inline-flex h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full shadow-lg transition hover:brightness-95 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 ${extendedLabel ? "px-5" : "w-[52px]"} ${className}`.trim(),
+      className: `${fixed ? "fixed" : "absolute"} right-5 z-[var(--z-floating)] inline-flex min-h-[var(--mobile-fab)] cursor-pointer items-center justify-center gap-2 rounded-full shadow-lg transition hover:brightness-95 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 ${extendedLabel ? "px-5" : "w-[var(--mobile-fab)]"} ${className}`.trim(),
       style: {
-        bottom: aboveTabBar ? "calc(4.75rem + env(safe-area-inset-bottom))" : "calc(1.25rem + env(safe-area-inset-bottom))",
+        bottom: aboveTabBar ? "calc(var(--mobile-tabs) + 20px + env(safe-area-inset-bottom))" : "calc(20px + env(safe-area-inset-bottom))",
         background: "var(--accent-emphasis)",
         color: "var(--bg-primary)"
       },
       children: [
         /* @__PURE__ */ jsx("span", { className: "flex shrink-0", "aria-hidden": "true", children: icon }),
-        extendedLabel ? /* @__PURE__ */ jsx("span", { className: "text-[13.5px] font-medium whitespace-nowrap", children: extendedLabel }) : null
+        extendedLabel ? /* @__PURE__ */ jsx("span", { className: "text-[length:var(--type-control)] font-medium whitespace-nowrap", children: extendedLabel }) : null
       ]
     }
   );
@@ -2265,11 +2308,11 @@ function InlineNotice({
   );
 }
 function ListGroup({ title, footer, children, className = "" }) {
-  return /* @__PURE__ */ jsxs("section", { className: `space-y-1.5 ${className}`.trim(), "data-foundation": "list-group", children: [
+  return /* @__PURE__ */ jsxs("section", { className: `space-y-[var(--mobile-group-gap)] ${className}`.trim(), "data-foundation": "list-group", children: [
     title ? /* @__PURE__ */ jsx(
       "div",
       {
-        className: "px-3 text-[11.5px] font-medium tracking-wide",
+        className: "px-[var(--mobile-inset)] text-[length:var(--type-caption)] font-medium tracking-wide",
         style: { color: "var(--text-muted)" },
         children: title
       }
@@ -2277,18 +2320,19 @@ function ListGroup({ title, footer, children, className = "" }) {
     /* @__PURE__ */ jsx(
       "div",
       {
-        className: "overflow-hidden rounded-[var(--radius-card)] border divide-y divide-[var(--border-subtle)]",
+        className: "overflow-hidden rounded-[var(--radius-card)] border",
         style: { borderColor: "var(--border-subtle)", background: "var(--card-bg)" },
         children
       }
     ),
-    footer ? /* @__PURE__ */ jsx("div", { className: "px-3 text-[11px] leading-5", style: { color: "var(--text-muted)" }, children: footer }) : null
+    footer ? /* @__PURE__ */ jsx("div", { className: "px-[var(--mobile-inset)] text-[length:var(--type-meta)] leading-5", style: { color: "var(--text-muted)" }, children: footer }) : null
   ] });
 }
 function ListCell({
   title,
   subtitle,
   icon,
+  iconVariant = "plain",
   value,
   trailing,
   showArrow = false,
@@ -2299,7 +2343,7 @@ function ListCell({
 }) {
   const interactive = Boolean(onClick) && !disabled;
   const content = /* @__PURE__ */ jsxs(Fragment, { children: [
-    icon ? /* @__PURE__ */ jsx(
+    icon ? iconVariant === "tinted" ? /* @__PURE__ */ jsx(
       "span",
       {
         className: "flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)]",
@@ -2310,23 +2354,31 @@ function ListCell({
         "aria-hidden": "true",
         children: icon
       }
+    ) : /* @__PURE__ */ jsx(
+      "span",
+      {
+        className: "flex h-5 w-5 shrink-0 items-center justify-center",
+        style: { color: tone === "danger" ? "var(--danger)" : "var(--text-secondary)" },
+        "aria-hidden": "true",
+        children: icon
+      }
     ) : null,
-    /* @__PURE__ */ jsxs("span", { className: "min-w-0 flex-1 text-left", children: [
+    /* @__PURE__ */ jsxs("span", { className: "min-w-0 flex-1 py-[6px] text-left", children: [
       /* @__PURE__ */ jsx(
         "span",
         {
-          className: "block truncate text-[14px] font-medium leading-snug",
+          className: "block break-words text-[length:var(--type-body)] font-medium leading-[1.5]",
           style: { color: tone === "danger" ? "var(--danger)" : "var(--text-primary)" },
           children: title
         }
       ),
-      subtitle ? /* @__PURE__ */ jsx("span", { className: "mt-0.5 block truncate text-[11.5px]", style: { color: "var(--text-muted)" }, children: subtitle }) : null
+      subtitle ? /* @__PURE__ */ jsx("span", { className: "mt-[var(--mobile-text-gap)] block break-words leading-[1.5] text-[length:var(--type-caption)]", style: { color: "var(--text-muted)" }, children: subtitle }) : null
     ] }),
-    value ? /* @__PURE__ */ jsx("span", { className: "shrink-0 text-[12.5px]", style: { color: "var(--text-muted)" }, children: value }) : null,
+    value ? /* @__PURE__ */ jsx("span", { className: "max-w-[45%] truncate text-[length:var(--type-control)]", style: { color: "var(--text-muted)" }, children: value }) : null,
     trailing ? /* @__PURE__ */ jsx("span", { className: "flex shrink-0 items-center", children: trailing }) : null,
     showArrow ? /* @__PURE__ */ jsx(ChevronRight, { size: 16, className: "shrink-0", style: { color: "var(--text-muted)" }, "aria-hidden": "true" }) : null
   ] });
-  const sharedClass = `flex min-h-12 w-full items-center gap-3 px-3.5 py-2.5 transition ${interactive ? "cursor-pointer hover:bg-[var(--hover-overlay)] active:bg-[var(--hover-overlay)]" : ""} ${disabled ? "cursor-not-allowed opacity-45" : ""} ${className}`.trim();
+  const sharedClass = `relative flex ${subtitle ? "min-h-[var(--mobile-row-detail)]" : "min-h-[var(--mobile-row)]"} w-full items-center gap-3 px-[var(--mobile-inset)] py-[2px] transition [&:not(:first-child)]:before:pointer-events-none [&:not(:first-child)]:before:absolute [&:not(:first-child)]:before:top-0 [&:not(:first-child)]:before:right-[var(--mobile-inset)] [&:not(:first-child)]:before:left-[var(--mobile-inset)] [&:not(:first-child)]:before:h-px [&:not(:first-child)]:before:bg-[var(--border-subtle)] [&:not(:first-child)]:before:content-[''] ${interactive ? "cursor-pointer hover:bg-[var(--hover-overlay)] active:bg-[var(--hover-overlay)]" : ""} ${disabled ? "cursor-not-allowed opacity-45" : ""} ${className}`.trim();
   if (onClick) {
     return /* @__PURE__ */ jsx(
       "button",
@@ -2529,11 +2581,11 @@ function MobileTopBar({
         background: "color-mix(in srgb, var(--card-bg) 92%, transparent)",
         borderColor: bordered ? "var(--border-subtle)" : void 0
       },
-      children: /* @__PURE__ */ jsxs("div", { className: "grid h-[52px] grid-cols-[minmax(44px,auto)_1fr_minmax(44px,auto)] items-center gap-2 px-2.5", children: [
-        /* @__PURE__ */ jsx("div", { className: "flex items-center justify-start", children: leading ?? (onBack ? /* @__PURE__ */ jsx(IconButton, { label: backLabel, size: 40, onClick: onBack, children: /* @__PURE__ */ jsx(ChevronLeft, { size: 20 }) }) : null) }),
+      children: /* @__PURE__ */ jsxs("div", { className: "grid min-h-[var(--mobile-top)] grid-cols-[minmax(var(--mobile-touch),auto)_1fr_minmax(var(--mobile-touch),auto)] items-center gap-2 px-2.5", children: [
+        /* @__PURE__ */ jsx("div", { className: "flex items-center justify-start", children: leading ?? (onBack ? /* @__PURE__ */ jsx(IconButton, { label: backLabel, size: 44, onClick: onBack, children: /* @__PURE__ */ jsx(ChevronLeft, { size: 20 }) }) : null) }),
         /* @__PURE__ */ jsxs("div", { className: "min-w-0 text-center", children: [
-          /* @__PURE__ */ jsx("div", { className: "truncate text-[15px] font-semibold tracking-tight", style: { color: "var(--text-primary)" }, children: title }),
-          subtitle ? /* @__PURE__ */ jsx("div", { className: "truncate text-[11px]", style: { color: "var(--text-muted)" }, children: subtitle }) : null
+          /* @__PURE__ */ jsx("div", { className: "truncate text-[length:var(--type-title)] font-semibold tracking-tight", style: { color: "var(--text-primary)" }, children: title }),
+          subtitle ? /* @__PURE__ */ jsx("div", { className: "truncate text-[length:var(--type-meta)]", style: { color: "var(--text-muted)" }, children: subtitle }) : null
         ] }),
         /* @__PURE__ */ jsx("div", { className: "flex items-center justify-end gap-1", children: trailing })
       ] })
@@ -3251,11 +3303,11 @@ function Switch({
       disabled,
       "data-testid": testId,
       onClick: () => onChange(!checked),
-      className: `!min-h-0 border-0 ${showLabel ? "gap-2" : ""} ${className}`,
-      style: { borderColor: "transparent", color: "var(--text-secondary)" },
+      className: `border-0 active:bg-[var(--hover-overlay)] ${showLabel ? "gap-2" : ""} ${className}`,
+      style: { minHeight: "var(--switch-touch, 0px)", minWidth: "var(--switch-touch, 0px)", borderColor: "transparent", color: "var(--text-secondary)" },
       children: [
         /* @__PURE__ */ jsx(SwitchTrack, { checked, size }),
-        showLabel && /* @__PURE__ */ jsx("span", { className: "text-[12px]", children: label })
+        showLabel && /* @__PURE__ */ jsx("span", { className: "text-[length:var(--type-caption)]", children: label })
       ]
     }
   );

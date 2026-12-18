@@ -1,15 +1,16 @@
+import { MobileSpec } from './MobileSpec'
 import { useState } from 'react'
 import {
+  Check,
   Bell,
   BookOpen,
   Compass,
   Home,
   MoreHorizontal,
-  Plus,
+  Repeat2,
   Settings,
   Share2,
   Shield,
-  Trash2,
   User,
   Volume2,
 } from 'lucide-react'
@@ -19,6 +20,7 @@ import {
   Avatar,
   BottomTabBar,
   Drawer,
+  type DrawerDetent,
   FloatingActionButton,
   IconButton,
   ListCell,
@@ -28,17 +30,25 @@ import {
   useToast,
 } from 'mrcap-ui'
 
-/**
- * 移动端 390px 真机比例实景展台。
- * 遵循「一屏一重心」原则：不堆砌长篇文字说明卡，直接让真实可交互的 390px 手机画布说话。
- */
+const scenes = [
+  ['咖啡馆点单', '14 句'],
+  ['机场值机与托运', '12 句'],
+  ['餐厅点餐与忌口', '18 句'],
+  ['酒店入住退房', '10 句'],
+]
+
 export function MobileShowcaseView() {
   const { toast } = useToast()
   const [tab, setTab] = useState('home')
   const [autoPlay, setAutoPlay] = useState(true)
   const [remind, setRemind] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [bottomDrawerOpen, setBottomDrawerOpen] = useState(false)
+  const [selection, setSelection] = useState<string | null>(null)
+  const [scene, setScene] = useState(scenes[0][0])
+  const [width, setWidth] = useState(390)
+  const [inspect, setInspect] = useState(false)
+  const [icons, setIcons] = useState(false)
+  const [detent, setDetent] = useState<DrawerDetent>('half')
 
   const titleMap: Record<string, string> = {
     home: '今日练习',
@@ -47,25 +57,19 @@ export function MobileShowcaseView() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-muted)' }}>
-          390px · iPhone 比例
-        </span>
-        <div className="flex items-center gap-2">
-          <ActionButton size="sm" variant="default" onClick={() => setSheetOpen(true)}>
-            ActionSheet
-          </ActionButton>
-          <ActionButton size="sm" variant="default" onClick={() => setBottomDrawerOpen(true)}>
-            底部 Drawer
-          </ActionButton>
-        </div>
-      </div>
-
+    <div className="mobile-lab">
+      <MobileSpec
+        width={width} onWidth={setWidth}
+        inspect={inspect} onInspect={setInspect}
+        icons={icons} onIcons={setIcons}
+        onSheet={() => { setSelection(null); setSheetOpen(true) }}
+        onDrawer={(height) => { setSheetOpen(false); setDetent(height); setSelection(scene) }}
+      />
       <div
-        className="relative mx-auto flex h-[680px] w-full max-w-[390px] flex-col overflow-hidden rounded-[34px] border-4 shadow-2xl"
+        className="mobile-preview relative isolate mx-auto flex h-[680px] w-full flex-col overflow-hidden rounded-[34px] shadow-xl"
+        data-inspect={inspect}
         style={{
-          borderColor: 'var(--border-color)',
+          maxWidth: width,
           background: 'var(--bg-primary)',
         }}
       >
@@ -73,17 +77,17 @@ export function MobileShowcaseView() {
           title={titleMap[tab] ?? '首页'}
           onBack={() => toast('返回上一页', 'info')}
           trailing={
-            <IconButton label="更多" size={40} onClick={() => setSheetOpen(true)}>
+            <IconButton label="更多" size={44} onClick={() => setSheetOpen(true)}>
               <MoreHorizontal size={18} />
             </IconButton>
           }
         />
 
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3.5 pt-3.5 pb-24 scrollbar-hover">
+        <div className="min-h-0 flex-1 space-y-[var(--mobile-section-gap)] overflow-y-auto px-[var(--mobile-inset)] pt-[var(--mobile-inset)] pb-[96px] scrollbar-hover">
           {tab === 'home' && (
             <>
               <div
-                className="flex items-center gap-3 rounded-[var(--radius-card)] border p-3.5"
+                className="flex items-center gap-3 rounded-[var(--radius-card)] border p-[var(--mobile-inset)]"
                 style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}
               >
                 <Avatar name="瓶盖先生" size="lg" status="online" />
@@ -99,27 +103,28 @@ export function MobileShowcaseView() {
 
               <ListGroup title="偏好">
                 <ListCell
-                  icon={<Volume2 size={16} />}
+                  icon={icons && <Volume2 size={16} />}
                   title="自动盲听播报"
                   trailing={<Switch checked={autoPlay} onChange={setAutoPlay} label="自动盲听播报" />}
                 />
                 <ListCell
-                  icon={<Bell size={16} />}
+                  icon={icons && <Bell size={16} />}
                   title="每日复习提醒"
+                  subtitle="每天 20:00 提醒"
                   trailing={<Switch checked={remind} onChange={setRemind} label="每日复习提醒" />}
                 />
                 <ListCell
-                  icon={<BookOpen size={16} />}
+                  icon={icons && <BookOpen size={16} />}
                   title="当前场景"
-                  value="咖啡馆点单"
+                  value={scene}
                   showArrow
-                  onClick={() => setBottomDrawerOpen(true)}
+                  onClick={() => setSelection(scene)}
                 />
               </ListGroup>
 
               <ListGroup>
                 <ListCell
-                  icon={<Share2 size={16} />}
+                  icon={icons && <Share2 size={16} />}
                   title="分享与导出"
                   showArrow
                   onClick={() => setSheetOpen(true)}
@@ -130,19 +135,13 @@ export function MobileShowcaseView() {
 
           {tab === 'explore' && (
             <ListGroup title="场景">
-              {[
-                ['机场值机与托运', '14 句'],
-                ['餐厅点餐与忌口', '18 句'],
-                ['会议表达观点', '12 句'],
-                ['酒店入住退房', '10 句'],
-              ].map(([name, count]) => (
+              {scenes.map(([name, count]) => (
                 <ListCell
                   key={name}
-                  icon={<Compass size={16} />}
                   title={name}
                   value={count}
                   showArrow
-                  onClick={() => setBottomDrawerOpen(true)}
+                  onClick={() => setSelection(name)}
                 />
               ))}
             </ListGroup>
@@ -150,19 +149,19 @@ export function MobileShowcaseView() {
 
           {tab === 'profile' && (
             <ListGroup title="账号与数据" footer="数据仅保存在本机。">
-              <ListCell icon={<User size={16} />} title="个人资料" value="瓶盖先生" showArrow onClick={() => toast('打开个人资料', 'info')} />
-              <ListCell icon={<Shield size={16} />} title="本地加密" value="已开启" showArrow onClick={() => toast('本地存储正常', 'success')} />
-              <ListCell icon={<Trash2 size={16} />} title="清空本地缓存" tone="danger" onClick={() => setSheetOpen(true)} />
+              <ListCell icon={icons && <User size={16} />} title="个人资料" value="瓶盖先生" showArrow onClick={() => toast('打开个人资料', 'info')} />
+              <ListCell icon={icons && <Shield size={16} />} title="本地加密" value="已开启" showArrow onClick={() => toast('本地存储正常', 'success')} />
+              <ListCell title="管理学习记录" onClick={() => setSheetOpen(true)} />
             </ListGroup>
           )}
         </div>
 
         <FloatingActionButton
-          icon={<Plus size={22} />}
-          label="新建表达"
+          icon={<Repeat2 size={22} />}
+          label="切换场景"
           fixed={false}
           aboveTabBar
-          onClick={() => setBottomDrawerOpen(true)}
+          onClick={() => setSelection(scene)}
         />
 
         <BottomTabBar
@@ -174,35 +173,52 @@ export function MobileShowcaseView() {
             { id: 'profile', label: '我的', icon: <Settings size={20} />, badge: true },
           ]}
         />
+
+        <ActionSheet
+          contained
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          actions={[
+            { id: 'share', label: '分享给好友', onSelect: () => toast('已复制分享链接', 'success') },
+            { id: 'export', label: '导出学习记录', onSelect: () => toast('已开始导出', 'info') },
+            { id: 'delete', label: '删除本条记录', tone: 'danger', onSelect: () => toast('已删除记录', 'warning') },
+          ]}
+        />
+
+        <Drawer
+          contained
+          open={selection !== null}
+          onClose={() => setSelection(null)}
+          side="bottom"
+          detent={detent}
+          title="切换场景"
+          footer={
+            <ActionButton
+              size="xl"
+              variant="solid"
+              tone="accent"
+              className="w-full"
+              onClick={() => {
+                if (!selection) return
+                setScene(selection)
+                setSelection(null)
+                setTab('home')
+                toast('已切换场景', 'success')
+              }}
+            >
+              确认切换
+            </ActionButton>
+          }
+        >
+          <ListGroup>
+            {scenes.map(([name, count]) => (
+              <ListCell key={name} title={name} value={count}
+                trailing={selection === name ? <Check size={18} aria-label="已选择" /> : null}
+                onClick={() => setSelection(name)} />
+            ))}
+          </ListGroup>
+        </Drawer>
       </div>
-
-      <ActionSheet
-        open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        title="更多操作"
-        actions={[
-          { id: 'share', label: '分享给好友', icon: <Share2 size={16} />, onSelect: () => toast('已复制分享链接', 'success') },
-          { id: 'export', label: '导出学习记录', onSelect: () => toast('已开始导出', 'info') },
-          { id: 'delete', label: '删除本条记录', icon: <Trash2 size={16} />, tone: 'danger', onSelect: () => toast('已删除记录', 'warning') },
-        ]}
-      />
-
-      <Drawer
-        open={bottomDrawerOpen}
-        onClose={() => setBottomDrawerOpen(false)}
-        side="bottom"
-        title="切换场景"
-        footer={
-          <ActionButton variant="solid" tone="accent" className="w-full" onClick={() => { setBottomDrawerOpen(false); toast('已切换场景', 'success') }}>
-            切换并开始
-          </ActionButton>
-        }
-      >
-        <ListGroup>
-          <ListCell title="咖啡馆点单" value="14 句" onClick={() => { setBottomDrawerOpen(false); toast('已进入咖啡馆点单', 'success') }} showArrow />
-          <ListCell title="机场值机" value="12 句" onClick={() => { setBottomDrawerOpen(false); toast('已进入机场值机', 'success') }} showArrow />
-        </ListGroup>
-      </Drawer>
     </div>
   )
 }

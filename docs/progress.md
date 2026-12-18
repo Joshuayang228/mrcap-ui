@@ -9,10 +9,18 @@
 | S2 独立 Playground 展厅与静态构建 | ✅ 完成 | 4 主题 + 3 字号 + 9 分组交互展厅，`build:playground` 纯静态构建通过 | [v0.1.0 施工合同](requirements/mrcap-ui-v0.1.0-contract.md) |
 | S3 `英语学习` 真实消费试点 | ✅ 完成 | 移除本地 `foundation/` 副本切至 `mrcap-ui`，`tsc` + `vitest`（12/12 含 AST 门禁）+ `vite build` 全绿 | [v0.1.0 施工合同](requirements/mrcap-ui-v0.1.0-contract.md) |
 | S4 GitHub 开源发版（`v0.1.0`）与 L2 模板收口 | ✅ 完成 | 推送 `Joshuayang228/mrcap-ui` 打 `v0.1.0` Tag，完成远端安装复验与 L2 模板归档提示 | [v0.1.0 施工合同](requirements/mrcap-ui-v0.1.0-contract.md) |
+| S5 设计规范与门禁 | ✅ 完成 | v0.5.0 至 v0.6.1 | [规范](../skills/mrcap-ui.md) |
+| S6 移动端设计系统 | 开发版 | 尺寸、组件、交互展厅与回归测试 | [移动端指南](../skills/mobile-guidelines.md) |
 
 ---
 
 ## 流水记录
+
+### 2026-12-19
+
+- **【完成】** v0.5.0 至 v0.6.1 已合并设计规范、18 条 AST 规则与五级字号检查。后续展厅加入层级遮挡演示。
+- **【决策】** 移动端命中区使用独立 CSS px 下限，文本延续五级字号，允许列表内容撑高。规范见 [移动端指南](../skills/mobile-guidelines.md)。
+- **【完成】** 在移动端分组加入双宽度画布、热区与图标切换、字号样张、三档抽屉。抽屉选择在确认后生效。
 
 ### 2026-12-18
 

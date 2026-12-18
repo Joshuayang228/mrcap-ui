@@ -3,7 +3,7 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> {
   label: string
   children: ReactNode
-  size?: 24 | 28 | 32 | 40
+  size?: 24 | 28 | 32 | 40 | 44
 }
 
 /**
@@ -12,10 +12,11 @@ interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
  * 关键约束：label 必须同时作为 aria-label 和默认 title；尺寸只能使用固定阶梯，disabled/hover 不得改变布局盒子。
  */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton({ label, children, size = 28, className = '', title, style, ...props }, ref) {
+  const dimension = size === 44 ? 'var(--mobile-touch)' : size
   return <button {...props} type={props.type ?? 'button'} aria-label={label} title={title ?? label}
     ref={ref}
-    className={`foundation-icon-button inline-flex shrink-0 cursor-pointer items-center justify-center rounded transition hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed ${className}`}
-    style={{ width: size, height: size, ...style }}>
+    className={`foundation-icon-button inline-flex shrink-0 cursor-pointer items-center justify-center rounded transition active:bg-[var(--hover-overlay)] hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed ${className}`}
+    style={{ width: dimension, height: dimension, ...style }}>
     {children}
   </button>
 })

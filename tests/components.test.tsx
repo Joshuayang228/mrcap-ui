@@ -28,6 +28,7 @@ import {
   Skeleton,
   Slider,
   Spinner,
+  Switch,
   Tag,
   TextField,
   ToastProvider,
@@ -217,6 +218,51 @@ describe('mrcap-ui 核心组件渲染与交互', () => {
     expect(screen.getByText('OpenMigo')).toBeTruthy()
     expect(screen.getByText('抽屉内容')).toBeTruthy()
   })
+
+  it('移动端字号变化时，热区和行高使用独立尺寸变量', () => {
+    render(
+      <>
+        <MobileTopBar title="偏好" onBack={vi.fn()} />
+        <ListGroup>
+          <ListCell title="播报" trailing={<Switch checked label="播报" onChange={vi.fn()} />} />
+          <ListCell title="提醒" subtitle="每天" />
+        </ListGroup>
+        <ActionButton size="xl">确认</ActionButton>
+      </>,
+    )
+    expect(screen.getByRole('button', { name: '返回' }).style.width).toBe('var(--mobile-touch)')
+    const row = screen.getByRole('switch').closest('[data-foundation="list-cell"]')
+    expect(row?.tagName).toBe('DIV')
+    expect(row?.className).toContain('min-h-[var(--mobile-row)]')
+    expect(screen.getByText('每天').closest('[data-foundation="list-cell"]')?.className)
+      .toContain('min-h-[var(--mobile-row-detail)]')
+    expect(screen.getByRole('button', { name: '确认' }).className).toContain('min-h-[var(--mobile-button)]')
+  })
+
+  it('菜单局限于预览区，取消与 Escape 不执行操作', () => {
+    const close = vi.fn()
+    const select = vi.fn()
+    const { container } = render(
+      <ActionSheet contained open onClose={close} actions={[{ id: 'share', label: '分享', onSelect: select }]} />,
+    )
+    expect(container.contains(screen.getByRole('dialog'))).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(close).toHaveBeenCalledTimes(2)
+    expect(select).not.toHaveBeenCalled()
+  })
+
+  it.each([['compact', 'max-h-[50%]'], ['half', 'h-[55%]'], ['tall', 'h-[82%]']] as const)(
+    '局部抽屉按容器高度计算 %s 档',
+    (detent, height) => {
+      const { container } = render(
+        <Drawer contained open side="bottom" detent={detent} title="场景" onClose={vi.fn()}>选项</Drawer>,
+      )
+      const panel = screen.getByRole('dialog')
+      expect(container.contains(panel)).toBe(true)
+      expect(panel.className).toContain(height)
+    },
+  )
 
   it('v0.4.0 移动端套件（MobileTopBar / BottomTabBar / ActionSheet / ListGroup & ListCell / FAB）正常交互', () => {
     const onBack = vi.fn()

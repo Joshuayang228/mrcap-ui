@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Drawer } from './Drawer'
+import { useEffect, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 export interface ActionSheetAction {
   id: string
@@ -18,11 +18,16 @@ export interface ActionSheetProps {
   description?: ReactNode
   actions: readonly ActionSheetAction[]
   cancelLabel?: string
+  /** 仅在父级 `relative` 容器内渲染，适合手机预览框等局部画布 */
+  contained?: boolean
 }
 
 /**
- * 移动端底部操作菜单（ActionSheet · 2.0）。
- * 基于 `Drawer side="bottom"`，自动处理安全区、48px 触控行高、危险红项与底部独立取消按钮。
+ * 移动端底部操作菜单（ActionSheet · 2.0 · iOS 悬浮双卡风格）。
+ *
+ * 背景：避免把 ActionSheet 套在大白 Drawer 壳里造成“壳套壳”的厚重感。
+ * 设计意图：底部直接浮出两张独立圆角白卡（上方操作组 + 标准组间隙 + 独立取消按钮），
+ *           默认纯文字居中、行间内缩分割线、危险项红字区分，自动避让底部安全区。
  */
 export function ActionSheet({
   open,
@@ -31,78 +36,111 @@ export function ActionSheet({
   description,
   actions,
   cancelLabel = '取消',
+  contained = false,
 }: ActionSheetProps) {
-  return (
-    <Drawer
-      open={open}
-      onClose={onClose}
-      side="bottom"
-      ariaLabel={typeof title === 'string' ? title : '操作菜单'}
-    >
-      <div className="space-y-3" data-foundation="action-sheet">
-        {(title || description) ? (
-          <div className="space-y-0.5 px-1 text-center">
-            {title ? (
-              <div className="text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                {title}
-              </div>
-            ) : null}
-            {description ? (
-              <div className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                {description}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open, onClose])
 
+  if (!open || (!contained && typeof document === 'undefined')) return null
+
+  const sheet = (
+    <div
+      className={`${contained ? 'absolute' : 'fixed'} inset-0 z-[var(--z-drawer)] flex items-end justify-center bg-black/35 px-2.5`}
+      style={{
+        paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom))',
+      }}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+      data-foundation="action-sheet-backdrop"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={typeof title === 'string' ? title : '操作菜单'}
+        data-foundation="action-sheet"
+        className="flex max-h-full w-full max-w-md flex-col gap-[var(--mobile-group-gap)]"
+      >
         <div
-          className="overflow-hidden rounded-[var(--radius-card)] border"
-          style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
+          className="min-h-0 overflow-y-auto overscroll-contain rounded-[var(--radius-card)] backdrop-blur-xl"
+          style={{ background: 'color-mix(in srgb, var(--card-bg) 94%, transparent)' }}
         >
-          {actions.map((action, idx) => (
-            <button
-              key={action.id}
-              type="button"
-              disabled={action.disabled}
-              onClick={() => {
-                if (action.disabled) return
-                onClose()
-                action.onSelect()
-              }}
-              className={`flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 px-4 py-3 text-center transition active:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45 ${
-                idx > 0 ? 'border-t' : ''
-              }`}
-              style={{
-                borderColor: 'var(--border-subtle)',
-                color: action.tone === 'danger' ? 'var(--danger)' : 'var(--text-primary)',
-              }}
-            >
-              {action.icon ? <span className="flex shrink-0" aria-hidden="true">{action.icon}</span> : null}
-              <span className="min-w-0">
-                <span className="block text-[14px] font-medium">{action.label}</span>
-                {action.description ? (
-                  <span className="block text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-                    {action.description}
-                  </span>
+          {(title || description) ? (
+            <div className="space-y-1 px-[var(--mobile-inset)] py-3.5 text-center">
+              {title ? (
+                <div className="text-[length:var(--type-caption)] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                  {title}
+                </div>
+              ) : null}
+              {description ? (
+                <div className="text-[length:var(--type-meta)] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  {description}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {actions.map((action, idx) => {
+            const showDivider = idx > 0 || Boolean(title || description)
+            return (
+              <button
+                key={action.id}
+                type="button"
+                disabled={action.disabled}
+                onClick={() => {
+                  if (action.disabled) return
+                  onClose()
+                  action.onSelect()
+                }}
+                className="relative flex min-h-[var(--mobile-action)] w-full cursor-pointer items-center justify-center gap-2 px-[var(--mobile-inset)] py-3 text-center transition hover:bg-[var(--hover-overlay)] active:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45"
+                style={{
+                  color: action.tone === 'danger' ? 'var(--danger)' : 'var(--text-primary)',
+                }}
+              >
+                {showDivider ? (
+                  <span
+                    className="pointer-events-none absolute top-0 right-0 left-0 h-[0.5px]"
+                    style={{ background: 'color-mix(in srgb, var(--border-color) 55%, transparent)' }}
+                    aria-hidden="true"
+                  />
                 ) : null}
-              </span>
-            </button>
-          ))}
+                {action.icon ? <span className="flex shrink-0" aria-hidden="true">{action.icon}</span> : null}
+                <span className="min-w-0 break-words">
+                  <span className="block text-[length:var(--type-title)] font-normal leading-[1.5]">{action.label}</span>
+                  {action.description ? (
+                    <span className="mt-[var(--mobile-text-gap)] block text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
+                      {action.description}
+                    </span>
+                  ) : null}
+                </span>
+              </button>
+            )
+          })}
         </div>
 
         <button
           type="button"
           onClick={onClose}
-          className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-[var(--radius-card)] border text-[14px] font-medium transition active:bg-[var(--hover-overlay)]"
+          className="flex min-h-[var(--mobile-action)] w-full cursor-pointer items-center shrink-0 justify-center rounded-[var(--radius-card)] text-[length:var(--type-title)] font-semibold transition hover:bg-[var(--hover-overlay)] active:bg-[var(--hover-overlay)]"
           style={{
-            borderColor: 'var(--border-subtle)',
             background: 'var(--card-bg)',
-            color: 'var(--text-secondary)',
+            color: 'var(--text-primary)',
           }}
         >
           {cancelLabel}
         </button>
       </div>
-    </Drawer>
+    </div>
   )
+
+  return contained ? sheet : createPortal(sheet, document.body)
 }

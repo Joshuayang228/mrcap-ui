@@ -39,21 +39,21 @@ export function MobileTopBar({
         borderColor: bordered ? 'var(--border-subtle)' : undefined,
       }}
     >
-      <div className="grid h-[52px] grid-cols-[minmax(44px,auto)_1fr_minmax(44px,auto)] items-center gap-2 px-2.5">
+      <div className="grid min-h-[var(--mobile-top)] grid-cols-[minmax(var(--mobile-touch),auto)_1fr_minmax(var(--mobile-touch),auto)] items-center gap-2 px-2.5">
         <div className="flex items-center justify-start">
           {leading ??
             (onBack ? (
-              <IconButton label={backLabel} size={40} onClick={onBack}>
+              <IconButton label={backLabel} size={44} onClick={onBack}>
                 <ChevronLeft size={20} />
               </IconButton>
             ) : null)}
         </div>
         <div className="min-w-0 text-center">
-          <div className="truncate text-[15px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+          <div className="truncate text-[length:var(--type-title)] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
             {title}
           </div>
           {subtitle ? (
-            <div className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            <div className="truncate text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
               {subtitle}
             </div>
           ) : null}

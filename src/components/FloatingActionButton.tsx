@@ -35,13 +35,13 @@ export function FloatingActionButton({
       disabled={disabled}
       onClick={onClick}
       data-foundation="fab"
-      className={`${fixed ? 'fixed' : 'absolute'} right-5 z-[var(--z-floating)] inline-flex h-[52px] cursor-pointer items-center justify-center gap-2 rounded-full shadow-lg transition hover:brightness-95 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 ${
-        extendedLabel ? 'px-5' : 'w-[52px]'
+      className={`${fixed ? 'fixed' : 'absolute'} right-5 z-[var(--z-floating)] inline-flex min-h-[var(--mobile-fab)] cursor-pointer items-center justify-center gap-2 rounded-full shadow-lg transition hover:brightness-95 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 ${
+        extendedLabel ? 'px-5' : 'w-[var(--mobile-fab)]'
       } ${className}`.trim()}
       style={{
         bottom: aboveTabBar
-          ? 'calc(4.75rem + env(safe-area-inset-bottom))'
-          : 'calc(1.25rem + env(safe-area-inset-bottom))',
+          ? 'calc(var(--mobile-tabs) + 20px + env(safe-area-inset-bottom))'
+          : 'calc(20px + env(safe-area-inset-bottom))',
         background: 'var(--accent-emphasis)',
         color: 'var(--bg-primary)',
       }}
@@ -49,7 +49,7 @@ export function FloatingActionButton({
       <span className="flex shrink-0" aria-hidden="true">
         {icon}
       </span>
-      {extendedLabel ? <span className="text-[13.5px] font-medium whitespace-nowrap">{extendedLabel}</span> : null}
+      {extendedLabel ? <span className="text-[length:var(--type-control)] font-medium whitespace-nowrap">{extendedLabel}</span> : null}
     </button>
   )
 }

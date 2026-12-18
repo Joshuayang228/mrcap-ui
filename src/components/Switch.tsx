@@ -64,11 +64,11 @@ export function Switch({
       disabled={disabled}
       data-testid={testId}
       onClick={() => onChange(!checked)}
-      className={`!min-h-0 border-0 ${showLabel ? 'gap-2' : ''} ${className}`}
-      style={{ borderColor: 'transparent', color: 'var(--text-secondary)' }}
+      className={`border-0 active:bg-[var(--hover-overlay)] ${showLabel ? 'gap-2' : ''} ${className}`}
+      style={{ minHeight: 'var(--switch-touch, 0px)', minWidth: 'var(--switch-touch, 0px)', borderColor: 'transparent', color: 'var(--text-secondary)' }}
     >
       <SwitchTrack checked={checked} size={size} />
-      {showLabel && <span className="text-[12px]">{label}</span>}
+      {showLabel && <span className="text-[length:var(--type-caption)]">{label}</span>}
     </ActionButton>
   )
 }

@@ -2,6 +2,20 @@
 @source "./dist";
 
 :root {
+  /* 根字号会随用户偏好变化，热区用 CSS px 保底，文字允许撑高容器。 */
+  --mobile-touch: 44px;
+  --mobile-row: 48px;
+  --mobile-row-detail: 64px;
+  --mobile-button: 48px;
+  --mobile-top: 52px;
+  --mobile-tabs: 56px;
+  --mobile-fab: 52px;
+  --mobile-action: 54px;
+  --mobile-inset: 16px;
+  --mobile-section-gap: 24px;
+  --mobile-text-gap: 4px;
+  --mobile-group-gap: 8px;
+
   /* 圆角 / 动效 / 字体（全主题共享） */
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -106,6 +120,10 @@ html[data-font-scale="lg"] {
 .foundation-button,
 .foundation-icon-button {
   border-radius: var(--radius-control);
+}
+/* 列表内只有开关负责切换。增大按钮命中区，避免放大轨道或嵌套按钮。 */
+[data-foundation="list-cell"] [role="switch"] {
+  --switch-touch: var(--mobile-touch);
 }
 .foundation-action-button:focus,
 .foundation-button:focus {

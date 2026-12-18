@@ -3,7 +3,7 @@ import react__default, { ButtonHTMLAttributes, ReactNode, InputHTMLAttributes, C
 
 type ActionButtonTone = 'accent' | 'neutral' | 'danger';
 type ActionButtonVariant = 'default' | 'plain' | 'solid';
-type ActionButtonSize = 'sm' | 'md' | 'lg';
+type ActionButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     children: ReactNode;
     tone?: ActionButtonTone;
@@ -39,12 +39,17 @@ interface ActionSheetProps {
     description?: ReactNode;
     actions: readonly ActionSheetAction[];
     cancelLabel?: string;
+    /** 仅在父级 `relative` 容器内渲染，适合手机预览框等局部画布 */
+    contained?: boolean;
 }
 /**
- * 移动端底部操作菜单（ActionSheet · 2.0）。
- * 基于 `Drawer side="bottom"`，自动处理安全区、48px 触控行高、危险红项与底部独立取消按钮。
+ * 移动端底部操作菜单（ActionSheet · 2.0 · iOS 悬浮双卡风格）。
+ *
+ * 背景：避免把 ActionSheet 套在大白 Drawer 壳里造成“壳套壳”的厚重感。
+ * 设计意图：底部直接浮出两张独立圆角白卡（上方操作组 + 标准组间隙 + 独立取消按钮），
+ *           默认纯文字居中、行间内缩分割线、危险项红字区分，自动避让底部安全区。
  */
-declare function ActionSheet({ open, onClose, title, description, actions, cancelLabel, }: ActionSheetProps): react.JSX.Element;
+declare function ActionSheet({ open, onClose, title, description, actions, cancelLabel, contained, }: ActionSheetProps): react.JSX.Element | null;
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 type AvatarStatus = 'online' | 'busy' | 'offline';
@@ -326,15 +331,21 @@ interface DividerProps {
 declare function Divider({ orientation, label, className, }: DividerProps): react.JSX.Element;
 
 type DrawerSide = 'right' | 'left' | 'bottom';
+/** 底部抽屉（BottomSheet）标准三档层高：compact（贴合内容，上限 50%）/ half（半屏 55%）/ tall（大半屏 82%） */
+type DrawerDetent = 'compact' | 'half' | 'tall';
 interface DrawerProps {
     open: boolean;
     onClose: () => void;
     side?: DrawerSide;
+    /** 仅 `side="bottom"` 生效的层高档位，默认 `half`（55% 黄金半屏） */
+    detent?: DrawerDetent;
     title?: ReactNode;
     description?: ReactNode;
     footer?: ReactNode;
     closeOnBackdrop?: boolean;
     closeOnEscape?: boolean;
+    /** 仅在父级 `relative` 容器内渲染（不 Portal 到 body），适合分栏面板与手机预览框 */
+    contained?: boolean;
     widthClassName?: string;
     ariaLabel?: string;
     children: ReactNode;
@@ -344,9 +355,9 @@ interface DrawerProps {
  *
  * 背景：桌面端侧滑详情与移动端底部操作面板共用同一模态遮罩与安全区机制。
  * 设计意图：通过 `side="right" | "left" | "bottom"` 一套原语覆盖三端场景，挂载于 `--z-drawer`，
- *           自动避让 `env(safe-area-inset-top / bottom)`。
+ *           底部形态通过 `detent`（compact / half / tall）固化标准层高，避免内容少时缩成生硬短条。
  */
-declare function Drawer({ open, onClose, side, title, description, footer, closeOnBackdrop, closeOnEscape, widthClassName, ariaLabel, children, }: DrawerProps): react.ReactPortal | null;
+declare function Drawer({ open, onClose, side, detent, title, description, footer, closeOnBackdrop, closeOnEscape, contained, widthClassName, ariaLabel, children, }: DrawerProps): react.JSX.Element | null;
 
 interface EmptyStateProps {
     title: string;
@@ -451,7 +462,7 @@ declare function FormField({ label, htmlFor, required, hint, error, actions, chi
 interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> {
     label: string;
     children: ReactNode;
-    size?: 24 | 28 | 32 | 40;
+    size?: 24 | 28 | 32 | 40 | 44;
 }
 /**
  * 背景：工作区的低频操作在 hover 时会显示或强化图标，若按钮尺寸由内容决定会推动标签和正文。
@@ -524,6 +535,8 @@ interface ListCellProps {
     title: ReactNode;
     subtitle?: ReactNode;
     icon?: ReactNode;
+    /** 左侧图标样式：默认 `plain` 裸图标无底色，按需传 `tinted` 显示浅底圆角块 */
+    iconVariant?: 'plain' | 'tinted';
     value?: ReactNode;
     trailing?: ReactNode;
     showArrow?: boolean;
@@ -534,9 +547,9 @@ interface ListCellProps {
 }
 /**
  * 移动端标准列表行（ListCell · 2.0）。
- * 最小 48px 触控高度，支持左图标、主副文案、右侧值/控件与右箭头，点击态平滑反馈。
+ * 最小 48px 触控高度，支持左图标（默认裸图标无底色）、主副文案、右侧值/控件与右箭头，点击态平滑反馈。
  */
-declare function ListCell({ title, subtitle, icon, value, trailing, showArrow, onClick, disabled, tone, className, }: ListCellProps): react.JSX.Element;
+declare function ListCell({ title, subtitle, icon, iconVariant, value, trailing, showArrow, onClick, disabled, tone, className, }: ListCellProps): react.JSX.Element;
 
 interface MediaGalleryCardProps {
     as?: 'article' | 'button';
@@ -1432,4 +1445,4 @@ declare const FOUNDATION_GROUPS: readonly FoundationGroupDefinition[];
 declare const MRCAP_UI_COMPONENTS: readonly FoundationComponentRecord[];
 declare function getComponentsByGroup(groupId: FoundationGroupId): readonly FoundationComponentRecord[];
 
-export { ActionButton, type ActionButtonProps, type ActionButtonSize, type ActionButtonTone, type ActionButtonVariant, ActionSheet, type ActionSheetAction, type ActionSheetProps, type AnchorRectLike, Avatar, type AvatarProps, type AvatarSize, type AvatarStatus, Badge, type BadgeProps, type BadgeTone, BottomTabBar, type BottomTabBarProps, type BottomTabItem, Button, type ButtonProps, type ButtonTone, CONTENT_LAYOUT, type CalendarCell, CheckboxField, type CheckboxFieldProps, Combobox, type ComboboxOption, type ComboboxProps, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmDialog, type ConfirmDialogProps, type ConfirmDialogTone, ConfirmPanel, ContextMenu, type ContextMenuProps, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, type DataTableColumn, type DataTableProps, DateField, type DateFieldProps, type DesignThemeAsset, type DesignTokenGroup, DetailHeader, type DetailHeaderProps, Disclosure, type DisclosureProps, Divider, type DividerProps, Drawer, type DrawerProps, type DrawerSide, DropdownMenu, type DropdownMenuItem, type DropdownMenuProps, EmptyState, ErrorBoundary, type ErrorBoundaryProps, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FloatingActionButton, type FloatingActionButtonProps, FloatingMenuItem, type FontScaleAsset, type FontScaleId, FormField, type FormFieldProps, type FoundationComponentRecord, type FoundationGroupDefinition, type FoundationGroupId, IconButton, ImagePreviewImage, ImageViewer, type ImageViewerItem, InlineNotice, type InlineNoticeTone, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, type LayoutDensityId, type LayoutProfileId, ListCell, type ListCellProps, ListGroup, type ListGroupProps, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, type MediaFramePreset, MediaGalleryCard, type MediaGalleryCardProps, MediaSceneBanner, type MediaSceneBannerProps, MetricStrip, type MetricStripItem, type MetricStripProps, type MetricStripTone, type MetricStripVariant, MobileTopBar, type MobileTopBarProps, ModalShell, PageHeader, type PageHeaderProps, type ParsedIsoDate, type PopoverPlacement, PopoverSurface, Progress, type ProgressProps, type ProgressTone, RadioGroup, type RadioGroupOption, type RadioGroupProps, ResizeHandle, type ResizeHandleProps, RootErrorBoundary, SPACING, ScrollArea, type ScrollAreaProps, SegmentedControl, type SegmentedControlItem, SelectField, Skeleton, type SkeletonProps, type SkeletonVariant, Slider, type SliderProps, Spinner, type SpinnerProps, type SpinnerSize, SurfaceCard, type SurfaceCardPadding, type SurfaceCardProps, type SurfaceTheme, Switch, SwitchTrack, TabStrip, type TabStripItem, Tag, type TagProps, type TagTone, TextField, type TextFieldAppearance, type TextFieldProps, type ThemeId, TimeSelect, type TimeSelectProps, ToastBubble, type ToastItem, type ToastOptions, ToastPreview, type ToastPreviewItem, ToastProvider, type ToastType, Tooltip, type ViewportPreferredSide, type ViewportSafePositionOptions, WorkspaceSubtoolbar, type WorkspaceSubtoolbarAnnotateAction, type WorkspaceSubtoolbarCopyAction, type WorkspaceSubtoolbarProps, type WorkspaceSubtoolbarSaveAction, WorkspaceToolMenu, type WorkspaceToolMenuItem, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };
+export { ActionButton, type ActionButtonProps, type ActionButtonSize, type ActionButtonTone, type ActionButtonVariant, ActionSheet, type ActionSheetAction, type ActionSheetProps, type AnchorRectLike, Avatar, type AvatarProps, type AvatarSize, type AvatarStatus, Badge, type BadgeProps, type BadgeTone, BottomTabBar, type BottomTabBarProps, type BottomTabItem, Button, type ButtonProps, type ButtonTone, CONTENT_LAYOUT, type CalendarCell, CheckboxField, type CheckboxFieldProps, Combobox, type ComboboxOption, type ComboboxProps, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmDialog, type ConfirmDialogProps, type ConfirmDialogTone, ConfirmPanel, ContextMenu, type ContextMenuProps, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, type DataTableColumn, type DataTableProps, DateField, type DateFieldProps, type DesignThemeAsset, type DesignTokenGroup, DetailHeader, type DetailHeaderProps, Disclosure, type DisclosureProps, Divider, type DividerProps, Drawer, type DrawerDetent, type DrawerProps, type DrawerSide, DropdownMenu, type DropdownMenuItem, type DropdownMenuProps, EmptyState, ErrorBoundary, type ErrorBoundaryProps, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FloatingActionButton, type FloatingActionButtonProps, FloatingMenuItem, type FontScaleAsset, type FontScaleId, FormField, type FormFieldProps, type FoundationComponentRecord, type FoundationGroupDefinition, type FoundationGroupId, IconButton, ImagePreviewImage, ImageViewer, type ImageViewerItem, InlineNotice, type InlineNoticeTone, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, type LayoutDensityId, type LayoutProfileId, ListCell, type ListCellProps, ListGroup, type ListGroupProps, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, type MediaFramePreset, MediaGalleryCard, type MediaGalleryCardProps, MediaSceneBanner, type MediaSceneBannerProps, MetricStrip, type MetricStripItem, type MetricStripProps, type MetricStripTone, type MetricStripVariant, MobileTopBar, type MobileTopBarProps, ModalShell, PageHeader, type PageHeaderProps, type ParsedIsoDate, type PopoverPlacement, PopoverSurface, Progress, type ProgressProps, type ProgressTone, RadioGroup, type RadioGroupOption, type RadioGroupProps, ResizeHandle, type ResizeHandleProps, RootErrorBoundary, SPACING, ScrollArea, type ScrollAreaProps, SegmentedControl, type SegmentedControlItem, SelectField, Skeleton, type SkeletonProps, type SkeletonVariant, Slider, type SliderProps, Spinner, type SpinnerProps, type SpinnerSize, SurfaceCard, type SurfaceCardPadding, type SurfaceCardProps, type SurfaceTheme, Switch, SwitchTrack, TabStrip, type TabStripItem, Tag, type TagProps, type TagTone, TextField, type TextFieldAppearance, type TextFieldProps, type ThemeId, TimeSelect, type TimeSelectProps, ToastBubble, type ToastItem, type ToastOptions, ToastPreview, type ToastPreviewItem, ToastProvider, type ToastType, Tooltip, type ViewportPreferredSide, type ViewportSafePositionOptions, WorkspaceSubtoolbar, type WorkspaceSubtoolbarAnnotateAction, type WorkspaceSubtoolbarCopyAction, type WorkspaceSubtoolbarProps, type WorkspaceSubtoolbarSaveAction, WorkspaceToolMenu, type WorkspaceToolMenuItem, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };

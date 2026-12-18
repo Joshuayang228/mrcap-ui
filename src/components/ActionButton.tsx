@@ -2,7 +2,7 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 
 export type ActionButtonTone = 'accent' | 'neutral' | 'danger'
 export type ActionButtonVariant = 'default' | 'plain' | 'solid'
-export type ActionButtonSize = 'sm' | 'md' | 'lg'
+export type ActionButtonSize = 'sm' | 'md' | 'lg' | 'xl'
 
 export interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode
@@ -15,9 +15,10 @@ export interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const SIZE_CLASSES: Record<ActionButtonSize, { height: string; pad: string; text: string }> = {
-  sm: { height: 'min-h-7', pad: 'px-2.5', text: 'text-[11.5px]' },
+  sm: { height: 'min-h-7', pad: 'px-2.5', text: 'text-[length:var(--type-meta)]' },
   md: { height: 'min-h-8', pad: 'px-3.5', text: 'text-[length:var(--type-control)]' },
   lg: { height: 'min-h-9', pad: 'px-4', text: 'text-[length:var(--type-body)]' },
+  xl: { height: 'min-h-[var(--mobile-button)] min-w-[var(--mobile-touch)]', pad: 'px-5', text: 'text-[length:var(--type-title)]' },
 }
 
 /**

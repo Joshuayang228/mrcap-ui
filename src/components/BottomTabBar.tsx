@@ -42,7 +42,7 @@ export function BottomTabBar({
       }}
     >
       <div
-        className="grid h-14 items-stretch"
+        className="grid min-h-[var(--mobile-tabs)] items-stretch"
         style={{ gridTemplateColumns: `repeat(${Math.max(1, items.length)}, minmax(0, 1fr))` }}
       >
         {items.map((item) => {
@@ -54,7 +54,7 @@ export function BottomTabBar({
               disabled={item.disabled}
               aria-current={active ? 'page' : undefined}
               onClick={() => !item.disabled && onSelect(item.id)}
-              className="relative flex cursor-pointer flex-col items-center justify-center gap-0.5 px-1 transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+              className="relative flex min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 px-1 transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
               style={{ color: active ? 'var(--accent-fg)' : 'var(--text-muted)' }}
             >
               <span className="relative flex h-6 w-6 items-center justify-center" aria-hidden="true">
@@ -66,14 +66,14 @@ export function BottomTabBar({
                   />
                 ) : typeof item.badge === 'number' && item.badge > 0 ? (
                   <span
-                    className="absolute -top-1 -right-2.5 flex min-w-4 items-center justify-center rounded-full px-1 text-[9.5px] font-semibold leading-4 text-white"
+                    className="absolute -top-1 -right-2.5 flex min-w-4 items-center justify-center rounded-full px-1 text-[length:var(--type-meta)] font-semibold leading-4 text-white"
                     style={{ background: 'var(--danger)' }}
                   >
                     {item.badge > 99 ? '99+' : item.badge}
                   </span>
                 ) : null}
               </span>
-              <span className={`truncate text-[10.5px] leading-tight ${active ? 'font-semibold' : 'font-normal'}`}>
+              <span className={`max-w-full truncate text-[length:var(--type-meta)] leading-tight ${active ? 'font-semibold' : 'font-normal'}`}>
                 {item.label}
               </span>
             </button>

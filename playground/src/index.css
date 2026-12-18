@@ -114,3 +114,29 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+.mobile-lab {
+  display: grid;
+  gap: 32px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.mobile-lab > section {
+  --switch-touch: var(--mobile-touch);
+}
+.mobile-preview {
+  outline: 4px solid var(--border-color);
+}
+.mobile-preview[data-inspect="true"] button {
+  outline: 1px dashed var(--accent);
+  outline-offset: -1px;
+  box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.mobile-lab > section button {
+  min-height: var(--mobile-touch);
+}
+@media (min-width: 960px) {
+  .mobile-lab {
+    grid-template-columns: minmax(0, 1fr) 390px;
+  }
+}
