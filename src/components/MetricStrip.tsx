@@ -76,18 +76,18 @@ export function MetricStrip({
     >
       {items.map((item) => (
         <div key={item.label} className="min-w-0" title={item.title}>
-          <div className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
+          <div className="truncate text-[length:var(--type-caption)]" style={{ color: 'var(--text-muted)' }}>
             {item.label}
           </div>
           <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
             <span
-              className="max-w-full truncate text-[15px] font-semibold tracking-tight tabular-nums"
+              className="max-w-full truncate text-[length:var(--type-title)] font-semibold tracking-tight tabular-nums"
               style={{ color: VALUE_TONE_COLOR[item.tone ?? 'default'] }}
             >
               {item.value}
             </span>
             {item.subValue && (
-              <span className="text-[12px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[length:var(--type-caption)] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                 {item.subValue}
               </span>
             )}

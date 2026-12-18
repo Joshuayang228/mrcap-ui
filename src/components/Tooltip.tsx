@@ -12,7 +12,7 @@ interface KbdProps {
 export function Kbd({ children, className = '' }: KbdProps) {
   return (
     <kbd
-      className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${className}`}
+      className={`rounded px-1.5 py-0.5 font-mono text-[length:var(--type-meta)] ${className}`}
       style={{ background: 'var(--bg-secondary)', color: 'var(--text-secondary)' }}
     >
       {children}
@@ -74,7 +74,7 @@ export function Tooltip({
       {!disabled && (
         <div
           role="tooltip"
-          className={`pointer-events-none absolute z-[var(--z-popover)] hidden items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] border px-2 py-1 text-[11px] font-medium shadow-md backdrop-blur-md group-hover/tooltip:inline-flex group-focus-within/tooltip:inline-flex ${posClass}`}
+          className={`pointer-events-none absolute z-[var(--z-popover)] hidden items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] border px-2 py-1 text-[length:var(--type-meta)] font-medium shadow-md backdrop-blur-md group-hover/tooltip:inline-flex group-focus-within/tooltip:inline-flex ${posClass}`}
           style={{
             borderColor: 'var(--border-color)',
             background: 'color-mix(in srgb, var(--dropdown-bg, var(--card-bg)) 96%, transparent)',

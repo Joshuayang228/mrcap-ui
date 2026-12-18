@@ -167,7 +167,7 @@ export function WorkspaceSubtoolbar({
       <div
         data-foundation="workspace-subtoolbar"
         data-testid={testId}
-        className={`workspace-subtoolbar relative z-[var(--z-sticky)] flex shrink-0 select-none items-center gap-2 px-4 text-[11px] ${className}`.trim()}
+        className={`workspace-subtoolbar relative z-[var(--z-sticky)] flex shrink-0 select-none items-center gap-2 px-4 text-[length:var(--type-meta)] ${className}`.trim()}
       >
         {children}
       </div>
@@ -179,7 +179,7 @@ export function WorkspaceSubtoolbar({
       <div
         data-foundation="workspace-subtoolbar"
         data-testid={testId}
-        className={`workspace-subtoolbar relative z-[var(--z-sticky)] grid shrink-0 select-none grid-cols-3 items-center gap-2 px-4 text-[11px] ${className}`.trim()}
+        className={`workspace-subtoolbar relative z-[var(--z-sticky)] grid shrink-0 select-none grid-cols-3 items-center gap-2 px-4 text-[length:var(--type-meta)] ${className}`.trim()}
       >
         <div className="flex min-w-0 items-center justify-start gap-2">{leadingNode}</div>
         <div className="flex items-center justify-center gap-1">{center}</div>
@@ -192,7 +192,7 @@ export function WorkspaceSubtoolbar({
     <div
       data-foundation="workspace-subtoolbar"
       data-testid={testId}
-      className={`workspace-subtoolbar relative z-[var(--z-sticky)] flex shrink-0 select-none items-center justify-between gap-2 px-4 text-[11px] ${className}`.trim()}
+      className={`workspace-subtoolbar relative z-[var(--z-sticky)] flex shrink-0 select-none items-center justify-between gap-2 px-4 text-[length:var(--type-meta)] ${className}`.trim()}
     >
       <div className="flex min-w-0 items-center gap-2">{leadingNode}</div>
       {trailingNode != null && <div className="flex shrink-0 items-center gap-1.5">{trailingNode}</div>}

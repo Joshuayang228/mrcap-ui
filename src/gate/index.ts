@@ -93,7 +93,7 @@ function hasAttr(
 }
 
 /**
- * 对消费项目的 React/TSX 组件源码执行 18 条零误报 TypeScript AST 防退化门禁。
+ * 对消费项目的 React/TSX 组件源码执行 18 条 TypeScript AST 防退化门禁。
  *
  * 背景：仅靠提示词无法保证 100% 遵守，确定性工程与视觉红线必须由 AST 门禁自动拦截。
  * 设计意图：返回纯数据结构 `MrcapGateViolation[]`，不绑定测试框架；移动端项目可传 `mobile: true` 启用无 hover 检查。
@@ -106,7 +106,11 @@ export function auditMrcapUi(options: MrcapGateOptions): MrcapGateViolation[] {
   const disabled = new Set(options.disabledRules ?? [])
   const violations: MrcapGateViolation[] = []
 
+  if (!existsSync(srcRoot) || !statSync(srcRoot).isDirectory()) {
+    throw new Error('门禁扫描目录无效 ' + srcRoot)
+  }
   const files = collectTsxFiles(srcRoot, excludes)
+  if (!files.length) throw new Error('门禁未找到可检查的 TSX 文件 ' + srcRoot)
 
   for (const file of files) {
     const source = readFileSync(file, 'utf8')
@@ -276,16 +280,15 @@ export function auditMrcapUi(options: MrcapGateOptions): MrcapGateViolation[] {
   // 10. 检查宿主 CSS 禁止与 scrollbar-width: thin 冲突
   if (options.cssPath && !disabled.has('scrollbar-width-thin')) {
     const cssFull = resolve(cwd, options.cssPath)
-    if (existsSync(cssFull)) {
-      const css = readFileSync(cssFull, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-      if (/scrollbar-width\s*:\s*thin/i.test(css)) {
-        violations.push({
-          rule: 'scrollbar-width-thin',
-          file: relative(cwd, cssFull).replaceAll('\\', '/'),
-          line: 1,
-          message: '禁止写入 scrollbar-width: thin（Chromium 121+ 会忽略全局 ::-webkit-scrollbar 隐形细滚动条）',
-        })
-      }
+    if (!existsSync(cssFull)) throw new Error('门禁 CSS 文件不存在 ' + cssFull)
+    const css = readFileSync(cssFull, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    if (/scrollbar-width\s*:\s*thin/i.test(css)) {
+      violations.push({
+        rule: 'scrollbar-width-thin',
+        file: relative(cwd, cssFull).replaceAll('\\', '/'),
+        line: 1,
+        message: '禁止写入 scrollbar-width: thin（Chromium 121+ 会忽略全局 ::-webkit-scrollbar 隐形细滚动条）',
+      })
     }
   }
 

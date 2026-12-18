@@ -20,7 +20,7 @@ interface MrcapGateOptions {
     cwd?: string;
 }
 /**
- * 对消费项目的 React/TSX 组件源码执行 18 条零误报 TypeScript AST 防退化门禁。
+ * 对消费项目的 React/TSX 组件源码执行 18 条 TypeScript AST 防退化门禁。
  *
  * 背景：仅靠提示词无法保证 100% 遵守，确定性工程与视觉红线必须由 AST 门禁自动拦截。
  * 设计意图：返回纯数据结构 `MrcapGateViolation[]`，不绑定测试框架；移动端项目可传 `mobile: true` 启用无 hover 检查。

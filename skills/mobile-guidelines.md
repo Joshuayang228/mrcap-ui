@@ -16,6 +16,8 @@
 
 ### 尺寸与排版
 
+视口宽度至多 639px 或主指针为粗指针时，输入框、选择器、分段控件、普通操作按钮和独立开关等使用触控下限。文本输入字号至少 16px。自定义图标按钮仍需传入 44px 尺寸，独立无标签复选框应由可点击的 label 扩大热区。
+
 以包根目录 `styles.css` 的 `--mobile-*` 为准。热区下限独立于根字号，使用 min-height 允许文案撑高。安全区额外计算。
 
 | 场景 | 变量后缀 | 默认 CSS px |
@@ -40,7 +42,7 @@
   - 顶栏使用 `MobileTopBar`（内置 `paddingTop: env(safe-area-inset-top)`）；
   - 底栏使用 `BottomTabBar`、悬浮按钮使用 `FloatingActionButton`、浮层使用 `ModalShell` / `Drawer` / `ToastProvider`（均已内置 `env(safe-area-inset-bottom)`）。
 - **底部留白防遮挡**：页面有 `BottomTabBar` 或 `FloatingActionButton` 时，滚动内容区底部预留至少 `pb-20` 缓冲，防止最后一条列表被底栏压住。
-- **输入框防 iOS 自动放大**：手机端输入框字号不小于 `14px`–`16px`，避免 iOS Safari / WebView 聚焦时强制放大页面。
+- **输入框防 iOS 自动放大**：手机端输入框字号不小于 `16px`，避免 iOS Safari / WebView 聚焦时强制放大页面。
 
 ## 4. 单列阅读与信息降噪
 

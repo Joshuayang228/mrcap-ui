@@ -1,4 +1,4 @@
-import { readFileSync, existsSync, readdirSync, statSync } from 'fs';
+import { existsSync, statSync, readFileSync, readdirSync } from 'fs';
 import { resolve, relative, join } from 'path';
 import ts from 'typescript';
 
@@ -43,7 +43,11 @@ function auditMrcapUi(options) {
   const excludes = options.excludePathSegments ?? DEFAULT_EXCLUDES;
   const disabled = new Set(options.disabledRules ?? []);
   const violations = [];
+  if (!existsSync(srcRoot) || !statSync(srcRoot).isDirectory()) {
+    throw new Error("\u95E8\u7981\u626B\u63CF\u76EE\u5F55\u65E0\u6548 " + srcRoot);
+  }
   const files = collectTsxFiles(srcRoot, excludes);
+  if (!files.length) throw new Error("\u95E8\u7981\u672A\u627E\u5230\u53EF\u68C0\u67E5\u7684 TSX \u6587\u4EF6 " + srcRoot);
   for (const file of files) {
     const source = readFileSync(file, "utf8");
     const rel = relative(cwd, file).replaceAll("\\", "/");
@@ -168,16 +172,15 @@ function auditMrcapUi(options) {
   }
   if (options.cssPath && !disabled.has("scrollbar-width-thin")) {
     const cssFull = resolve(cwd, options.cssPath);
-    if (existsSync(cssFull)) {
-      const css = readFileSync(cssFull, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-      if (/scrollbar-width\s*:\s*thin/i.test(css)) {
-        violations.push({
-          rule: "scrollbar-width-thin",
-          file: relative(cwd, cssFull).replaceAll("\\", "/"),
-          line: 1,
-          message: "\u7981\u6B62\u5199\u5165 scrollbar-width: thin\uFF08Chromium 121+ \u4F1A\u5FFD\u7565\u5168\u5C40 ::-webkit-scrollbar \u9690\u5F62\u7EC6\u6EDA\u52A8\u6761\uFF09"
-        });
-      }
+    if (!existsSync(cssFull)) throw new Error("\u95E8\u7981 CSS \u6587\u4EF6\u4E0D\u5B58\u5728 " + cssFull);
+    const css = readFileSync(cssFull, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    if (/scrollbar-width\s*:\s*thin/i.test(css)) {
+      violations.push({
+        rule: "scrollbar-width-thin",
+        file: relative(cwd, cssFull).replaceAll("\\", "/"),
+        line: 1,
+        message: "\u7981\u6B62\u5199\u5165 scrollbar-width: thin\uFF08Chromium 121+ \u4F1A\u5FFD\u7565\u5168\u5C40 ::-webkit-scrollbar \u9690\u5F62\u7EC6\u6EDA\u52A8\u6761\uFF09"
+      });
     }
   }
   return violations;

@@ -16,7 +16,7 @@ export function ErrorState({ title, description, action, className = '' }: Error
   return <section className={`flex min-h-28 flex-col items-center justify-center rounded-xl border px-6 py-8 text-center ${className}`}
     style={{ borderColor: 'color-mix(in srgb, var(--danger) 35%, var(--border-color))', background: 'var(--bg-secondary)' }}>
     <p className="text-sm font-medium" style={{ color: 'var(--danger)' }}>{title}</p>
-    <p role="alert" className="mt-1 max-w-xl whitespace-pre-wrap break-words text-[12px] leading-5" style={{ color: 'var(--text-secondary)' }}>{description}</p>
+    <p role="alert" className="mt-1 max-w-xl whitespace-pre-wrap break-words text-[length:var(--type-caption)] leading-5" style={{ color: 'var(--text-secondary)' }}>{description}</p>
     <div className="mt-4 flex min-h-7 items-center justify-center gap-2">{action}</div>
   </section>
 }

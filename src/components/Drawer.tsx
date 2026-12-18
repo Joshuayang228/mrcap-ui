@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react'
+import { OverlayParent, useOverlay } from '../shared/overlay'
+import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { IconButton } from './IconButton'
@@ -47,17 +48,7 @@ export function Drawer({
   ariaLabel,
   children,
 }: DrawerProps) {
-  useEffect(() => {
-    if (!open || !closeOnEscape) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, closeOnEscape, onClose])
+  const { layer, ref, raised } = useOverlay(open, closeOnEscape ? onClose : undefined, true, contained)
 
   if (!open || (!contained && typeof document === 'undefined')) return null
 
@@ -82,74 +73,76 @@ export function Drawer({
 
   const panelShapeClass = isBottom
     ? `${contained ? 'w-full' : 'w-full max-w-2xl'} ${bottomHeightClass} rounded-t-[var(--radius-overlay)] border-t`
-    : `${widthClassName} h-full border-${side === 'left' ? 'r' : 'l'}`
+    : `${widthClassName} h-full ${side === 'left' ? 'border-r' : 'border-l'}`
 
   const overlay = (
-    <div
-      className={`${contained ? 'absolute' : 'fixed'} inset-0 z-[var(--z-drawer)] flex ${alignClass} backdrop-blur-xs`}
-      style={{ background: 'color-mix(in srgb, var(--bg-primary) 42%, rgba(0,0,0,0.34))' }}
-      onMouseDown={(e) => {
-        if (closeOnBackdrop && e.target === e.currentTarget) onClose()
-      }}
-      data-foundation="drawer-backdrop"
-    >
+    <OverlayParent.Provider value={layer}>
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={ariaLabel ?? (typeof title === 'string' ? title : '抽屉面板')}
-        data-foundation="drawer"
-        data-detent={isBottom ? detent : undefined}
-        className={`flex flex-col overflow-hidden shadow-2xl ${panelShapeClass}`}
-        style={{
-          background: 'var(--card-bg)',
-          borderColor: 'var(--border-color)',
-          paddingTop: isBottom ? undefined : 'env(safe-area-inset-top)',
-          paddingBottom: 'env(safe-area-inset-bottom)',
+        className={`${contained ? 'absolute' : 'fixed'} inset-0 ${raised ? 'z-[var(--z-overlay-select)]' : 'z-[var(--z-drawer)]'} flex ${alignClass} backdrop-blur-xs`}
+        style={{ background: 'color-mix(in srgb, var(--bg-primary) 42%, rgba(0,0,0,0.34))' }}
+        onMouseDown={(e) => {
+          if (closeOnBackdrop && e.target === e.currentTarget) onClose()
         }}
+        data-foundation="drawer-backdrop"
       >
-        {isBottom ? (
-          <div className="flex justify-center pt-2.5 pb-1" aria-hidden="true">
-            <span className="h-1 w-9 rounded-full" style={{ background: 'var(--border-color)' }} />
-          </div>
-        ) : null}
-
-        {(title || description) ? (
-          <div
-            className={`flex items-start justify-between gap-3 ${isBottom ? 'px-[var(--mobile-inset)] pt-1.5 pb-3' : 'border-b px-5 py-4'}`}
-            style={{ borderColor: isBottom ? undefined : 'var(--border-subtle)' }}
-          >
-            <div className="min-w-0 space-y-0.5">
-              {title ? (
-                <h2 className="text-[length:var(--type-title)] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  {title}
-                </h2>
-              ) : null}
-              {description ? (
-                <p className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
-                  {description}
-                </p>
-              ) : null}
+        <div
+          ref={ref} tabIndex={-1} role="dialog"
+          aria-modal="true"
+          aria-label={ariaLabel ?? (typeof title === 'string' ? title : '抽屉面板')}
+          data-foundation="drawer"
+          data-detent={isBottom ? detent : undefined}
+          className={`flex flex-col overflow-hidden shadow-2xl ${panelShapeClass}`}
+          style={{
+            background: 'var(--card-bg)',
+            borderColor: 'var(--border-color)',
+            paddingTop: isBottom ? undefined : 'env(safe-area-inset-top)',
+            paddingBottom: 'env(safe-area-inset-bottom)',
+          }}
+        >
+          {isBottom ? (
+            <div className="flex justify-center pt-2.5 pb-1" aria-hidden="true">
+              <span className="h-1 w-9 rounded-full" style={{ background: 'var(--border-color)' }} />
             </div>
-            <IconButton label="关闭" size={isBottom ? 44 : 28} onClick={onClose}>
-              <X size={15} />
-            </IconButton>
-          </div>
-        ) : null}
+          ) : null}
 
-        <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-hover ${isBottom ? 'px-[var(--mobile-inset)] py-1' : 'px-5 py-4'}`}>
-          {children}
+          {(title || description) ? (
+            <div
+              className={`flex items-start justify-between gap-3 ${isBottom ? 'px-[var(--mobile-inset)] pt-1.5 pb-3' : 'border-b px-5 py-4'}`}
+              style={{ borderColor: isBottom ? undefined : 'var(--border-subtle)' }}
+            >
+              <div className="min-w-0 space-y-0.5">
+                {title ? (
+                  <h2 className="text-[length:var(--type-title)] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    {title}
+                  </h2>
+                ) : null}
+                {description ? (
+                  <p className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-secondary)' }}>
+                    {description}
+                  </p>
+                ) : null}
+              </div>
+              <IconButton label="关闭" size={isBottom ? 44 : 28} onClick={onClose}>
+                <X size={15} />
+              </IconButton>
+            </div>
+          ) : null}
+
+          <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-hover ${isBottom ? 'px-[var(--mobile-inset)] py-1' : 'px-5 py-4'}`}>
+            {children}
+          </div>
+
+          {footer ? (
+            <div
+              className={isBottom ? 'px-[var(--mobile-inset)] pt-3 pb-5' : 'border-t px-5 py-3.5'}
+              style={isBottom ? undefined : { borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
+            >
+              {footer}
+            </div>
+          ) : null}
         </div>
-
-        {footer ? (
-          <div
-            className={isBottom ? 'px-[var(--mobile-inset)] pt-3 pb-5' : 'border-t px-5 py-3.5'}
-            style={isBottom ? undefined : { borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
-          >
-            {footer}
-          </div>
-        ) : null}
       </div>
-    </div>
+    </OverlayParent.Provider>
   )
 
   return contained ? overlay : createPortal(overlay, document.body)

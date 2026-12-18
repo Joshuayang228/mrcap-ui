@@ -48,8 +48,8 @@ export function EmptyState({
             {icon}
           </div>
         )}
-        <p className="text-[13.5px] font-medium" style={{ color: 'var(--text-primary)' }}>{title}</p>
-        <p className="mt-1.5 max-w-sm whitespace-pre-wrap break-words text-[12px] leading-5" style={{ color: 'var(--text-muted)' }}>
+        <p className="text-[length:var(--type-body)] font-medium" style={{ color: 'var(--text-primary)' }}>{title}</p>
+        <p className="mt-1.5 max-w-sm whitespace-pre-wrap break-words text-[length:var(--type-caption)] leading-5" style={{ color: 'var(--text-muted)' }}>
           {description}
         </p>
         {action && (
@@ -75,7 +75,7 @@ export function EmptyState({
       </div>
     )}
     <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{title}</p>
-    <p className="mt-1 max-w-xl whitespace-pre-wrap break-words text-[12px] leading-5" style={{ color: 'var(--text-muted)' }}>{description}</p>
+    <p className="mt-1 max-w-xl whitespace-pre-wrap break-words text-[length:var(--type-caption)] leading-5" style={{ color: 'var(--text-muted)' }}>{description}</p>
     {balanced ? <div aria-hidden="true" className="h-[22px] shrink-0" /> : <div className="mt-4 flex min-h-7 items-center justify-center gap-2">{action}</div>}
   </Tag>
 }

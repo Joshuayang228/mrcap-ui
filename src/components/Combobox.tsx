@@ -1,3 +1,4 @@
+import { useOverlay } from '../shared/overlay'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown, Search } from 'lucide-react'
@@ -58,6 +59,8 @@ export function Combobox({
     )
   }, [options, query])
 
+  useOverlay(open, () => setOpen(false))
+
   useEffect(() => {
     setActiveIdx(0)
   }, [query, open])
@@ -86,14 +89,9 @@ export function Combobox({
       if (triggerRef.current?.contains(target) || panelRef.current?.contains(target)) return
       setOpen(false)
     }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
     document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
     }
   }, [open])
 
@@ -164,13 +162,13 @@ export function Combobox({
                     }
                   }}
                   placeholder={searchPlaceholder}
-                  className="min-w-0 flex-1 bg-transparent text-[12px] outline-none placeholder:text-[var(--text-muted)]"
+                  className="min-w-0 flex-1 bg-transparent text-[length:var(--type-caption)] outline-none placeholder:text-[var(--text-muted)]"
                   style={{ color: 'var(--text-primary)' }}
                 />
               </div>
-              <div role="listbox" className="max-h-56 overflow-y-auto scrollbar-hover">
+              <div role="listbox" data-foundation="select-options" className="max-h-56 overflow-y-auto scrollbar-hover">
                 {filtered.length === 0 ? (
-                  <div className="px-2.5 py-4 text-center text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                  <div className="px-2.5 py-4 text-center text-[length:var(--type-caption)]" style={{ color: 'var(--text-muted)' }}>
                     {emptyText}
                   </div>
                 ) : (
@@ -186,7 +184,7 @@ export function Combobox({
                         disabled={opt.disabled}
                         onMouseEnter={() => setActiveIdx(idx)}
                         onClick={() => commit(opt)}
-                        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[12px] transition disabled:cursor-not-allowed disabled:opacity-45"
+                        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[length:var(--type-caption)] transition disabled:cursor-not-allowed disabled:opacity-45"
                         style={{
                           background: selected
                             ? 'var(--accent-subtle)'
@@ -199,7 +197,7 @@ export function Combobox({
                         <div className="min-w-0 flex-1">
                           <div className="truncate font-medium">{opt.label}</div>
                           {opt.description ? (
-                            <div className="truncate text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                            <div className="truncate text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
                               {opt.description}
                             </div>
                           ) : null}

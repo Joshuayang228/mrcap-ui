@@ -27,7 +27,7 @@ export const CheckboxField = forwardRef<HTMLInputElement, CheckboxFieldProps>(fu
 
   if (label !== undefined && label !== null) {
     return (
-      <label
+      <label data-foundation="checkbox-label"
         className={`inline-flex items-center gap-2 text-[length:var(--type-control)] leading-[var(--line-height-control)] ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} ${wrapperClassName}`.trim()}
         style={{ color: 'var(--text-primary)' }}
       >

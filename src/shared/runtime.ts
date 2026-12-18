@@ -18,7 +18,7 @@ export function applyMrcapTheme(
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.theme = normalized
   }
-  if (options.persist !== false && typeof localStorage !== 'undefined') {
+  if (options.persist !== false) {
     try {
       localStorage.setItem(options.storageKey ?? THEME_STORAGE_KEY, normalized)
     } catch {
@@ -36,7 +36,7 @@ export function applyMrcapFontScale(
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.fontScale = normalized
   }
-  if (options.persist !== false && typeof localStorage !== 'undefined') {
+  if (options.persist !== false) {
     try {
       localStorage.setItem(options.storageKey ?? FONT_SCALE_STORAGE_KEY, normalized)
     } catch {
@@ -105,7 +105,7 @@ export function installScrollbarAutoHide(): () => void {
 }
 
 export function initMrcapRuntime(options: { themeKey?: string; fontScaleKey?: string } = {}): () => void {
-  if (typeof localStorage !== 'undefined') {
+  if (typeof document !== 'undefined') {
     try {
       applyMrcapTheme(localStorage.getItem(options.themeKey ?? THEME_STORAGE_KEY), { persist: false })
       applyMrcapFontScale(localStorage.getItem(options.fontScaleKey ?? FONT_SCALE_STORAGE_KEY), { persist: false })

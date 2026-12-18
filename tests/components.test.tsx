@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import {
+  initMrcapRuntime,
+  applyMrcapTheme,
   ActionButton,
   ActionSheet,
   Avatar,
@@ -36,6 +38,102 @@ import {
 } from '../src/index'
 
 afterEach(cleanup)
+
+it('叠加弹层只在最后一个全局弹窗关闭后恢复宿主滚动', () => {
+  const original = document.body.style.overflow
+  try {
+    document.body.style.overflow = 'auto'
+    const view = (open: boolean) => (
+      <ModalShell open onClose={vi.fn()} ariaLabel="外层">
+        <Drawer open={open} onClose={vi.fn()}>内部</Drawer>
+      </ModalShell>
+    )
+    const { rerender, unmount } = render(view(true))
+    expect(document.body.style.overflow).toBe('hidden')
+    rerender(view(false))
+    expect(document.body.style.overflow).toBe('hidden')
+    unmount()
+    expect(document.body.style.overflow).toBe('auto')
+  } finally {
+    document.body.style.overflow = original
+  }
+})
+
+it('宿主拒绝访问存储时依然支持主题初始化和切换', () => {
+  const storage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')!
+  const root = document.documentElement
+  const before = { ...root.dataset }
+  try {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() { throw new Error('禁止存储') },
+    })
+    const dispose = initMrcapRuntime()
+    expect(root.dataset.theme).toBe('porcelain-blue')
+    expect(applyMrcapTheme('yao-stone')).toBe('yao-stone')
+    dispose()
+  } finally {
+    Object.defineProperty(globalThis, 'localStorage', storage)
+    delete root.dataset.theme
+    delete root.dataset.fontScale
+    Object.assign(root.dataset, before)
+  }
+})
+
+it('SelectField 跳过禁用分组，确认后原生重置同步可见值', async () => {
+  render(<form><SelectField defaultValue="a" name="mode">
+    <option value="a">甲</option>
+    <optgroup disabled label="不可用"><option value="b">乙</option></optgroup>
+    <option value="c">丙</option>
+  </SelectField></form>)
+  const trigger = screen.getByRole('combobox')
+  fireEvent.click(trigger)
+  expect(screen.getByRole('option', { name: '乙' }).hasAttribute('disabled')).toBe(true)
+  fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+  fireEvent.keyDown(trigger, { key: 'Enter' })
+  expect(trigger.textContent).toBe('丙')
+  const form = trigger.closest('form')!
+  expect(new FormData(form).get('mode')).toBe('c')
+  await act(async () => form.reset())
+  expect(trigger.textContent).toBe('甲')
+  expect(new FormData(form).get('mode')).toBe('a')
+})
+
+it('嵌套浮层只关闭最上层，禁用 Escape 时保护父级', () => {
+  const outer = vi.fn()
+  const inner = vi.fn()
+  const view = (enabled: boolean) => (
+    <ModalShell open onClose={outer} ariaLabel="编辑">
+      <Drawer open closeOnEscape={enabled} onClose={inner}>选项</Drawer>
+    </ModalShell>
+  )
+  const { rerender } = render(view(false))
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(inner).not.toHaveBeenCalled()
+  expect(outer).not.toHaveBeenCalled()
+  rerender(view(true))
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(inner).toHaveBeenCalledTimes(1)
+  expect(outer).not.toHaveBeenCalled()
+})
+
+it('弹窗菜单使用上层，Esc 保留弹窗，卸载归还焦点', () => {
+  const close = vi.fn()
+  const { rerender } = render(<button>外部</button>)
+  const outside = screen.getByText('外部')
+  outside.focus()
+  rerender(<><button>外部</button><ModalShell open onClose={close} ariaLabel="编辑">
+    <DropdownMenu trigger={<button>更多</button>} items={[{id:'a', label:'选择', onSelect:vi.fn()}]} />
+  </ModalShell></>)
+  expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
+  fireEvent.click(screen.getByText('更多'))
+  expect(screen.getByRole('menu').className).toContain('--z-overlay-select')
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(screen.queryByRole('menu')).toBeNull()
+  expect(close).not.toHaveBeenCalled()
+  rerender(<button>外部</button>)
+  expect(document.activeElement).toBe(outside)
+})
 
 describe('mrcap-ui 核心组件渲染与交互', () => {
   it('ActionButton 正常触发点击与禁用态', () => {

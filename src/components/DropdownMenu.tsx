@@ -1,3 +1,4 @@
+import { useOverlay } from '../shared/overlay'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { computeViewportSafePosition } from './PopoverSurface'
@@ -59,6 +60,8 @@ export function DropdownMenu({
     setPos({ top: computed.top, left })
   }
 
+  const { raised } = useOverlay(open, () => setOpen(false))
+
   useEffect(() => {
     if (!open) return
     updatePos()
@@ -67,17 +70,12 @@ export function DropdownMenu({
       if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return
       setOpen(false)
     }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
     const onScroll = () => setOpen(false)
     document.addEventListener('mousedown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
     window.addEventListener('scroll', onScroll, true)
     window.addEventListener('resize', updatePos)
     return () => {
       document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('scroll', onScroll, true)
       window.removeEventListener('resize', updatePos)
     }
@@ -97,7 +95,7 @@ export function DropdownMenu({
               ref={menuRef}
               role="menu"
               data-foundation="dropdown-menu"
-              className="motion-popover fixed z-[var(--z-popover)] rounded-lg border p-1 shadow-lg"
+              className={`motion-popover fixed ${raised ? 'z-[var(--z-overlay-select)]' : 'z-[var(--z-popover)]'} rounded-lg border p-1 shadow-lg`}
               style={{
                 top: pos.top,
                 left: pos.left,

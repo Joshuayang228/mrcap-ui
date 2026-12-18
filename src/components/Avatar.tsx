@@ -12,11 +12,11 @@ export interface AvatarProps {
 }
 
 const SIZE_STYLES: Record<AvatarSize, { box: number; text: string; dot: number }> = {
-  xs: { box: 24, text: 'text-[10px]', dot: 6 },
-  sm: { box: 32, text: 'text-[12px]', dot: 8 },
-  md: { box: 38, text: 'text-[13px]', dot: 9 },
-  lg: { box: 48, text: 'text-[16px]', dot: 10 },
-  xl: { box: 64, text: 'text-[20px]', dot: 12 },
+  xs: { box: 24, text: 'text-[length:var(--type-meta)]', dot: 6 },
+  sm: { box: 32, text: 'text-[length:var(--type-caption)]', dot: 8 },
+  md: { box: 38, text: 'text-[length:var(--type-control)]', dot: 9 },
+  lg: { box: 48, text: 'text-[length:calc(var(--type-title)*16/15)]', dot: 10 },
+  xl: { box: 64, text: 'text-[length:calc(var(--type-title)*20/15)]', dot: 12 },
 }
 
 const STATUS_COLOR: Record<AvatarStatus, string> = {

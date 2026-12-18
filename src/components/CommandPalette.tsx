@@ -108,7 +108,7 @@ export function CommandPalette({
 
       <div className="max-h-80 overflow-y-auto p-1.5 scrollbar-hover" role="listbox">
         {filtered.length === 0 ? (
-          <div className="py-8 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
+          <div className="py-8 text-center text-[length:var(--type-caption)]" style={{ color: 'var(--text-muted)' }}>
             {emptyText}
           </div>
         ) : (
@@ -133,7 +133,7 @@ export function CommandPalette({
                   <div className="min-w-0">
                     <div className="truncate text-[length:var(--type-control)] font-medium">{item.label}</div>
                     {item.description ? (
-                      <div className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <div className="truncate text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
                         {item.description}
                       </div>
                     ) : null}
@@ -141,7 +141,7 @@ export function CommandPalette({
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   {item.group ? (
-                    <span className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <span className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
                       {item.group}
                     </span>
                   ) : null}

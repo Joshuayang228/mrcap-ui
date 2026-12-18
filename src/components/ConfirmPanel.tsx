@@ -22,7 +22,7 @@ export function ConfirmPanel({ title, description, confirmLabel, cancelLabel = '
   return <section role="group" aria-label={title} aria-describedby={descriptionId} aria-busy={busy} className="rounded-[var(--radius-md)] border p-3" style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}>
     <div className="flex min-w-0 gap-3">
       {icon && <span className="mt-0.5 shrink-0" style={{ color: 'var(--danger)' }} aria-hidden="true">{icon}</span>}
-      <div className="min-w-0 flex-1"><div className="break-words text-[12px] font-medium" style={{ color: 'var(--text-primary)' }}>{title}</div><p id={descriptionId} className="mt-1 whitespace-pre-wrap break-words text-[11px] leading-5" style={{ color: 'var(--text-muted)' }}>{description}</p></div>
+      <div className="min-w-0 flex-1"><div className="break-words text-[length:var(--type-caption)] font-medium" style={{ color: 'var(--text-primary)' }}>{title}</div><p id={descriptionId} className="mt-1 whitespace-pre-wrap break-words text-[length:var(--type-meta)] leading-5" style={{ color: 'var(--text-muted)' }}>{description}</p></div>
     </div>
     <div className="mt-3 flex flex-wrap justify-end gap-2"><ActionButton size="sm" onClick={onCancel} disabled={busy}>{cancelLabel}</ActionButton><ActionButton size="sm" tone="danger" aria-label={confirmLabel} onClick={onConfirm} disabled={busy}><span className="grid"><span className="col-start-1 row-start-1" style={{ visibility: busy ? 'hidden' : 'visible' }}>{confirmLabel}</span><span aria-hidden="true" className="col-start-1 row-start-1" style={{ visibility: busy ? 'visible' : 'hidden' }}>处理中…</span></span></ActionButton></div>
   </section>

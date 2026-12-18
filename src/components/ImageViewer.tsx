@@ -204,7 +204,7 @@ export function ImageViewer({ items, initialIndex = 0, open, onClose }: ImageVie
           data-testid="image-viewer-image"
           onClick={(event) => event.stopPropagation()}
         />
-        {hasNavigation && <div className="rounded-full bg-black/45 px-2.5 py-1 text-[11px] text-white/85">{index + 1} / {items.length}</div>}
+        {hasNavigation && <div className="rounded-full bg-black/45 px-2.5 py-1 text-[length:var(--type-meta)] text-white/85">{index + 1} / {items.length}</div>}
       </div>
 
       <div className="pointer-events-none absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2">
@@ -221,7 +221,7 @@ export function ImageViewer({ items, initialIndex = 0, open, onClose }: ImageVie
             {downloadState === 'success' ? <><Check size={13} aria-hidden="true" />已保存</> : downloadState === 'error' ? <><AlertCircle size={13} aria-hidden="true" />保存失败</> : <><Download size={13} aria-hidden="true" />下载图片</>}
           </button>
         </div>
-        <span className="select-none text-[11px] text-white/45">滚轮缩放 · 拖动移动 · Esc 或点击背景关闭</span>
+        <span className="select-none text-[length:var(--type-meta)] text-white/45">滚轮缩放 · 拖动移动 · Esc 或点击背景关闭</span>
       </div>
     </div>
   )

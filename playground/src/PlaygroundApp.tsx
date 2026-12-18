@@ -70,6 +70,7 @@ import {
   WorkspaceSubtoolbar,
   applyMrcapFontScale,
   applyMrcapTheme,
+  normalizeThemeId,
   type FontScaleId,
   type FoundationGroupId,
   type ThemeId,
@@ -145,8 +146,11 @@ function StoryBlock({
 export function PlaygroundApp() {
   const { toast } = useToast()
   const [primaryTab, setPrimaryTab] = useState<PrimaryTab>('design-language')
-  const [theme, setTheme] = useState<ThemeId>('porcelain-blue')
-  const [fontScale, setFontScale] = useState<FontScaleId>('md')
+  const [theme, setTheme] = useState<ThemeId>(() => normalizeThemeId(document.documentElement.dataset.theme))
+  const [fontScale, setFontScale] = useState<FontScaleId>(() => {
+    const scale = document.documentElement.dataset.fontScale
+    return scale === 'sm' || scale === 'lg' ? scale : 'md'
+  })
   const [group, setGroup] = useState<FoundationGroupId>('buttons')
 
   const [textVal, setTextVal] = useState('')

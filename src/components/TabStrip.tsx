@@ -117,7 +117,7 @@ export function TabStrip({ label, items, activeId, onSelect, onClose, itemTestId
           id={prefix + '-tab-' + index} type="button" role="tab" aria-selected={active}
           aria-controls={item.panelId} tabIndex={active || (!items.some((entry) => entry.id === activeId) && index === 0) ? 0 : -1}
           title={item.title ?? (compact ? item.label : undefined)} data-testid={item.testId} data-instance-id={item.id}
-          className={`inline-flex h-8 min-w-0 cursor-pointer items-center outline-offset-[-2px] transition-colors ${active ? 'font-medium' : ''} ${compact ? 'w-7 justify-center rounded px-0' : variant === 'pill' ? `max-w-52 gap-1.5 rounded-full px-3 text-[12px] ${active ? '' : 'hover:bg-[var(--hover-overlay)]'}` : variant === 'underline' ? 'max-w-52 gap-2 rounded-t rounded-b-none px-2 text-[12px]' : 'max-w-52 gap-2 rounded px-2 text-[12px]'}`}
+          className={`inline-flex h-8 min-w-0 cursor-pointer items-center outline-offset-[-2px] transition-colors ${active ? 'font-medium' : ''} ${compact ? 'w-7 justify-center rounded px-0' : variant === 'pill' ? `max-w-52 gap-1.5 rounded-full px-3 text-[length:var(--type-caption)] ${active ? '' : 'hover:bg-[var(--hover-overlay)]'}` : variant === 'underline' ? 'max-w-52 gap-2 rounded-t rounded-b-none px-2 text-[length:var(--type-caption)]' : 'max-w-52 gap-2 rounded px-2 text-[length:var(--type-caption)]'}`}
           style={{
             color: variant === 'pill'
               ? (active ? 'var(--accent-fg)' : 'var(--text-muted)')

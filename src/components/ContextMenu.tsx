@@ -1,3 +1,4 @@
+import { useOverlay } from '../shared/overlay'
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { DropdownMenuItem } from './DropdownMenu'
@@ -31,6 +32,8 @@ export function ContextMenu({
     setPos({ top, left })
   }
 
+  const { raised } = useOverlay(Boolean(pos), () => setPos(null))
+
   useEffect(() => {
     if (!pos) return
     const close = () => setPos(null)
@@ -38,16 +41,11 @@ export function ContextMenu({
       if (menuRef.current?.contains(e.target as Node)) return
       close()
     }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close()
-    }
     document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
     return () => {
       document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
       window.removeEventListener('scroll', close, true)
       window.removeEventListener('resize', close)
     }
@@ -62,7 +60,7 @@ export function ContextMenu({
               ref={menuRef}
               role="menu"
               data-foundation="context-menu"
-              className="motion-popover fixed z-[var(--z-popover)] rounded-lg border p-1 shadow-lg"
+              className={`motion-popover fixed ${raised ? 'z-[var(--z-overlay-select)]' : 'z-[var(--z-popover)]'} rounded-lg border p-1 shadow-lg`}
               style={{
                 top: pos.top,
                 left: pos.left,

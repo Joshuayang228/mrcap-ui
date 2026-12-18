@@ -10,7 +10,7 @@
 | 页面结构、信息排布、标题/副标题、配色、透明度、圆角、排版、三面隔离 | `visual-and-info.md` |
 | 控件选型、设置页与复杂表单、冷启动引导、按钮/Tooltip、零抖动、Store 与防竞态 | `interaction-and-state.md` |
 | 手机浏览器、PWA、Capacitor（Android / iOS）页面与触控适配 | `mobile-guidelines.md` |
-| 完成页面后自检、上线前量化巡检、以及 9 条 AST 机器拦截红线 | `audit-and-gates.md` |
+| 完成页面后自检、上线前量化巡检、以及 18 条 AST 机器拦截红线 | `audit-and-gates.md` |
 
 ## 2. 30 秒接入
 
@@ -27,6 +27,7 @@ initMrcapRuntime()
 
 ```ts
 // tests/foundation-gate.test.ts
+// srcDir 指向实际有 TSX 的源码目录。路径无效、排除后零文件或指定的 CSS 缺失时，门禁抛错。
 import { auditMrcapUi, formatMrcapGateViolations } from 'mrcap-ui/gate'
 it('遵守 mrcap-ui 规范', () => {
   const violations = auditMrcapUi({ srcDir: 'src/components', cssPath: 'src/index.css' })

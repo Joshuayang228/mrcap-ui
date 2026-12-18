@@ -4,6 +4,18 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { auditMrcapUi, formatMrcapGateViolations, type MrcapGateRuleId } from '../src/gate/index'
 
+it('扫描路径或 CSS 配置错误时不能以零违规通过', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-empty-'))
+  try {
+    expect(() => auditMrcapUi({ srcDir: join(dir, 'missing') })).toThrow()
+    expect(() => auditMrcapUi({ srcDir: dir })).toThrow()
+    writeFileSync(join(dir, 'App.tsx'), 'export const App = () => <div />')
+    expect(() => auditMrcapUi({ srcDir: dir, cssPath: join(dir, 'missing.css') })).toThrow()
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 describe('mrcap-ui/gate 18 条 AST 防退化门禁', () => {
   it('能够精准拦截全部 18 类反模式负例（含 mobile 严格模式）', () => {
     const dir = mkdtempSync(join(tmpdir(), 'mrcap-gate-neg-'))
@@ -72,6 +84,15 @@ export function Bad() {
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
+  })
+
+  it('基础原语允许内部原生控件，仍须满足其余门禁', () => {
+    const violations = auditMrcapUi({
+      srcDir: 'src/components',
+      mobile: true,
+      disabledRules: ['raw-form-control'],
+    })
+    expect(violations, formatMrcapGateViolations(violations)).toEqual([])
   })
 
   it('合规范例与自带 Playground 展厅全部 0 违规通过', () => {

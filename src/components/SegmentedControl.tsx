@@ -28,7 +28,7 @@ export function SegmentedControl({ items, value, onChange, ariaLabel, className 
     {items.map((item) => {
       const selected = item.id === value
       return <button key={item.id} type="button" aria-pressed={selected} disabled={item.disabled}
-        className={`inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-full px-3.5 text-[13.5px] font-medium transition disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:px-2.5 sm:text-[11.5px] ${selected ? '' : 'hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]'}`}
+        className={`inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-full px-3.5 text-[length:var(--type-body)] font-medium transition disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:px-2.5 sm:text-[length:var(--type-caption)] ${selected ? '' : 'hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]'}`}
         style={{ color: selected ? 'var(--accent-fg)' : 'var(--text-muted)', background: selected ? 'var(--accent-subtle)' : undefined }}
         onClick={() => onChange(item.id)}>
         {item.icon && <span aria-hidden="true" className="flex shrink-0">{item.icon}</span>}

@@ -1,3 +1,4 @@
+import { useOverlay } from '../shared/overlay'
 /**
  * 统一主题化下拉选择框（SelectField）。
  *
@@ -19,6 +20,7 @@ import {
   useImperativeHandle,
   useLayoutEffect,
   useRef,
+  useId,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
@@ -63,8 +65,11 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
     const triggerRef = useRef<HTMLButtonElement | null>(null)
     useImperativeHandle(forwardedRef, () => innerRef.current as HTMLSelectElement)
 
+    const listId = useId()
+    const [active, setActive] = useState(-1)
     const menuRef = useRef<HTMLDivElement | null>(null)
     const [open, setOpen] = useState(false)
+    useOverlay(open, () => setOpen(false))
     const [options, setOptions] = useState<ParsedOption[]>([])
     const [currentValue, setCurrentValue] = useState<string>('')
     const [selectedLabel, setSelectedLabel] = useState<string>('')
@@ -82,6 +87,25 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
       syncSelectedLabel()
     }, [value, defaultValue, children, syncSelectedLabel])
 
+    // reset 事件先于浏览器还原选项。等待默认动作完成后再读值，尊重 preventDefault。
+    useEffect(() => {
+      const el = innerRef.current
+      const form = el?.form
+      if (!form || !el) return
+      const reset = (event: Event) => queueMicrotask(() => {
+        if (event.defaultPrevented || innerRef.current !== el) return
+        if (value != null && !Array.isArray(value)) el.value = String(value)
+        setOpen(false)
+        syncSelectedLabel()
+      })
+      form.addEventListener('reset', reset)
+      return () => form.removeEventListener('reset', reset)
+    }, [props.form, value, syncSelectedLabel])
+
+    useLayoutEffect(() => {
+      if (open && active >= 0) document.getElementById(listId + '-' + active)?.scrollIntoView?.({ block: 'nearest' })
+    }, [active, open, listId])
+
     const syncFromDom = useCallback(() => {
       const el = innerRef.current
       const triggerEl = triggerRef.current
@@ -94,11 +118,12 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
         return {
           value: opt.value,
           label: opt.text,
-          disabled: opt.disabled,
+          disabled: opt.disabled || (parent?.tagName === 'OPTGROUP' && (parent as HTMLOptGroupElement).disabled),
           group,
         }
       })
       setOptions(list)
+      setActive(list[el.selectedIndex]?.disabled ? -1 : el.selectedIndex)
       setCurrentValue(el.value)
       setSelectedLabel(el.options[el.selectedIndex]?.text ?? '')
       const rect = triggerEl.getBoundingClientRect()
@@ -139,11 +164,25 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
 
     const handleTriggerKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
       if (disabled) return
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (open && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault()
+        if (options[active] && !options[active].disabled) selectValue(options[active].value)
+        return
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
         e.preventDefault()
         if (!open) {
           syncFromDom()
           setOpen(true)
+          return
+        }
+        const step = e.key === 'ArrowUp' || e.key === 'End' ? -1 : 1
+        const start = e.key === 'Home' ? -1 : e.key === 'End' || (active < 0 && step < 0) ? options.length : active
+        for (let i = start + step; i >= 0 && i < options.length; i += step) {
+          if (!options[i].disabled) {
+            setActive(i)
+            break
+          }
         }
       }
     }
@@ -172,7 +211,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
         setOpen(false)
       }
       const handleKeyDown = (e: globalThis.KeyboardEvent) => {
-        if (e.key === 'Escape' || e.key === 'Tab') {
+        if (e.key === 'Tab') {
           setOpen(false)
         }
       }
@@ -200,13 +239,15 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
           type="button"
           role="combobox"
           aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-activedescendant={open && active >= 0 ? listId + '-' + active : undefined}
           aria-haspopup="listbox"
           aria-label={props['aria-label']}
           disabled={disabled}
           onMouseDown={handleTriggerMouseDown}
           onClick={handleTriggerClick}
           onKeyDown={handleTriggerKeyDown}
-          className={`theme-input inline-flex h-9 min-w-0 w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 text-left text-xs outline-none transition disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+          className={`foundation-select-field theme-input inline-flex h-9 min-w-0 w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 text-left text-[length:var(--type-control)] outline-none transition disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
           style={style}
         >
           <span className="min-w-0 flex-1 truncate">{selectedLabel}</span>
@@ -236,7 +277,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
           ? createPortal(
               <div
                 ref={menuRef}
-                role="listbox"
+                role="listbox" id={listId} data-foundation="select-options"
                 aria-label={props['aria-label'] || '下拉选项'}
                 data-testid="select-field-popover"
                 className="scrollbar-hover fixed z-[var(--z-overlay-select)] overflow-y-auto rounded-[var(--radius-md)] border p-1 shadow-lg backdrop-blur-md"
@@ -258,7 +299,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
                     <div key={`${opt.value}-${idx}`}>
                       {showGroupHeader && (
                         <div
-                          className={`px-2.5 pb-1 text-[10.5px] font-medium ${idx > 0 ? 'mt-2 pt-1' : 'pt-1'}`}
+                          className={`px-2.5 pb-1 text-[length:var(--type-meta)] font-medium ${idx > 0 ? 'mt-2 pt-1' : 'pt-1'}`}
                           style={{ color: 'var(--text-muted)' }}
                         >
                           {opt.group}
@@ -266,7 +307,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
                       )}
                       <button
                         type="button"
-                        role="option"
+                        role="option" id={listId + '-' + idx} tabIndex={-1}
                         aria-selected={selected}
                         disabled={opt.disabled}
                         onMouseDown={(e) => {
@@ -276,9 +317,9 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
                         onClick={() => {
                           if (!opt.disabled) selectValue(opt.value)
                         }}
-                        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-left text-xs transition hover:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45"
+                        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--type-control)] transition hover:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45"
                         style={{
-                          background: selected ? 'var(--accent-subtle)' : undefined,
+                          background: idx === active ? 'var(--accent-subtle)' : undefined,
                           color: selected ? 'var(--accent-fg)' : 'var(--text-primary)',
                           fontWeight: selected ? 600 : 400,
                         }}

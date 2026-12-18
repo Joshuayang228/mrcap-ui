@@ -1,4 +1,5 @@
-import { useEffect, type CSSProperties, type ReactNode } from 'react'
+import { OverlayParent, useOverlay } from '../shared/overlay'
+import { type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ActionButton } from './ActionButton'
 
@@ -37,17 +38,7 @@ export function ModalShell({
   panelStyle,
   children,
 }: ModalShellProps) {
-  useEffect(() => {
-    if (!open || !closeOnEscape) return
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [open, closeOnEscape, onClose])
+  const { layer, ref } = useOverlay(open, closeOnEscape ? onClose : undefined, true)
 
   if (!open) return null
 
@@ -56,41 +47,43 @@ export function ModalShell({
     : { background: 'color-mix(in srgb, #000 38%, transparent)' }
 
   const modal = (
-    <div
-      className={`fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 backdrop-blur-sm ${className}`}
-      style={{
-        paddingTop: 'max(1rem, env(safe-area-inset-top))',
-        paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
-        ...backdropStyle,
-      }}
-      data-testid={testId}
-      onMouseDown={(event) => {
-        if (closeOnBackdrop && event.target === event.currentTarget) {
-          onClose()
-        }
-      }}
-    >
-      {barePanel ? (
-        <div role="dialog" aria-modal="true" aria-label={ariaLabel} className={panelClassName} style={panelStyle}>
-          {children}
-        </div>
-      ) : (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={ariaLabel}
-          className={`w-full rounded-[var(--radius-card)] border shadow-2xl ${panelClassName}`}
-          style={{
-            borderColor: 'var(--border-color)',
-            background: 'var(--card-bg)',
-            color: 'var(--text-primary)',
-            ...panelStyle,
-          }}
-        >
-          {children}
-        </div>
-      )}
-    </div>
+    <OverlayParent.Provider value={layer}>
+      <div
+        className={`fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 backdrop-blur-sm ${className}`}
+        style={{
+          paddingTop: 'max(1rem, env(safe-area-inset-top))',
+          paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+          ...backdropStyle,
+        }}
+        data-testid={testId}
+        onMouseDown={(event) => {
+          if (closeOnBackdrop && event.target === event.currentTarget) {
+            onClose()
+          }
+        }}
+      >
+        {barePanel ? (
+          <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={ariaLabel} className={panelClassName} style={panelStyle}>
+            {children}
+          </div>
+        ) : (
+          <div
+            ref={ref} tabIndex={-1} role="dialog"
+            aria-modal="true"
+            aria-label={ariaLabel}
+            className={`w-full rounded-[var(--radius-card)] border shadow-2xl ${panelClassName}`}
+            style={{
+              borderColor: 'var(--border-color)',
+              background: 'var(--card-bg)',
+              color: 'var(--text-primary)',
+              ...panelStyle,
+            }}
+          >
+            {children}
+          </div>
+        )}
+      </div>
+    </OverlayParent.Provider>
   )
 
   if (typeof document !== 'undefined') {
@@ -178,11 +171,11 @@ export function ConfirmDialog({
             </span>
           )}
           <div className="min-w-0 flex-1">
-            <h3 className="text-[14px] font-semibold leading-snug" style={{ color: 'var(--text-primary)' }}>
+            <h3 className="text-[length:var(--type-body)] font-semibold leading-snug" style={{ color: 'var(--text-primary)' }}>
               {title}
             </h3>
             {description && (
-              <div className="mt-1.5 text-[12.5px] leading-5" style={{ color: 'var(--text-secondary)' }}>
+              <div className="mt-1.5 text-[length:var(--type-control)] leading-5" style={{ color: 'var(--text-secondary)' }}>
                 {description}
               </div>
             )}
@@ -192,7 +185,7 @@ export function ConfirmDialog({
         {children}
 
         <div className="flex items-center justify-between gap-2 pt-1">
-          <div className="min-w-0 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          <div className="min-w-0 text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
             {footerLeft}
           </div>
           <div className="flex shrink-0 items-center gap-2">

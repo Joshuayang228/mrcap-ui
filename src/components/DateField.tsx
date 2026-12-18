@@ -181,7 +181,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
             closePopover()
           }
         }}
-        className="h-full min-w-0 flex-1 bg-transparent pl-2.5 pr-1 text-[12px] tabular-nums outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed"
+        className="h-full min-w-0 flex-1 bg-transparent pl-2.5 pr-1 text-[length:var(--type-caption)] tabular-nums outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed"
         style={{ color: 'var(--text-primary)' }}
       />
       <IconButton
@@ -217,7 +217,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
           <IconButton label="上个月" size={24} onClick={() => stepMonth(-1)} style={{ color: 'var(--text-secondary)' }}>
             <ChevronLeft size={14} />
           </IconButton>
-          <span className="text-[12.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+          <span className="text-[length:var(--type-control)] font-semibold" style={{ color: 'var(--text-primary)' }}>
             {viewYear}年 {viewMonth}月
           </span>
           <IconButton label="下个月" size={24} onClick={() => stepMonth(1)} style={{ color: 'var(--text-secondary)' }}>
@@ -225,7 +225,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
           </IconButton>
         </div>
 
-        <div className="mb-1 grid grid-cols-7 gap-0.5 text-center text-[11px]" style={{ color: 'var(--text-muted)' }}>
+        <div className="mb-1 grid grid-cols-7 gap-0.5 text-center text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
           {WEEKDAYS.map((day) => (
             <span key={day} className="py-1">{day}</span>
           ))}
@@ -245,7 +245,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
                   onChange(cell.iso)
                   closePopover()
                 }}
-                className="flex h-8 w-full cursor-pointer items-center justify-center rounded-[var(--radius-md)] text-[12px] tabular-nums transition hover:bg-[var(--hover-overlay)] focus-visible:outline-none"
+                className="flex h-8 w-full cursor-pointer items-center justify-center rounded-[var(--radius-md)] text-[length:var(--type-caption)] tabular-nums transition hover:bg-[var(--hover-overlay)] focus-visible:outline-none"
                 style={isSelected
                   ? { background: 'var(--accent-emphasis)', color: 'var(--bg-primary)', fontWeight: 600 }
                   : isToday

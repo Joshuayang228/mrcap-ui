@@ -54,7 +54,7 @@ export function InlineNotice({
     <div
       role={resolvedRole}
       data-testid={testId}
-      className={`break-words rounded-[var(--radius-md)] border px-3 py-2 text-[12px] leading-5 ${action ? 'flex flex-wrap items-center justify-between gap-2' : ''} ${className}`}
+      className={`break-words rounded-[var(--radius-md)] border px-3 py-2 text-[length:var(--type-caption)] leading-5 ${action ? 'flex flex-wrap items-center justify-between gap-2' : ''} ${className}`}
       style={palette}
     >
       <div className="min-w-0 flex-1">{children}</div>

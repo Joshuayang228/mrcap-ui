@@ -190,7 +190,7 @@ export function ToastBubble({
       onClick={() => item.onClick?.()}
     >
       <Icon size={15} strokeWidth={1.8} className="mt-0.5 shrink-0" aria-hidden="true" />
-      <span className="min-w-0 text-[12px] leading-5" style={{ color: 'var(--text-primary)' }}>
+      <span className="min-w-0 text-[length:var(--type-caption)] leading-5" style={{ color: 'var(--text-primary)' }}>
         {item.message}
       </span>
       <button

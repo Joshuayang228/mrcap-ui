@@ -1,4 +1,4 @@
-import React, { forwardRef, useRef, useImperativeHandle, useState, useCallback, useLayoutEffect, useEffect, createContext, useMemo, useId, Fragment as Fragment$1, useContext } from 'react';
+import React, { forwardRef, createContext, useRef, useImperativeHandle, useState, useCallback, useId, useLayoutEffect, useEffect, useContext, useMemo, Fragment as Fragment$1 } from 'react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { createPortal } from 'react-dom';
 import { Calendar, ChevronLeft, ChevronRight, ChevronDown, Check, Search, ArrowLeft, X, AlertCircle, Copy, Download, Loader2, Info, CircleAlert, XCircle, MousePointerClick, Save, ExternalLink, Plus } from 'lucide-react';
@@ -46,6 +46,64 @@ var ActionButton = forwardRef(function ActionButton2({
     }
   );
 });
+var OverlayParent = createContext(null);
+var stack = [];
+var lockCount = 0;
+var previousOverflow = "";
+var focusable = "button:enabled, input:enabled, textarea:enabled, select:enabled, a[href], [tabindex]";
+function handleKey(event) {
+  const top = stack.at(-1);
+  if (!top || event.defaultPrevented || event.isComposing) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    if (!event.repeat) top.dismiss?.();
+  } else if (event.key === "Tab" && top.dialog) {
+    const targets = Array.from(top.dialog.querySelectorAll(focusable)).filter((el) => el.tabIndex >= 0 && !el.closest('[hidden], [inert], [aria-hidden="true"]') && el.getClientRects().length);
+    const first = targets[0] ?? top.dialog;
+    const last = targets.at(-1) ?? top.dialog;
+    if (!targets.includes(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      const target = event.shiftKey ? last : first;
+      target.focus();
+    }
+  }
+}
+function useOverlay(open, dismiss, modal = false, contained = false) {
+  const parent = useContext(OverlayParent);
+  const ref = useRef(null);
+  const layer = useMemo(() => ({ parent, dialog: null }), [parent]);
+  useLayoutEffect(() => {
+    layer.dismiss = dismiss;
+  }, [layer, dismiss]);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement;
+    const lock = modal && !contained;
+    if (lock && lockCount++ === 0) {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
+    const child = stack.findIndex((item) => item.parent === layer);
+    if (!stack.length) window.addEventListener("keydown", handleKey);
+    stack.splice(child < 0 ? stack.length : child, 0, layer);
+    layer.dialog = modal ? ref.current : null;
+    if (layer.dialog && child < 0 && !layer.dialog.contains(previous)) {
+      layer.dialog.focus({ preventScroll: true });
+    }
+    return () => {
+      if (lock && --lockCount === 0) document.body.style.overflow = previousOverflow;
+      const wasTop = stack.at(-1) === layer;
+      stack.splice(stack.indexOf(layer), 1);
+      if (!stack.length) window.removeEventListener("keydown", handleKey);
+      if (wasTop && modal && previous instanceof HTMLElement && previous.isConnected) {
+        previous.focus({ preventScroll: true });
+      }
+      layer.dialog = null;
+    };
+  }, [layer, open, modal, contained]);
+  const raised = Boolean(parent) && !contained;
+  return { layer, ref, raised };
+}
 function ActionSheet({
   open,
   onClose,
@@ -55,22 +113,12 @@ function ActionSheet({
   cancelLabel = "\u53D6\u6D88",
   contained = false
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  const { layer, ref, raised } = useOverlay(open, onClose, true, contained);
   if (!open || !contained && typeof document === "undefined") return null;
-  const sheet = /* @__PURE__ */ jsx(
+  const sheet = /* @__PURE__ */ jsx(OverlayParent.Provider, { value: layer, children: /* @__PURE__ */ jsx(
     "div",
     {
-      className: `${contained ? "absolute" : "fixed"} inset-0 z-[var(--z-drawer)] flex items-end justify-center bg-black/35 px-2.5`,
+      className: `${contained ? "absolute" : "fixed"} inset-0 ${raised ? "z-[var(--z-overlay-select)]" : "z-[var(--z-drawer)]"} flex items-end justify-center bg-black/35 px-2.5`,
       style: {
         paddingBottom: "calc(0.625rem + env(safe-area-inset-bottom))"
       },
@@ -81,6 +129,8 @@ function ActionSheet({
       children: /* @__PURE__ */ jsxs(
         "div",
         {
+          ref,
+          tabIndex: -1,
           role: "dialog",
           "aria-modal": "true",
           "aria-label": typeof title === "string" ? title : "\u64CD\u4F5C\u83DC\u5355",
@@ -152,15 +202,15 @@ function ActionSheet({
         }
       )
     }
-  );
+  ) });
   return contained ? sheet : createPortal(sheet, document.body);
 }
 var SIZE_STYLES = {
-  xs: { box: 24, text: "text-[10px]", dot: 6 },
-  sm: { box: 32, text: "text-[12px]", dot: 8 },
-  md: { box: 38, text: "text-[13px]", dot: 9 },
-  lg: { box: 48, text: "text-[16px]", dot: 10 },
-  xl: { box: 64, text: "text-[20px]", dot: 12 }
+  xs: { box: 24, text: "text-[length:var(--type-meta)]", dot: 6 },
+  sm: { box: 32, text: "text-[length:var(--type-caption)]", dot: 8 },
+  md: { box: 38, text: "text-[length:var(--type-control)]", dot: 9 },
+  lg: { box: 48, text: "text-[length:calc(var(--type-title)*16/15)]", dot: 10 },
+  xl: { box: 64, text: "text-[length:calc(var(--type-title)*20/15)]", dot: 12 }
 };
 var STATUS_COLOR = {
   online: "var(--success)",
@@ -306,6 +356,7 @@ var CheckboxField = forwardRef(function CheckboxField2({ label, wrapperClassName
     return /* @__PURE__ */ jsxs(
       "label",
       {
+        "data-foundation": "checkbox-label",
         className: `inline-flex items-center gap-2 text-[length:var(--type-control)] leading-[var(--line-height-control)] ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"} ${wrapperClassName}`.trim(),
         style: { color: "var(--text-primary)" },
         children: [
@@ -379,6 +430,7 @@ function PopoverSurface({
   children
 }) {
   const panelRef = useRef(null);
+  const { raised } = useOverlay(open && Boolean(onClose), closeOnEscape ? onClose : void 0);
   useEffect(() => {
     if (!open || !onClose) return;
     const handleMouseDown = (event) => {
@@ -389,16 +441,9 @@ function PopoverSurface({
       if (containerRef?.current?.contains(target)) return;
       onClose();
     };
-    const handleKeyDown = (event) => {
-      if (!closeOnEscape || event.key !== "Escape") return;
-      event.stopPropagation();
-      onClose();
-    };
     if (closeOnOutsideClick) document.addEventListener("mousedown", handleMouseDown);
-    if (closeOnEscape) window.addEventListener("keydown", handleKeyDown);
     return () => {
       if (closeOnOutsideClick) document.removeEventListener("mousedown", handleMouseDown);
-      if (closeOnEscape) window.removeEventListener("keydown", handleKeyDown);
     };
   }, [open, onClose, containerRef, closeOnOutsideClick, closeOnEscape]);
   if (!open) return null;
@@ -421,7 +466,7 @@ function PopoverSurface({
       onClick: (event) => {
         if (stopPropagation) event.stopPropagation();
       },
-      className: `${placementClass} motion-popover z-[var(--z-popover)] rounded-lg border p-1 shadow-lg ${className}`,
+      className: `${placementClass} motion-popover ${raised ? "z-[var(--z-overlay-select)]" : "z-[var(--z-popover)]"} rounded-lg border p-1 shadow-lg ${className}`,
       style: {
         borderColor: "var(--border-color)",
         background: "var(--dropdown-bg)",
@@ -476,14 +521,14 @@ var FloatingMenuItem = forwardRef(function FloatingMenuItem2({
       onMouseEnter,
       onMouseLeave,
       onFocus,
-      className: `flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[12px] transition focus-visible:bg-[var(--hover-overlay)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 ${active ? "" : "hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]"} ${className}`,
+      className: `flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[length:var(--type-caption)] transition focus-visible:bg-[var(--hover-overlay)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 ${active ? "" : "hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]"} ${className}`,
       style: { color, background },
       children: [
         /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-1 items-center gap-2", children: [
           icon && /* @__PURE__ */ jsx("span", { className: "shrink-0", children: icon }),
           /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
             /* @__PURE__ */ jsx("div", { className: "truncate font-medium", children }),
-            description && /* @__PURE__ */ jsx("div", { className: "truncate text-[10px]", style: { color: "var(--text-muted)" }, children: description })
+            description && /* @__PURE__ */ jsx("div", { className: "truncate text-[length:var(--type-meta)]", style: { color: "var(--text-muted)" }, children: description })
           ] })
         ] }),
         trailing && /* @__PURE__ */ jsx("span", { className: "shrink-0", children: trailing })
@@ -517,6 +562,7 @@ function Combobox({
       (o) => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q) || (o.description?.toLowerCase().includes(q) ?? false)
     );
   }, [options, query]);
+  useOverlay(open, () => setOpen(false));
   useEffect(() => {
     setActiveIdx(0);
   }, [query, open]);
@@ -543,14 +589,9 @@ function Combobox({
       if (triggerRef.current?.contains(target) || panelRef.current?.contains(target)) return;
       setOpen(false);
     };
-    const onKey = (e) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
   const commit = (opt) => {
@@ -629,14 +670,14 @@ function Combobox({
                         }
                       },
                       placeholder: searchPlaceholder,
-                      className: "min-w-0 flex-1 bg-transparent text-[12px] outline-none placeholder:text-[var(--text-muted)]",
+                      className: "min-w-0 flex-1 bg-transparent text-[length:var(--type-caption)] outline-none placeholder:text-[var(--text-muted)]",
                       style: { color: "var(--text-primary)" }
                     }
                   )
                 ]
               }
             ),
-            /* @__PURE__ */ jsx("div", { role: "listbox", className: "max-h-56 overflow-y-auto scrollbar-hover", children: filtered.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-2.5 py-4 text-center text-[11.5px]", style: { color: "var(--text-muted)" }, children: emptyText }) : filtered.map((opt, idx) => {
+            /* @__PURE__ */ jsx("div", { role: "listbox", "data-foundation": "select-options", className: "max-h-56 overflow-y-auto scrollbar-hover", children: filtered.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-2.5 py-4 text-center text-[length:var(--type-caption)]", style: { color: "var(--text-muted)" }, children: emptyText }) : filtered.map((opt, idx) => {
               const selected = opt.value === value;
               const highlighted = idx === activeIdx;
               return /* @__PURE__ */ jsxs(
@@ -648,7 +689,7 @@ function Combobox({
                   disabled: opt.disabled,
                   onMouseEnter: () => setActiveIdx(idx),
                   onClick: () => commit(opt),
-                  className: "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[12px] transition disabled:cursor-not-allowed disabled:opacity-45",
+                  className: "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[length:var(--type-caption)] transition disabled:cursor-not-allowed disabled:opacity-45",
                   style: {
                     background: selected ? "var(--accent-subtle)" : highlighted ? "var(--hover-overlay)" : void 0,
                     color: selected ? "var(--accent-fg)" : "var(--text-primary)"
@@ -656,7 +697,7 @@ function Combobox({
                   children: [
                     /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
                       /* @__PURE__ */ jsx("div", { className: "truncate font-medium", children: opt.label }),
-                      opt.description ? /* @__PURE__ */ jsx("div", { className: "truncate text-[10.5px]", style: { color: "var(--text-muted)" }, children: opt.description }) : null
+                      opt.description ? /* @__PURE__ */ jsx("div", { className: "truncate text-[length:var(--type-meta)]", style: { color: "var(--text-muted)" }, children: opt.description }) : null
                     ] }),
                     selected ? /* @__PURE__ */ jsx(Check, { size: 13, className: "shrink-0", "aria-hidden": "true" }) : null
                   ]
@@ -685,20 +726,10 @@ function ModalShell({
   panelStyle,
   children
 }) {
-  useEffect(() => {
-    if (!open || !closeOnEscape) return;
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, closeOnEscape, onClose]);
+  const { layer, ref } = useOverlay(open, closeOnEscape ? onClose : void 0, true);
   if (!open) return null;
   const backdropStyle = backdropTone === "dim" ? { background: "rgba(0, 0, 0, 0.56)" } : { background: "color-mix(in srgb, #000 38%, transparent)" };
-  const modal = /* @__PURE__ */ jsx(
+  const modal = /* @__PURE__ */ jsx(OverlayParent.Provider, { value: layer, children: /* @__PURE__ */ jsx(
     "div",
     {
       className: `fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 backdrop-blur-sm ${className}`,
@@ -713,9 +744,11 @@ function ModalShell({
           onClose();
         }
       },
-      children: barePanel ? /* @__PURE__ */ jsx("div", { role: "dialog", "aria-modal": "true", "aria-label": ariaLabel, className: panelClassName, style: panelStyle, children }) : /* @__PURE__ */ jsx(
+      children: barePanel ? /* @__PURE__ */ jsx("div", { ref, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-label": ariaLabel, className: panelClassName, style: panelStyle, children }) : /* @__PURE__ */ jsx(
         "div",
         {
+          ref,
+          tabIndex: -1,
           role: "dialog",
           "aria-modal": "true",
           "aria-label": ariaLabel,
@@ -730,7 +763,7 @@ function ModalShell({
         }
       )
     }
-  );
+  ) });
   if (typeof document !== "undefined") {
     return createPortal(modal, document.body);
   }
@@ -781,13 +814,13 @@ function ConfirmDialog({
             }
           ),
           /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
-            /* @__PURE__ */ jsx("h3", { className: "text-[14px] font-semibold leading-snug", style: { color: "var(--text-primary)" }, children: title }),
-            description && /* @__PURE__ */ jsx("div", { className: "mt-1.5 text-[12.5px] leading-5", style: { color: "var(--text-secondary)" }, children: description })
+            /* @__PURE__ */ jsx("h3", { className: "text-[length:var(--type-body)] font-semibold leading-snug", style: { color: "var(--text-primary)" }, children: title }),
+            description && /* @__PURE__ */ jsx("div", { className: "mt-1.5 text-[length:var(--type-control)] leading-5", style: { color: "var(--text-secondary)" }, children: description })
           ] })
         ] }),
         children,
         /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-2 pt-1", children: [
-          /* @__PURE__ */ jsx("div", { className: "min-w-0 text-[11px]", style: { color: "var(--text-muted)" }, children: footerLeft }),
+          /* @__PURE__ */ jsx("div", { className: "min-w-0 text-[length:var(--type-meta)]", style: { color: "var(--text-muted)" }, children: footerLeft }),
           /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 items-center gap-2", children: [
             /* @__PURE__ */ jsx(ActionButton, { size: "sm", variant: "default", onClick: onClose, children: cancelLabel }),
             /* @__PURE__ */ jsxs(
@@ -814,7 +847,7 @@ function Kbd({ children, className = "" }) {
   return /* @__PURE__ */ jsx(
     "kbd",
     {
-      className: `rounded px-1.5 py-0.5 font-mono text-[10px] ${className}`,
+      className: `rounded px-1.5 py-0.5 font-mono text-[length:var(--type-meta)] ${className}`,
       style: { background: "var(--bg-secondary)", color: "var(--text-secondary)" },
       children
     }
@@ -858,7 +891,7 @@ function Tooltip({
       "div",
       {
         role: "tooltip",
-        className: `pointer-events-none absolute z-[var(--z-popover)] hidden items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] border px-2 py-1 text-[11px] font-medium shadow-md backdrop-blur-md group-hover/tooltip:inline-flex group-focus-within/tooltip:inline-flex ${posClass}`,
+        className: `pointer-events-none absolute z-[var(--z-popover)] hidden items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] border px-2 py-1 text-[length:var(--type-meta)] font-medium shadow-md backdrop-blur-md group-hover/tooltip:inline-flex group-focus-within/tooltip:inline-flex ${posClass}`,
         style: {
           borderColor: "var(--border-color)",
           background: "color-mix(in srgb, var(--dropdown-bg, var(--card-bg)) 96%, transparent)",
@@ -950,7 +983,7 @@ function CommandPalette({
             ]
           }
         ),
-        /* @__PURE__ */ jsx("div", { className: "max-h-80 overflow-y-auto p-1.5 scrollbar-hover", role: "listbox", children: filtered.length === 0 ? /* @__PURE__ */ jsx("div", { className: "py-8 text-center text-[12px]", style: { color: "var(--text-muted)" }, children: emptyText }) : filtered.map((item, idx) => {
+        /* @__PURE__ */ jsx("div", { className: "max-h-80 overflow-y-auto p-1.5 scrollbar-hover", role: "listbox", children: filtered.length === 0 ? /* @__PURE__ */ jsx("div", { className: "py-8 text-center text-[length:var(--type-caption)]", style: { color: "var(--text-muted)" }, children: emptyText }) : filtered.map((item, idx) => {
           const active = idx === activeIdx;
           return /* @__PURE__ */ jsxs(
             "button",
@@ -970,11 +1003,11 @@ function CommandPalette({
                   item.icon ? /* @__PURE__ */ jsx("span", { className: "flex shrink-0 opacity-80", "aria-hidden": "true", children: item.icon }) : null,
                   /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
                     /* @__PURE__ */ jsx("div", { className: "truncate text-[length:var(--type-control)] font-medium", children: item.label }),
-                    item.description ? /* @__PURE__ */ jsx("div", { className: "truncate text-[11px]", style: { color: "var(--text-muted)" }, children: item.description }) : null
+                    item.description ? /* @__PURE__ */ jsx("div", { className: "truncate text-[length:var(--type-meta)]", style: { color: "var(--text-muted)" }, children: item.description }) : null
                   ] })
                 ] }),
                 /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 items-center gap-2", children: [
-                  item.group ? /* @__PURE__ */ jsx("span", { className: "text-[10.5px]", style: { color: "var(--text-muted)" }, children: item.group }) : null,
+                  item.group ? /* @__PURE__ */ jsx("span", { className: "text-[length:var(--type-meta)]", style: { color: "var(--text-muted)" }, children: item.group }) : null,
                   item.shortcut ? /* @__PURE__ */ jsx(Kbd, { children: item.shortcut }) : null
                 ] })
               ]
@@ -992,8 +1025,8 @@ function ConfirmPanel({ title, description, confirmLabel, cancelLabel = "\u53D6\
     /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 gap-3", children: [
       icon && /* @__PURE__ */ jsx("span", { className: "mt-0.5 shrink-0", style: { color: "var(--danger)" }, "aria-hidden": "true", children: icon }),
       /* @__PURE__ */ jsxs("div", { className: "min-w-0 flex-1", children: [
-        /* @__PURE__ */ jsx("div", { className: "break-words text-[12px] font-medium", style: { color: "var(--text-primary)" }, children: title }),
-        /* @__PURE__ */ jsx("p", { id: descriptionId, className: "mt-1 whitespace-pre-wrap break-words text-[11px] leading-5", style: { color: "var(--text-muted)" }, children: description })
+        /* @__PURE__ */ jsx("div", { className: "break-words text-[length:var(--type-caption)] font-medium", style: { color: "var(--text-primary)" }, children: title }),
+        /* @__PURE__ */ jsx("p", { id: descriptionId, className: "mt-1 whitespace-pre-wrap break-words text-[length:var(--type-meta)] leading-5", style: { color: "var(--text-muted)" }, children: description })
       ] })
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "mt-3 flex flex-wrap justify-end gap-2", children: [
@@ -1020,6 +1053,7 @@ function ContextMenu({
     const top = Math.max(8, Math.min(e.clientY, window.innerHeight - estimatedHeight - 8));
     setPos({ top, left });
   };
+  const { raised } = useOverlay(Boolean(pos), () => setPos(null));
   useEffect(() => {
     if (!pos) return;
     const close = () => setPos(null);
@@ -1027,16 +1061,11 @@ function ContextMenu({
       if (menuRef.current?.contains(e.target)) return;
       close();
     };
-    const onKey = (e) => {
-      if (e.key === "Escape") close();
-    };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
     window.addEventListener("scroll", close, true);
     window.addEventListener("resize", close);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", close, true);
       window.removeEventListener("resize", close);
     };
@@ -1050,7 +1079,7 @@ function ContextMenu({
           ref: menuRef,
           role: "menu",
           "data-foundation": "context-menu",
-          className: "motion-popover fixed z-[var(--z-popover)] rounded-lg border p-1 shadow-lg",
+          className: `motion-popover fixed ${raised ? "z-[var(--z-overlay-select)]" : "z-[var(--z-popover)]"} rounded-lg border p-1 shadow-lg`,
           style: {
             top: pos.top,
             left: pos.left,
@@ -1123,8 +1152,8 @@ function EmptyState({
               children: icon
             }
           ),
-          /* @__PURE__ */ jsx("p", { className: "text-[13.5px] font-medium", style: { color: "var(--text-primary)" }, children: title }),
-          /* @__PURE__ */ jsx("p", { className: "mt-1.5 max-w-sm whitespace-pre-wrap break-words text-[12px] leading-5", style: { color: "var(--text-muted)" }, children: description }),
+          /* @__PURE__ */ jsx("p", { className: "text-[length:var(--type-body)] font-medium", style: { color: "var(--text-primary)" }, children: title }),
+          /* @__PURE__ */ jsx("p", { className: "mt-1.5 max-w-sm whitespace-pre-wrap break-words text-[length:var(--type-caption)] leading-5", style: { color: "var(--text-muted)" }, children: description }),
           action && /* @__PURE__ */ jsx("div", { className: "mt-4 flex min-h-7 items-center justify-center gap-2", children: action })
         ]
       }
@@ -1150,7 +1179,7 @@ function EmptyState({
           }
         ),
         /* @__PURE__ */ jsx("p", { className: "text-sm font-medium", style: { color: "var(--text-primary)" }, children: title }),
-        /* @__PURE__ */ jsx("p", { className: "mt-1 max-w-xl whitespace-pre-wrap break-words text-[12px] leading-5", style: { color: "var(--text-muted)" }, children: description }),
+        /* @__PURE__ */ jsx("p", { className: "mt-1 max-w-xl whitespace-pre-wrap break-words text-[length:var(--type-caption)] leading-5", style: { color: "var(--text-muted)" }, children: description }),
         balanced ? /* @__PURE__ */ jsx("div", { "aria-hidden": "true", className: "h-[22px] shrink-0" }) : /* @__PURE__ */ jsx("div", { className: "mt-4 flex min-h-7 items-center justify-center gap-2", children: action })
       ]
     }
@@ -1353,7 +1382,7 @@ var DateField = forwardRef(function DateField2({
                 closePopover();
               }
             },
-            className: "h-full min-w-0 flex-1 bg-transparent pl-2.5 pr-1 text-[12px] tabular-nums outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed",
+            className: "h-full min-w-0 flex-1 bg-transparent pl-2.5 pr-1 text-[length:var(--type-caption)] tabular-nums outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed",
             style: { color: "var(--text-primary)" }
           }
         ),
@@ -1391,7 +1420,7 @@ var DateField = forwardRef(function DateField2({
             children: [
               /* @__PURE__ */ jsxs("div", { className: "mb-2 flex items-center justify-between gap-1", children: [
                 /* @__PURE__ */ jsx(IconButton, { label: "\u4E0A\u4E2A\u6708", size: 24, onClick: () => stepMonth(-1), style: { color: "var(--text-secondary)" }, children: /* @__PURE__ */ jsx(ChevronLeft, { size: 14 }) }),
-                /* @__PURE__ */ jsxs("span", { className: "text-[12.5px] font-semibold", style: { color: "var(--text-primary)" }, children: [
+                /* @__PURE__ */ jsxs("span", { className: "text-[length:var(--type-control)] font-semibold", style: { color: "var(--text-primary)" }, children: [
                   viewYear,
                   "\u5E74 ",
                   viewMonth,
@@ -1399,7 +1428,7 @@ var DateField = forwardRef(function DateField2({
                 ] }),
                 /* @__PURE__ */ jsx(IconButton, { label: "\u4E0B\u4E2A\u6708", size: 24, onClick: () => stepMonth(1), style: { color: "var(--text-secondary)" }, children: /* @__PURE__ */ jsx(ChevronRight, { size: 14 }) })
               ] }),
-              /* @__PURE__ */ jsx("div", { className: "mb-1 grid grid-cols-7 gap-0.5 text-center text-[11px]", style: { color: "var(--text-muted)" }, children: WEEKDAYS.map((day) => /* @__PURE__ */ jsx("span", { className: "py-1", children: day }, day)) }),
+              /* @__PURE__ */ jsx("div", { className: "mb-1 grid grid-cols-7 gap-0.5 text-center text-[length:var(--type-meta)]", style: { color: "var(--text-muted)" }, children: WEEKDAYS.map((day) => /* @__PURE__ */ jsx("span", { className: "py-1", children: day }, day)) }),
               /* @__PURE__ */ jsx("div", { className: "grid grid-cols-7 gap-0.5", children: cells.map((cell) => {
                 const isSelected = cell.iso === selectedIso;
                 const isToday = cell.iso === todayIso;
@@ -1413,7 +1442,7 @@ var DateField = forwardRef(function DateField2({
                       onChange(cell.iso);
                       closePopover();
                     },
-                    className: "flex h-8 w-full cursor-pointer items-center justify-center rounded-[var(--radius-md)] text-[12px] tabular-nums transition hover:bg-[var(--hover-overlay)] focus-visible:outline-none",
+                    className: "flex h-8 w-full cursor-pointer items-center justify-center rounded-[var(--radius-md)] text-[length:var(--type-caption)] tabular-nums transition hover:bg-[var(--hover-overlay)] focus-visible:outline-none",
                     style: isSelected ? { background: "var(--accent-emphasis)", color: "var(--bg-primary)", fontWeight: 600 } : isToday ? { background: "var(--accent-subtle)", color: "var(--accent-fg)", fontWeight: 600 } : { color: cell.inMonth ? "var(--text-primary)" : "var(--text-muted)", opacity: cell.inMonth ? 1 : 0.45 },
                     children: cell.day
                   },
@@ -1669,26 +1698,16 @@ function Drawer({
   ariaLabel,
   children
 }) {
-  useEffect(() => {
-    if (!open || !closeOnEscape) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, closeOnEscape, onClose]);
+  const { layer, ref, raised } = useOverlay(open, closeOnEscape ? onClose : void 0, true, contained);
   if (!open || !contained && typeof document === "undefined") return null;
   const isBottom = side === "bottom";
   const alignClass = isBottom ? "items-end justify-center" : side === "left" ? "items-stretch justify-start" : "items-stretch justify-end";
   const bottomHeightClass = contained ? detent === "tall" ? "h-[82%]" : detent === "compact" ? "max-h-[50%]" : "h-[55%]" : detent === "tall" ? "h-[82dvh]" : detent === "compact" ? "max-h-[50dvh]" : "h-[55dvh]";
-  const panelShapeClass = isBottom ? `${contained ? "w-full" : "w-full max-w-2xl"} ${bottomHeightClass} rounded-t-[var(--radius-overlay)] border-t` : `${widthClassName} h-full border-${side === "left" ? "r" : "l"}`;
-  const overlay = /* @__PURE__ */ jsx(
+  const panelShapeClass = isBottom ? `${contained ? "w-full" : "w-full max-w-2xl"} ${bottomHeightClass} rounded-t-[var(--radius-overlay)] border-t` : `${widthClassName} h-full ${side === "left" ? "border-r" : "border-l"}`;
+  const overlay = /* @__PURE__ */ jsx(OverlayParent.Provider, { value: layer, children: /* @__PURE__ */ jsx(
     "div",
     {
-      className: `${contained ? "absolute" : "fixed"} inset-0 z-[var(--z-drawer)] flex ${alignClass} backdrop-blur-xs`,
+      className: `${contained ? "absolute" : "fixed"} inset-0 ${raised ? "z-[var(--z-overlay-select)]" : "z-[var(--z-drawer)]"} flex ${alignClass} backdrop-blur-xs`,
       style: { background: "color-mix(in srgb, var(--bg-primary) 42%, rgba(0,0,0,0.34))" },
       onMouseDown: (e) => {
         if (closeOnBackdrop && e.target === e.currentTarget) onClose();
@@ -1697,6 +1716,8 @@ function Drawer({
       children: /* @__PURE__ */ jsxs(
         "div",
         {
+          ref,
+          tabIndex: -1,
           role: "dialog",
           "aria-modal": "true",
           "aria-label": ariaLabel ?? (typeof title === "string" ? title : "\u62BD\u5C49\u9762\u677F"),
@@ -1738,7 +1759,7 @@ function Drawer({
         }
       )
     }
-  );
+  ) });
   return contained ? overlay : createPortal(overlay, document.body);
 }
 function DropdownMenu({
@@ -1766,6 +1787,7 @@ function DropdownMenu({
     const left = align === "end" ? Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)) : computed.left;
     setPos({ top: computed.top, left });
   };
+  const { raised } = useOverlay(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     updatePos();
@@ -1774,17 +1796,12 @@ function DropdownMenu({
       if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return;
       setOpen(false);
     };
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     const onScroll = () => setOpen(false);
     document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", updatePos);
     return () => {
       document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", updatePos);
     };
@@ -1805,7 +1822,7 @@ function DropdownMenu({
               ref: menuRef,
               role: "menu",
               "data-foundation": "dropdown-menu",
-              className: "motion-popover fixed z-[var(--z-popover)] rounded-lg border p-1 shadow-lg",
+              className: `motion-popover fixed ${raised ? "z-[var(--z-overlay-select)]" : "z-[var(--z-popover)]"} rounded-lg border p-1 shadow-lg`,
               style: {
                 top: pos.top,
                 left: pos.left,
@@ -1924,7 +1941,7 @@ function ErrorState({ title, description, action, className = "" }) {
       style: { borderColor: "color-mix(in srgb, var(--danger) 35%, var(--border-color))", background: "var(--bg-secondary)" },
       children: [
         /* @__PURE__ */ jsx("p", { className: "text-sm font-medium", style: { color: "var(--danger)" }, children: title }),
-        /* @__PURE__ */ jsx("p", { role: "alert", className: "mt-1 max-w-xl whitespace-pre-wrap break-words text-[12px] leading-5", style: { color: "var(--text-secondary)" }, children: description }),
+        /* @__PURE__ */ jsx("p", { role: "alert", className: "mt-1 max-w-xl whitespace-pre-wrap break-words text-[length:var(--type-caption)] leading-5", style: { color: "var(--text-secondary)" }, children: description }),
         /* @__PURE__ */ jsx("div", { className: "mt-4 flex min-h-7 items-center justify-center gap-2", children: action })
       ]
     }
@@ -2193,7 +2210,7 @@ function ImageViewer({ items, initialIndex = 0, open, onClose }) {
               onClick: (event) => event.stopPropagation()
             }
           ),
-          hasNavigation && /* @__PURE__ */ jsxs("div", { className: "rounded-full bg-black/45 px-2.5 py-1 text-[11px] text-white/85", children: [
+          hasNavigation && /* @__PURE__ */ jsxs("div", { className: "rounded-full bg-black/45 px-2.5 py-1 text-[length:var(--type-meta)] text-white/85", children: [
             index + 1,
             " / ",
             items.length
@@ -2237,7 +2254,7 @@ function ImageViewer({ items, initialIndex = 0, open, onClose }) {
               ]
             }
           ),
-          /* @__PURE__ */ jsx("span", { className: "select-none text-[11px] text-white/45", children: "\u6EDA\u8F6E\u7F29\u653E \xB7 \u62D6\u52A8\u79FB\u52A8 \xB7 Esc \u6216\u70B9\u51FB\u80CC\u666F\u5173\u95ED" })
+          /* @__PURE__ */ jsx("span", { className: "select-none text-[length:var(--type-meta)] text-white/45", children: "\u6EDA\u8F6E\u7F29\u653E \xB7 \u62D6\u52A8\u79FB\u52A8 \xB7 Esc \u6216\u70B9\u51FB\u80CC\u666F\u5173\u95ED" })
         ] })
       ]
     }
@@ -2298,7 +2315,7 @@ function InlineNotice({
     {
       role: resolvedRole,
       "data-testid": testId,
-      className: `break-words rounded-[var(--radius-md)] border px-3 py-2 text-[12px] leading-5 ${action ? "flex flex-wrap items-center justify-between gap-2" : ""} ${className}`,
+      className: `break-words rounded-[var(--radius-md)] border px-3 py-2 text-[length:var(--type-caption)] leading-5 ${action ? "flex flex-wrap items-center justify-between gap-2" : ""} ${className}`,
       style: palette,
       children: [
         /* @__PURE__ */ jsx("div", { className: "min-w-0 flex-1", children }),
@@ -2544,17 +2561,17 @@ function MetricStrip({
         ...style
       },
       children: items.map((item) => /* @__PURE__ */ jsxs("div", { className: "min-w-0", title: item.title, children: [
-        /* @__PURE__ */ jsx("div", { className: "truncate text-[12px]", style: { color: "var(--text-muted)" }, children: item.label }),
+        /* @__PURE__ */ jsx("div", { className: "truncate text-[length:var(--type-caption)]", style: { color: "var(--text-muted)" }, children: item.label }),
         /* @__PURE__ */ jsxs("div", { className: "mt-1 flex flex-wrap items-baseline gap-1.5", children: [
           /* @__PURE__ */ jsx(
             "span",
             {
-              className: "max-w-full truncate text-[15px] font-semibold tracking-tight tabular-nums",
+              className: "max-w-full truncate text-[length:var(--type-title)] font-semibold tracking-tight tabular-nums",
               style: { color: VALUE_TONE_COLOR[item.tone ?? "default"] },
               children: item.value
             }
           ),
-          item.subValue && /* @__PURE__ */ jsx("span", { className: "text-[12px] tabular-nums", style: { color: "var(--text-muted)" }, children: item.subValue })
+          item.subValue && /* @__PURE__ */ jsx("span", { className: "text-[length:var(--type-caption)] tabular-nums", style: { color: "var(--text-muted)" }, children: item.subValue })
         ] })
       ] }, item.label))
     }
@@ -2880,7 +2897,7 @@ function SegmentedControl({ items, value, onChange, ariaLabel, className = "" })
             type: "button",
             "aria-pressed": selected,
             disabled: item.disabled,
-            className: `inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-full px-3.5 text-[13.5px] font-medium transition disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:px-2.5 sm:text-[11.5px] ${selected ? "" : "hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]"}`,
+            className: `inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-full px-3.5 text-[length:var(--type-body)] font-medium transition disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:px-2.5 sm:text-[length:var(--type-caption)] ${selected ? "" : "hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]"}`,
             style: { color: selected ? "var(--accent-fg)" : "var(--text-muted)", background: selected ? "var(--accent-subtle)" : void 0 },
             onClick: () => onChange(item.id),
             children: [
@@ -2911,8 +2928,11 @@ var SelectField = forwardRef(
     const innerRef = useRef(null);
     const triggerRef = useRef(null);
     useImperativeHandle(forwardedRef, () => innerRef.current);
+    const listId = useId();
+    const [active, setActive] = useState(-1);
     const menuRef = useRef(null);
     const [open, setOpen] = useState(false);
+    useOverlay(open, () => setOpen(false));
     const [options, setOptions] = useState([]);
     const [currentValue, setCurrentValue] = useState("");
     const [selectedLabel, setSelectedLabel] = useState("");
@@ -2927,6 +2947,22 @@ var SelectField = forwardRef(
     useLayoutEffect(() => {
       syncSelectedLabel();
     }, [value, defaultValue, children, syncSelectedLabel]);
+    useEffect(() => {
+      const el = innerRef.current;
+      const form = el?.form;
+      if (!form || !el) return;
+      const reset = (event) => queueMicrotask(() => {
+        if (event.defaultPrevented || innerRef.current !== el) return;
+        if (value != null && !Array.isArray(value)) el.value = String(value);
+        setOpen(false);
+        syncSelectedLabel();
+      });
+      form.addEventListener("reset", reset);
+      return () => form.removeEventListener("reset", reset);
+    }, [props.form, value, syncSelectedLabel]);
+    useLayoutEffect(() => {
+      if (open && active >= 0) document.getElementById(listId + "-" + active)?.scrollIntoView?.({ block: "nearest" });
+    }, [active, open, listId]);
     const syncFromDom = useCallback(() => {
       const el = innerRef.current;
       const triggerEl = triggerRef.current;
@@ -2937,11 +2973,12 @@ var SelectField = forwardRef(
         return {
           value: opt.value,
           label: opt.text,
-          disabled: opt.disabled,
+          disabled: opt.disabled || parent?.tagName === "OPTGROUP" && parent.disabled,
           group
         };
       });
       setOptions(list);
+      setActive(list[el.selectedIndex]?.disabled ? -1 : el.selectedIndex);
       setCurrentValue(el.value);
       setSelectedLabel(el.options[el.selectedIndex]?.text ?? "");
       const rect = triggerEl.getBoundingClientRect();
@@ -2978,11 +3015,25 @@ var SelectField = forwardRef(
     };
     const handleTriggerKeyDown = (e) => {
       if (disabled) return;
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (open && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        if (options[active] && !options[active].disabled) selectValue(options[active].value);
+        return;
+      }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Home" || e.key === "End") {
         e.preventDefault();
         if (!open) {
           syncFromDom();
           setOpen(true);
+          return;
+        }
+        const step = e.key === "ArrowUp" || e.key === "End" ? -1 : 1;
+        const start = e.key === "Home" ? -1 : e.key === "End" || active < 0 && step < 0 ? options.length : active;
+        for (let i = start + step; i >= 0 && i < options.length; i += step) {
+          if (!options[i].disabled) {
+            setActive(i);
+            break;
+          }
         }
       }
     };
@@ -3009,7 +3060,7 @@ var SelectField = forwardRef(
         setOpen(false);
       };
       const handleKeyDown = (e) => {
-        if (e.key === "Escape" || e.key === "Tab") {
+        if (e.key === "Tab") {
           setOpen(false);
         }
       };
@@ -3037,13 +3088,15 @@ var SelectField = forwardRef(
           type: "button",
           role: "combobox",
           "aria-expanded": open,
+          "aria-controls": open ? listId : void 0,
+          "aria-activedescendant": open && active >= 0 ? listId + "-" + active : void 0,
           "aria-haspopup": "listbox",
           "aria-label": props["aria-label"],
           disabled,
           onMouseDown: handleTriggerMouseDown,
           onClick: handleTriggerClick,
           onKeyDown: handleTriggerKeyDown,
-          className: `theme-input inline-flex h-9 min-w-0 w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 text-left text-xs outline-none transition disabled:cursor-not-allowed disabled:opacity-50 ${className}`,
+          className: `foundation-select-field theme-input inline-flex h-9 min-w-0 w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 text-left text-[length:var(--type-control)] outline-none transition disabled:cursor-not-allowed disabled:opacity-50 ${className}`,
           style,
           children: [
             /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate", children: selectedLabel }),
@@ -3082,6 +3135,8 @@ var SelectField = forwardRef(
           {
             ref: menuRef,
             role: "listbox",
+            id: listId,
+            "data-foundation": "select-options",
             "aria-label": props["aria-label"] || "\u4E0B\u62C9\u9009\u9879",
             "data-testid": "select-field-popover",
             className: "scrollbar-hover fixed z-[var(--z-overlay-select)] overflow-y-auto rounded-[var(--radius-md)] border p-1 shadow-lg backdrop-blur-md",
@@ -3102,7 +3157,7 @@ var SelectField = forwardRef(
                 showGroupHeader && /* @__PURE__ */ jsx(
                   "div",
                   {
-                    className: `px-2.5 pb-1 text-[10.5px] font-medium ${idx > 0 ? "mt-2 pt-1" : "pt-1"}`,
+                    className: `px-2.5 pb-1 text-[length:var(--type-meta)] font-medium ${idx > 0 ? "mt-2 pt-1" : "pt-1"}`,
                     style: { color: "var(--text-muted)" },
                     children: opt.group
                   }
@@ -3112,6 +3167,8 @@ var SelectField = forwardRef(
                   {
                     type: "button",
                     role: "option",
+                    id: listId + "-" + idx,
+                    tabIndex: -1,
                     "aria-selected": selected,
                     disabled: opt.disabled,
                     onMouseDown: (e) => {
@@ -3120,9 +3177,9 @@ var SelectField = forwardRef(
                     onClick: () => {
                       if (!opt.disabled) selectValue(opt.value);
                     },
-                    className: "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-left text-xs transition hover:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45",
+                    className: "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--type-control)] transition hover:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45",
                     style: {
-                      background: selected ? "var(--accent-subtle)" : void 0,
+                      background: idx === active ? "var(--accent-subtle)" : void 0,
                       color: selected ? "var(--accent-fg)" : "var(--text-primary)",
                       fontWeight: selected ? 600 : 400
                     },
@@ -3207,7 +3264,7 @@ function Slider({
   return /* @__PURE__ */ jsxs("div", { className: `w-full min-w-0 space-y-1.5 ${className}`.trim(), "data-foundation": "slider", children: [
     label || showValue ? /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-2 text-[length:var(--type-caption)]", children: [
       label ? /* @__PURE__ */ jsx("label", { htmlFor: id, className: "font-medium", style: { color: "var(--text-primary)" }, children: label }) : /* @__PURE__ */ jsx("span", {}),
-      showValue ? /* @__PURE__ */ jsxs("output", { htmlFor: id, className: "font-mono text-[11.5px] tabular-nums", style: { color: "var(--accent-fg)" }, children: [
+      showValue ? /* @__PURE__ */ jsxs("output", { htmlFor: id, className: "font-mono text-[length:var(--type-caption)] tabular-nums", style: { color: "var(--accent-fg)" }, children: [
         value,
         unit
       ] }) : null
@@ -3404,7 +3461,7 @@ function TabStrip({ label, items, activeId, onSelect, onClose, itemTestId, varia
                     title: item.title ?? (compact ? item.label : void 0),
                     "data-testid": item.testId,
                     "data-instance-id": item.id,
-                    className: `inline-flex h-8 min-w-0 cursor-pointer items-center outline-offset-[-2px] transition-colors ${active ? "font-medium" : ""} ${compact ? "w-7 justify-center rounded px-0" : variant === "pill" ? `max-w-52 gap-1.5 rounded-full px-3 text-[12px] ${active ? "" : "hover:bg-[var(--hover-overlay)]"}` : variant === "underline" ? "max-w-52 gap-2 rounded-t rounded-b-none px-2 text-[12px]" : "max-w-52 gap-2 rounded px-2 text-[12px]"}`,
+                    className: `inline-flex h-8 min-w-0 cursor-pointer items-center outline-offset-[-2px] transition-colors ${active ? "font-medium" : ""} ${compact ? "w-7 justify-center rounded px-0" : variant === "pill" ? `max-w-52 gap-1.5 rounded-full px-3 text-[length:var(--type-caption)] ${active ? "" : "hover:bg-[var(--hover-overlay)]"}` : variant === "underline" ? "max-w-52 gap-2 rounded-t rounded-b-none px-2 text-[length:var(--type-caption)]" : "max-w-52 gap-2 rounded px-2 text-[length:var(--type-caption)]"}`,
                     style: {
                       color: variant === "pill" ? active ? "var(--accent-fg)" : "var(--text-muted)" : active ? "var(--text-primary)" : "var(--text-muted)",
                       borderBottom: variant === "underline" ? "2px solid" : void 0,
@@ -3735,7 +3792,7 @@ function ToastBubble({
       onClick: () => item.onClick?.(),
       children: [
         /* @__PURE__ */ jsx(Icon, { size: 15, strokeWidth: 1.8, className: "mt-0.5 shrink-0", "aria-hidden": "true" }),
-        /* @__PURE__ */ jsx("span", { className: "min-w-0 text-[12px] leading-5", style: { color: "var(--text-primary)" }, children: item.message }),
+        /* @__PURE__ */ jsx("span", { className: "min-w-0 text-[length:var(--type-caption)] leading-5", style: { color: "var(--text-primary)" }, children: item.message }),
         /* @__PURE__ */ jsx(
           "button",
           {
@@ -3866,7 +3923,7 @@ function WorkspaceSubtoolbar({
       {
         "data-foundation": "workspace-subtoolbar",
         "data-testid": testId,
-        className: `workspace-subtoolbar relative z-[var(--z-sticky)] flex shrink-0 select-none items-center gap-2 px-4 text-[11px] ${className}`.trim(),
+        className: `workspace-subtoolbar relative z-[var(--z-sticky)] flex shrink-0 select-none items-center gap-2 px-4 text-[length:var(--type-meta)] ${className}`.trim(),
         children
       }
     );
@@ -3877,7 +3934,7 @@ function WorkspaceSubtoolbar({
       {
         "data-foundation": "workspace-subtoolbar",
         "data-testid": testId,
-        className: `workspace-subtoolbar relative z-[var(--z-sticky)] grid shrink-0 select-none grid-cols-3 items-center gap-2 px-4 text-[11px] ${className}`.trim(),
+        className: `workspace-subtoolbar relative z-[var(--z-sticky)] grid shrink-0 select-none grid-cols-3 items-center gap-2 px-4 text-[length:var(--type-meta)] ${className}`.trim(),
         children: [
           /* @__PURE__ */ jsx("div", { className: "flex min-w-0 items-center justify-start gap-2", children: leadingNode }),
           /* @__PURE__ */ jsx("div", { className: "flex items-center justify-center gap-1", children: center }),
@@ -3891,7 +3948,7 @@ function WorkspaceSubtoolbar({
     {
       "data-foundation": "workspace-subtoolbar",
       "data-testid": testId,
-      className: `workspace-subtoolbar relative z-[var(--z-sticky)] flex shrink-0 select-none items-center justify-between gap-2 px-4 text-[11px] ${className}`.trim(),
+      className: `workspace-subtoolbar relative z-[var(--z-sticky)] flex shrink-0 select-none items-center justify-between gap-2 px-4 text-[length:var(--type-meta)] ${className}`.trim(),
       children: [
         /* @__PURE__ */ jsx("div", { className: "flex min-w-0 items-center gap-2", children: leadingNode }),
         trailingNode != null && /* @__PURE__ */ jsx("div", { className: "flex shrink-0 items-center gap-1.5", children: trailingNode })
@@ -4052,7 +4109,7 @@ function applyMrcapTheme(themeId, options = {}) {
   if (typeof document !== "undefined") {
     document.documentElement.dataset.theme = normalized;
   }
-  if (options.persist !== false && typeof localStorage !== "undefined") {
+  if (options.persist !== false) {
     try {
       localStorage.setItem(options.storageKey ?? THEME_STORAGE_KEY, normalized);
     } catch {
@@ -4065,7 +4122,7 @@ function applyMrcapFontScale(scale, options = {}) {
   if (typeof document !== "undefined") {
     document.documentElement.dataset.fontScale = normalized;
   }
-  if (options.persist !== false && typeof localStorage !== "undefined") {
+  if (options.persist !== false) {
     try {
       localStorage.setItem(options.storageKey ?? FONT_SCALE_STORAGE_KEY, normalized);
     } catch {
@@ -4124,7 +4181,7 @@ function installScrollbarAutoHide() {
   };
 }
 function initMrcapRuntime(options = {}) {
-  if (typeof localStorage !== "undefined") {
+  if (typeof document !== "undefined") {
     try {
       applyMrcapTheme(localStorage.getItem(options.themeKey ?? THEME_STORAGE_KEY), { persist: false });
       applyMrcapFontScale(localStorage.getItem(options.fontScaleKey ?? FONT_SCALE_STORAGE_KEY), { persist: false });

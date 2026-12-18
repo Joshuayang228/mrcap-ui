@@ -43,7 +43,7 @@ export function Slider({
             <span />
           )}
           {showValue ? (
-            <output htmlFor={id} className="font-mono text-[11.5px] tabular-nums" style={{ color: 'var(--accent-fg)' }}>
+            <output htmlFor={id} className="font-mono text-[length:var(--type-caption)] tabular-nums" style={{ color: 'var(--accent-fg)' }}>
               {value}
               {unit}
             </output>

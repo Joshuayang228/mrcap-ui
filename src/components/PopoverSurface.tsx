@@ -1,3 +1,4 @@
+import { useOverlay } from '../shared/overlay'
 import { forwardRef, useEffect, useRef, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -132,6 +133,8 @@ export function PopoverSurface({
 }: PopoverSurfaceProps) {
   const panelRef = useRef<HTMLDivElement>(null)
 
+  const { raised } = useOverlay(open && Boolean(onClose), closeOnEscape ? onClose : undefined)
+
   useEffect(() => {
     if (!open || !onClose) return
     const handleMouseDown = (event: MouseEvent) => {
@@ -142,16 +145,9 @@ export function PopoverSurface({
       if (containerRef?.current?.contains(target)) return
       onClose()
     }
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (!closeOnEscape || event.key !== 'Escape') return
-      event.stopPropagation()
-      onClose()
-    }
     if (closeOnOutsideClick) document.addEventListener('mousedown', handleMouseDown)
-    if (closeOnEscape) window.addEventListener('keydown', handleKeyDown)
     return () => {
       if (closeOnOutsideClick) document.removeEventListener('mousedown', handleMouseDown)
-      if (closeOnEscape) window.removeEventListener('keydown', handleKeyDown)
     }
   }, [open, onClose, containerRef, closeOnOutsideClick, closeOnEscape])
 
@@ -179,7 +175,7 @@ export function PopoverSurface({
       onClick={(event: ReactMouseEvent<HTMLDivElement>) => {
         if (stopPropagation) event.stopPropagation()
       }}
-      className={`${placementClass} motion-popover z-[var(--z-popover)] rounded-lg border p-1 shadow-lg ${className}`}
+      className={`${placementClass} motion-popover ${raised ? 'z-[var(--z-overlay-select)]' : 'z-[var(--z-popover)]'} rounded-lg border p-1 shadow-lg ${className}`}
       style={{
         borderColor: 'var(--border-color)',
         background: 'var(--dropdown-bg)',
@@ -274,7 +270,7 @@ export const FloatingMenuItem = forwardRef<HTMLButtonElement, FloatingMenuItemPr
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onFocus={onFocus}
-      className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[12px] transition focus-visible:bg-[var(--hover-overlay)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 ${active ? '' : 'hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]'} ${className}`}
+      className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[length:var(--type-caption)] transition focus-visible:bg-[var(--hover-overlay)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45 ${active ? '' : 'hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]'} ${className}`}
       style={{ color, background }}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -282,7 +278,7 @@ export const FloatingMenuItem = forwardRef<HTMLButtonElement, FloatingMenuItemPr
         <div className="min-w-0 flex-1">
           <div className="truncate font-medium">{children}</div>
           {description && (
-            <div className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
+            <div className="truncate text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
               {description}
             </div>
           )}

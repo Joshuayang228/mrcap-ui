@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react'
+import { OverlayParent, useOverlay } from '../shared/overlay'
+import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 export interface ActionSheetAction {
@@ -38,108 +39,100 @@ export function ActionSheet({
   cancelLabel = '取消',
   contained = false,
 }: ActionSheetProps) {
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        onClose()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  const { layer, ref, raised } = useOverlay(open, onClose, true, contained)
 
   if (!open || (!contained && typeof document === 'undefined')) return null
 
   const sheet = (
-    <div
-      className={`${contained ? 'absolute' : 'fixed'} inset-0 z-[var(--z-drawer)] flex items-end justify-center bg-black/35 px-2.5`}
-      style={{
-        paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom))',
-      }}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose()
-      }}
-      data-foundation="action-sheet-backdrop"
-    >
+    <OverlayParent.Provider value={layer}>
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={typeof title === 'string' ? title : '操作菜单'}
-        data-foundation="action-sheet"
-        className="flex max-h-full w-full max-w-md flex-col gap-[var(--mobile-group-gap)]"
+        className={`${contained ? 'absolute' : 'fixed'} inset-0 ${raised ? 'z-[var(--z-overlay-select)]' : 'z-[var(--z-drawer)]'} flex items-end justify-center bg-black/35 px-2.5`}
+        style={{
+          paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom))',
+        }}
+        onMouseDown={(e) => {
+          if (e.target === e.currentTarget) onClose()
+        }}
+        data-foundation="action-sheet-backdrop"
       >
         <div
-          className="min-h-0 overflow-y-auto overscroll-contain rounded-[var(--radius-card)] backdrop-blur-xl"
-          style={{ background: 'color-mix(in srgb, var(--card-bg) 94%, transparent)' }}
+          ref={ref} tabIndex={-1} role="dialog"
+          aria-modal="true"
+          aria-label={typeof title === 'string' ? title : '操作菜单'}
+          data-foundation="action-sheet"
+          className="flex max-h-full w-full max-w-md flex-col gap-[var(--mobile-group-gap)]"
         >
-          {(title || description) ? (
-            <div className="space-y-1 px-[var(--mobile-inset)] py-3.5 text-center">
-              {title ? (
-                <div className="text-[length:var(--type-caption)] font-semibold" style={{ color: 'var(--text-muted)' }}>
-                  {title}
-                </div>
-              ) : null}
-              {description ? (
-                <div className="text-[length:var(--type-meta)] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                  {description}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-
-          {actions.map((action, idx) => {
-            const showDivider = idx > 0 || Boolean(title || description)
-            return (
-              <button
-                key={action.id}
-                type="button"
-                disabled={action.disabled}
-                onClick={() => {
-                  if (action.disabled) return
-                  onClose()
-                  action.onSelect()
-                }}
-                className="relative flex min-h-[var(--mobile-action)] w-full cursor-pointer items-center justify-center gap-2 px-[var(--mobile-inset)] py-3 text-center transition hover:bg-[var(--hover-overlay)] active:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45"
-                style={{
-                  color: action.tone === 'danger' ? 'var(--danger)' : 'var(--text-primary)',
-                }}
-              >
-                {showDivider ? (
-                  <span
-                    className="pointer-events-none absolute top-0 right-0 left-0 h-[0.5px]"
-                    style={{ background: 'color-mix(in srgb, var(--border-color) 55%, transparent)' }}
-                    aria-hidden="true"
-                  />
+          <div
+            className="min-h-0 overflow-y-auto overscroll-contain rounded-[var(--radius-card)] backdrop-blur-xl"
+            style={{ background: 'color-mix(in srgb, var(--card-bg) 94%, transparent)' }}
+          >
+            {(title || description) ? (
+              <div className="space-y-1 px-[var(--mobile-inset)] py-3.5 text-center">
+                {title ? (
+                  <div className="text-[length:var(--type-caption)] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                    {title}
+                  </div>
                 ) : null}
-                {action.icon ? <span className="flex shrink-0" aria-hidden="true">{action.icon}</span> : null}
-                <span className="min-w-0 break-words">
-                  <span className="block text-[length:var(--type-title)] font-normal leading-[1.5]">{action.label}</span>
-                  {action.description ? (
-                    <span className="mt-[var(--mobile-text-gap)] block text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
-                      {action.description}
-                    </span>
-                  ) : null}
-                </span>
-              </button>
-            )
-          })}
-        </div>
+                {description ? (
+                  <div className="text-[length:var(--type-meta)] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                    {description}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex min-h-[var(--mobile-action)] w-full cursor-pointer items-center shrink-0 justify-center rounded-[var(--radius-card)] text-[length:var(--type-title)] font-semibold transition hover:bg-[var(--hover-overlay)] active:bg-[var(--hover-overlay)]"
-          style={{
-            background: 'var(--card-bg)',
-            color: 'var(--text-primary)',
-          }}
-        >
-          {cancelLabel}
-        </button>
+            {actions.map((action, idx) => {
+              const showDivider = idx > 0 || Boolean(title || description)
+              return (
+                <button
+                  key={action.id}
+                  type="button"
+                  disabled={action.disabled}
+                  onClick={() => {
+                    if (action.disabled) return
+                    onClose()
+                    action.onSelect()
+                  }}
+                  className="relative flex min-h-[var(--mobile-action)] w-full cursor-pointer items-center justify-center gap-2 px-[var(--mobile-inset)] py-3 text-center transition hover:bg-[var(--hover-overlay)] active:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45"
+                  style={{
+                    color: action.tone === 'danger' ? 'var(--danger)' : 'var(--text-primary)',
+                  }}
+                >
+                  {showDivider ? (
+                    <span
+                      className="pointer-events-none absolute top-0 right-0 left-0 h-[0.5px]"
+                      style={{ background: 'color-mix(in srgb, var(--border-color) 55%, transparent)' }}
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  {action.icon ? <span className="flex shrink-0" aria-hidden="true">{action.icon}</span> : null}
+                  <span className="min-w-0 break-words">
+                    <span className="block text-[length:var(--type-title)] font-normal leading-[1.5]">{action.label}</span>
+                    {action.description ? (
+                      <span className="mt-[var(--mobile-text-gap)] block text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
+                        {action.description}
+                      </span>
+                    ) : null}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex min-h-[var(--mobile-action)] w-full cursor-pointer items-center shrink-0 justify-center rounded-[var(--radius-card)] text-[length:var(--type-title)] font-semibold transition hover:bg-[var(--hover-overlay)] active:bg-[var(--hover-overlay)]"
+            style={{
+              background: 'var(--card-bg)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            {cancelLabel}
+          </button>
+        </div>
       </div>
-    </div>
+    </OverlayParent.Provider>
   )
 
   return contained ? sheet : createPortal(sheet, document.body)
