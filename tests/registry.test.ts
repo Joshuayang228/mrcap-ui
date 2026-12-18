@@ -39,11 +39,13 @@ describe('mrcap-ui 资产注册表与样式契约一致性', () => {
     expect(stripped).not.toContain('scrollbar-width: thin')
   })
 
-  it('沉淀的 6 份 AI 设计与信息呈现规范 Skill 文件齐全', () => {
+  it('沉淀的 8 份 AI 设计与工程规范 Skill 文件齐全', () => {
     for (const file of [
       'skills/mrcap-ui.md',
       'skills/info-architecture.md',
       'skills/design-taste.md',
+      'skills/settings-and-forms.md',
+      'skills/state-and-concurrency.md',
       'skills/interaction-rules.md',
       'skills/mobile-guidelines.md',
       'skills/ui-audit-checklist.md',

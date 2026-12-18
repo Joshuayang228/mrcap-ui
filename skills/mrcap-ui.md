@@ -7,8 +7,10 @@
 
 | 你正在做什么 | 必读规范 |
 |---|---|
-| 设计页面结构、排布信息、写标题/副标题/空态/数据状态 | `info-architecture.md`（信息呈现、文案零废话与数据真实性） |
+| 设计页面结构、排布信息、写标题/副标题/空态/数据状态 | `info-architecture.md`（信息呈现、中英分层、三面隔离与数据真实性） |
 | 选色、调透明度/毛玻璃、定圆角/阴影/留白/排版/滚动条 | `design-taste.md`（视觉与材质审美 · 2.0 表面基线） |
+| 设计设置页、多步骤配置表单、首次冷启动引导 | `settings-and-forms.md`（设置信息架构与复杂表单规范） |
+| 设计 Store、流式回合、异步水合与并发防竞态 | `state-and-concurrency.md`（前端状态架构与并发治理） |
 | 选表单控件、写按钮/Tooltip/弹窗、处理异步与状态切换 | `interaction-rules.md`（交互防呆、零抖动与四态规范） |
 | 开发手机 Web / PWA / Capacitor 移动端页面 | `mobile-guidelines.md`（移动端无 Hover、安全区与触控规范） |
 | 完成页面后做自检、视觉巡检或交互验收 | `ui-audit-checklist.md`（量化设计与交互审计清单） |

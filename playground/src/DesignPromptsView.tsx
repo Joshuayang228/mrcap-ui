@@ -4,6 +4,8 @@ import { ActionButton, useToast } from 'mrcap-ui'
 import mrcapUiMd from '../../skills/mrcap-ui.md?raw'
 import infoArchMd from '../../skills/info-architecture.md?raw'
 import designTasteMd from '../../skills/design-taste.md?raw'
+import settingsFormsMd from '../../skills/settings-and-forms.md?raw'
+import stateConcurrencyMd from '../../skills/state-and-concurrency.md?raw'
 import interactionMd from '../../skills/interaction-rules.md?raw'
 import mobileMd from '../../skills/mobile-guidelines.md?raw'
 import auditChecklistMd from '../../skills/ui-audit-checklist.md?raw'
@@ -11,6 +13,8 @@ import auditChecklistMd from '../../skills/ui-audit-checklist.md?raw'
 type SkillDocId =
   | 'info-architecture'
   | 'design-taste'
+  | 'settings-and-forms'
+  | 'state-and-concurrency'
   | 'interaction-rules'
   | 'mobile-guidelines'
   | 'ui-audit-checklist'
@@ -24,12 +28,14 @@ interface SkillDocEntry {
 }
 
 const SKILL_DOCS: readonly SkillDocEntry[] = [
-  { id: 'info-architecture', label: '信息呈现原则', filePath: 'skills/info-architecture.md', content: infoArchMd },
-  { id: 'design-taste', label: '视觉与材质审美', filePath: 'skills/design-taste.md', content: designTasteMd },
-  { id: 'interaction-rules', label: '交互防呆规范', filePath: 'skills/interaction-rules.md', content: interactionMd },
+  { id: 'info-architecture', label: '信息呈现', filePath: 'skills/info-architecture.md', content: infoArchMd },
+  { id: 'design-taste', label: '视觉审美', filePath: 'skills/design-taste.md', content: designTasteMd },
+  { id: 'settings-and-forms', label: '设置与表单', filePath: 'skills/settings-and-forms.md', content: settingsFormsMd },
+  { id: 'state-and-concurrency', label: '状态与并发', filePath: 'skills/state-and-concurrency.md', content: stateConcurrencyMd },
+  { id: 'interaction-rules', label: '交互防呆', filePath: 'skills/interaction-rules.md', content: interactionMd },
   { id: 'mobile-guidelines', label: '移动端规范', filePath: 'skills/mobile-guidelines.md', content: mobileMd },
-  { id: 'ui-audit-checklist', label: '量化审计清单', filePath: 'skills/ui-audit-checklist.md', content: auditChecklistMd },
-  { id: 'mrcap-ui', label: '总入口与硬红线', filePath: 'skills/mrcap-ui.md', content: mrcapUiMd },
+  { id: 'ui-audit-checklist', label: '审计清单', filePath: 'skills/ui-audit-checklist.md', content: auditChecklistMd },
+  { id: 'mrcap-ui', label: '总入口与红线', filePath: 'skills/mrcap-ui.md', content: mrcapUiMd },
 ]
 
 function renderInline(text: string): ReactNode[] {
