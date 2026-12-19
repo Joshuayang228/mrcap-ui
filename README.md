@@ -15,7 +15,7 @@
 ```json
 {
   "dependencies": {
-    "mrcap-ui": "github:Joshuayang228/mrcap-ui#v0.6.1"
+    "mrcap-ui": "github:Joshuayang228/mrcap-ui#v0.7.0"
   }
 }
 ```

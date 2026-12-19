@@ -10,8 +10,8 @@
 | S3 `英语学习` 真实消费试点 | ✅ 完成 | 移除本地 `foundation/` 副本切至 `mrcap-ui`，`tsc` + `vitest`（12/12 含 AST 门禁）+ `vite build` 全绿 | [v0.1.0 施工合同](requirements/mrcap-ui-v0.1.0-contract.md) |
 | S4 GitHub 开源发版（`v0.1.0`）与 L2 模板收口 | ✅ 完成 | 推送 `Joshuayang228/mrcap-ui` 打 `v0.1.0` Tag，完成远端安装复验与 L2 模板归档提示 | [v0.1.0 施工合同](requirements/mrcap-ui-v0.1.0-contract.md) |
 | S5 设计规范与门禁 | ✅ 完成 | v0.5.0 至 v0.6.1 | [规范](../skills/mrcap-ui.md) |
-| S6 移动端设计系统 | 开发版 | 尺寸、组件、交互展厅与回归测试 | [移动端指南](../skills/mobile-guidelines.md) |
-| S7 独立安装验证与页面组合 | 开发版 | 阅读清单样张与本地打包回归 | [质量总控](quality.md) |
+| S6 移动端设计系统 | v0.7.0 | 尺寸、组件、交互展厅与回归测试 | [移动端指南](../skills/mobile-guidelines.md) |
+| S7 独立安装验证与页面组合 | v0.7.0 | 阅读清单样张与本地打包回归 | [质量总控](quality.md) |
 
 ---
 

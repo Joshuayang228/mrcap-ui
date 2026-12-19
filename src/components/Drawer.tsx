@@ -48,7 +48,7 @@ export function Drawer({
   ariaLabel,
   children,
 }: DrawerProps) {
-  const { layer, ref, raised } = useOverlay(open, closeOnEscape ? onClose : undefined, true, contained)
+  const { layer, ref, modalZIndex } = useOverlay(open, closeOnEscape ? onClose : undefined, true, contained)
 
   if (!open || (!contained && typeof document === 'undefined')) return null
 
@@ -78,8 +78,11 @@ export function Drawer({
   const overlay = (
     <OverlayParent.Provider value={layer}>
       <div
-        className={`${contained ? 'absolute' : 'fixed'} inset-0 ${raised ? 'z-[var(--z-overlay-select)]' : 'z-[var(--z-drawer)]'} flex ${alignClass} backdrop-blur-xs`}
-        style={{ background: 'color-mix(in srgb, var(--bg-primary) 42%, rgba(0,0,0,0.34))' }}
+        className={`${contained ? 'absolute' : 'fixed'} inset-0 z-[var(--z-drawer)] flex ${alignClass} backdrop-blur-xs`}
+        style={{
+          background: 'color-mix(in srgb, var(--bg-primary) 42%, rgba(0,0,0,0.34))',
+          zIndex: modalZIndex,
+        }}
         onMouseDown={(e) => {
           if (closeOnBackdrop && e.target === e.currentTarget) onClose()
         }}

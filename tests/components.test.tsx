@@ -534,3 +534,74 @@ it('通知操作与关闭独立，焦点停留暂停计时，离开后恢复', (
     vi.useRealTimers()
   }
 })
+
+it('多条通知陆续触发时，不重置既有通知的倒计时', () => {
+  vi.useFakeTimers()
+  try {
+    function Demo() {
+      const { toast } = useToast()
+      return (
+        <>
+          <button onClick={() => toast('第一条', 'info', { durationMs: 1000 })}>发一</button>
+          <button onClick={() => toast('第二条', 'info', { durationMs: 4000 })}>发二</button>
+        </>
+      )
+    }
+    render(<ToastProvider><Demo /></ToastProvider>)
+    fireEvent.click(screen.getByText('发一'))
+    act(() => vi.advanceTimersByTime(700))
+    fireEvent.click(screen.getByText('发二'))
+    // 第一条原本仅剩 300ms + 320ms 退场，若被重置则不会在 700ms 内消失
+    act(() => vi.advanceTimersByTime(700))
+    expect(screen.queryByText('第一条')).toBeNull()
+    expect(screen.getByText('第二条')).toBeTruthy()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('嵌套弹窗与抽屉按深度提权在 modal 区间，严格让位于 overlay-select', () => {
+  render(
+    <ModalShell open onClose={vi.fn()} ariaLabel="外层弹窗">
+      <Drawer open onClose={vi.fn()} title="内层抽屉">
+        <ModalShell open onClose={vi.fn()} ariaLabel="最内弹窗">内容</ModalShell>
+      </Drawer>
+    </ModalShell>,
+  )
+  const drawerBackdrop = document.querySelector('[data-foundation="drawer-backdrop"]') as HTMLElement
+  expect(drawerBackdrop.style.zIndex).toBe('calc(var(--z-modal) + 1)')
+  const innerModalBackdrop = screen.getByRole('dialog', { name: '最内弹窗' }).parentElement as HTMLElement
+  expect(innerModalBackdrop.style.zIndex).toBe('calc(var(--z-modal) + 2)')
+})
+
+it('SelectField 展开期间异步更新选项时实时刷新列表', () => {
+  function Demo({ items }: { items: string[] }) {
+    return (
+      <SelectField aria-label="模型" defaultValue={items[0]}>
+        {items.map((item) => <option key={item} value={item}>{item}</option>)}
+      </SelectField>
+    )
+  }
+  const { rerender } = render(<Demo items={['gpt-4o']} />)
+  fireEvent.click(screen.getByRole('combobox', { name: '模型' }))
+  expect(screen.getByRole('option', { name: 'gpt-4o' })).toBeTruthy()
+  rerender(<Demo items={['gpt-4o', 'claude-sonnet']} />)
+  expect(screen.getByRole('option', { name: 'claude-sonnet' })).toBeTruthy()
+})
+
+it('SelectField 菜单重排后按值保留高亮，宿主拒绝变更时保持原标签', async () => {
+  const changed = vi.fn()
+  const view = (items: string[]) => (
+    <SelectField aria-label="语言" value="甲" onChange={event => changed(event.target.value)}>
+      {items.map(item => <option key={item} value={item}>{item}</option>)}
+    </SelectField>
+  )
+  const { rerender } = render(view(['甲', '乙', '丙']))
+  const trigger = screen.getByRole('combobox', { name: '语言' })
+  fireEvent.click(trigger)
+  fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+  rerender(view(['乙', '丙', '甲']))
+  await act(async () => { fireEvent.keyDown(trigger, { key: 'Enter' }) })
+  expect(changed.mock.calls).toEqual([['乙']])
+  expect(trigger.textContent).toBe('甲')
+})

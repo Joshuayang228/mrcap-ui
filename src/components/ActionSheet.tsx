@@ -39,16 +39,17 @@ export function ActionSheet({
   cancelLabel = '取消',
   contained = false,
 }: ActionSheetProps) {
-  const { layer, ref, raised } = useOverlay(open, onClose, true, contained)
+  const { layer, ref, modalZIndex } = useOverlay(open, onClose, true, contained)
 
   if (!open || (!contained && typeof document === 'undefined')) return null
 
   const sheet = (
     <OverlayParent.Provider value={layer}>
       <div
-        className={`${contained ? 'absolute' : 'fixed'} inset-0 ${raised ? 'z-[var(--z-overlay-select)]' : 'z-[var(--z-drawer)]'} flex items-end justify-center bg-black/35 px-2.5`}
+        className={`${contained ? 'absolute' : 'fixed'} inset-0 z-[var(--z-drawer)] flex items-end justify-center bg-black/35 px-2.5`}
         style={{
           paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom))',
+          zIndex: modalZIndex,
         }}
         onMouseDown={(e) => {
           if (e.target === e.currentTarget) onClose()

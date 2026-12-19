@@ -101,8 +101,17 @@ function useOverlay(open, dismiss, modal = false, contained = false) {
       layer.dialog = null;
     };
   }, [layer, open, modal, contained]);
-  const raised = Boolean(parent) && !contained;
-  return { layer, ref, raised };
+  let depth = 0;
+  if (!contained) {
+    let cursor = parent;
+    while (cursor) {
+      depth += 1;
+      cursor = cursor.parent;
+    }
+  }
+  const raised = depth > 0;
+  const modalZIndex = raised ? `calc(var(--z-modal) + ${Math.min(depth, 9)})` : void 0;
+  return { layer, ref, raised, modalZIndex };
 }
 function ActionSheet({
   open,
@@ -113,14 +122,15 @@ function ActionSheet({
   cancelLabel = "\u53D6\u6D88",
   contained = false
 }) {
-  const { layer, ref, raised } = useOverlay(open, onClose, true, contained);
+  const { layer, ref, modalZIndex } = useOverlay(open, onClose, true, contained);
   if (!open || !contained && typeof document === "undefined") return null;
   const sheet = /* @__PURE__ */ jsx(OverlayParent.Provider, { value: layer, children: /* @__PURE__ */ jsx(
     "div",
     {
-      className: `${contained ? "absolute" : "fixed"} inset-0 ${raised ? "z-[var(--z-overlay-select)]" : "z-[var(--z-drawer)]"} flex items-end justify-center bg-black/35 px-2.5`,
+      className: `${contained ? "absolute" : "fixed"} inset-0 z-[var(--z-drawer)] flex items-end justify-center bg-black/35 px-2.5`,
       style: {
-        paddingBottom: "calc(0.625rem + env(safe-area-inset-bottom))"
+        paddingBottom: "calc(0.625rem + env(safe-area-inset-bottom))",
+        zIndex: modalZIndex
       },
       onMouseDown: (e) => {
         if (e.target === e.currentTarget) onClose();
@@ -726,7 +736,7 @@ function ModalShell({
   panelStyle,
   children
 }) {
-  const { layer, ref } = useOverlay(open, closeOnEscape ? onClose : void 0, true);
+  const { layer, ref, modalZIndex } = useOverlay(open, closeOnEscape ? onClose : void 0, true);
   if (!open) return null;
   const backdropStyle = backdropTone === "dim" ? { background: "rgba(0, 0, 0, 0.56)" } : { background: "color-mix(in srgb, #000 38%, transparent)" };
   const modal = /* @__PURE__ */ jsx(OverlayParent.Provider, { value: layer, children: /* @__PURE__ */ jsx(
@@ -736,6 +746,7 @@ function ModalShell({
       style: {
         paddingTop: "max(1rem, env(safe-area-inset-top))",
         paddingBottom: "max(1rem, env(safe-area-inset-bottom))",
+        zIndex: modalZIndex,
         ...backdropStyle
       },
       "data-testid": testId,
@@ -822,11 +833,10 @@ function ConfirmDialog({
         /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-2 pt-1", children: [
           /* @__PURE__ */ jsx("div", { className: "min-w-0 text-[length:var(--type-meta)]", style: { color: "var(--text-muted)" }, children: footerLeft }),
           /* @__PURE__ */ jsxs("div", { className: "flex shrink-0 items-center gap-2", children: [
-            /* @__PURE__ */ jsx(ActionButton, { size: "sm", variant: "default", onClick: onClose, children: cancelLabel }),
+            /* @__PURE__ */ jsx(ActionButton, { variant: "default", onClick: onClose, children: cancelLabel }),
             /* @__PURE__ */ jsxs(
               ActionButton,
               {
-                size: "sm",
                 variant: "solid",
                 tone: tone === "danger" ? "danger" : "accent",
                 disabled: confirmDisabled,
@@ -1728,7 +1738,7 @@ function Drawer({
   ariaLabel,
   children
 }) {
-  const { layer, ref, raised } = useOverlay(open, closeOnEscape ? onClose : void 0, true, contained);
+  const { layer, ref, modalZIndex } = useOverlay(open, closeOnEscape ? onClose : void 0, true, contained);
   if (!open || !contained && typeof document === "undefined") return null;
   const isBottom = side === "bottom";
   const alignClass = isBottom ? "items-end justify-center" : side === "left" ? "items-stretch justify-start" : "items-stretch justify-end";
@@ -1737,8 +1747,11 @@ function Drawer({
   const overlay = /* @__PURE__ */ jsx(OverlayParent.Provider, { value: layer, children: /* @__PURE__ */ jsx(
     "div",
     {
-      className: `${contained ? "absolute" : "fixed"} inset-0 ${raised ? "z-[var(--z-overlay-select)]" : "z-[var(--z-drawer)]"} flex ${alignClass} backdrop-blur-xs`,
-      style: { background: "color-mix(in srgb, var(--bg-primary) 42%, rgba(0,0,0,0.34))" },
+      className: `${contained ? "absolute" : "fixed"} inset-0 z-[var(--z-drawer)] flex ${alignClass} backdrop-blur-xs`,
+      style: {
+        background: "color-mix(in srgb, var(--bg-primary) 42%, rgba(0,0,0,0.34))",
+        zIndex: modalZIndex
+      },
       onMouseDown: (e) => {
         if (closeOnBackdrop && e.target === e.currentTarget) onClose();
       },
@@ -3009,11 +3022,8 @@ var SelectField = forwardRef(
     useLayoutEffect(() => {
       if (open && active >= 0) document.getElementById(listId + "-" + active)?.scrollIntoView?.({ block: "nearest" });
     }, [active, open, listId]);
-    const syncFromDom = useCallback(() => {
-      const el = innerRef.current;
-      const triggerEl = triggerRef.current;
-      if (!el || !triggerEl) return;
-      const list = Array.from(el.options).map((opt) => {
+    const parseDomOptions = useCallback((el) => {
+      return Array.from(el.options).map((opt) => {
         const parent = opt.parentElement;
         const group = parent && parent.tagName === "OPTGROUP" ? parent.label || void 0 : void 0;
         return {
@@ -3023,6 +3033,12 @@ var SelectField = forwardRef(
           group
         };
       });
+    }, []);
+    const syncFromDom = useCallback(() => {
+      const el = innerRef.current;
+      const triggerEl = triggerRef.current;
+      if (!el || !triggerEl) return;
+      const list = parseDomOptions(el);
       setOptions(list);
       setActive(list[el.selectedIndex]?.disabled ? -1 : el.selectedIndex);
       setCurrentValue(el.value);
@@ -3041,7 +3057,17 @@ var SelectField = forwardRef(
         openUpward,
         maxHeight
       });
-    }, []);
+    }, [parseDomOptions]);
+    useLayoutEffect(() => {
+      if (!open) return;
+      const el = innerRef.current;
+      if (!el) return;
+      const list = parseDomOptions(el);
+      const highlighted = options[active]?.value;
+      const next = list.findIndex((opt) => opt.value === highlighted && !opt.disabled);
+      setOptions(list);
+      setActive(next >= 0 ? next : list[el.selectedIndex]?.disabled ? -1 : el.selectedIndex);
+    }, [open, children, parseDomOptions]);
     const toggleOpen = useCallback(() => {
       if (disabled) return;
       if (open) {
@@ -3094,7 +3120,6 @@ var SelectField = forwardRef(
         el.value = nextVal;
       }
       el.dispatchEvent(new Event("change", { bubbles: true }));
-      syncSelectedLabel();
       triggerRef.current?.focus();
     };
     useEffect(() => {
@@ -3167,7 +3192,8 @@ var SelectField = forwardRef(
           disabled,
           onChange: (e) => {
             onChange?.(e);
-            syncSelectedLabel();
+            if (value === void 0) syncSelectedLabel();
+            else queueMicrotask(syncSelectedLabel);
           },
           tabIndex: -1,
           "aria-hidden": "true",
@@ -3715,6 +3741,9 @@ function ToastProvider({ children }) {
       { id, message, type, durationMs, onPresented: options?.onPresented, onClick: options?.onClick }
     ]);
   }, []);
+  const handleDismiss = useCallback((id) => {
+    setItems((prev) => prev.filter((t) => t.id !== id));
+  }, []);
   return /* @__PURE__ */ jsxs(ToastContext.Provider, { value: { toast }, children: [
     children,
     /* @__PURE__ */ jsx(
@@ -3726,7 +3755,7 @@ function ToastProvider({ children }) {
           ToastBubble,
           {
             item,
-            onDismiss: (id) => setItems((prev) => prev.filter((t) => t.id !== id))
+            onDismiss: handleDismiss
           },
           item.id
         ))

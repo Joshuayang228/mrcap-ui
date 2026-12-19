@@ -66,7 +66,17 @@ export function useOverlay(open: boolean, dismiss?: () => void, modal = false, c
     }
   }, [layer, open, modal, contained])
 
-  // 局部画布已有独立层叠上下文，仅全局子弹层需要提升。
-  const raised = Boolean(parent) && !contained
-  return { layer, ref, raised }
+  // 局部画布已有独立层叠上下文，仅全局子弹层需要按嵌套深度提权，
+  // 且保持在 --z-modal (80) ~ 89 区间，严格让位于 --z-overlay-select (90) 与 --z-toast (100)。
+  let depth = 0
+  if (!contained) {
+    let cursor = parent
+    while (cursor) {
+      depth += 1
+      cursor = cursor.parent
+    }
+  }
+  const raised = depth > 0
+  const modalZIndex = raised ? `calc(var(--z-modal) + ${Math.min(depth, 9)})` : undefined
+  return { layer, ref, raised, modalZIndex }
 }

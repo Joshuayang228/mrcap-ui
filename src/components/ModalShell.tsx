@@ -38,7 +38,7 @@ export function ModalShell({
   panelStyle,
   children,
 }: ModalShellProps) {
-  const { layer, ref } = useOverlay(open, closeOnEscape ? onClose : undefined, true)
+  const { layer, ref, modalZIndex } = useOverlay(open, closeOnEscape ? onClose : undefined, true)
 
   if (!open) return null
 
@@ -53,6 +53,7 @@ export function ModalShell({
         style={{
           paddingTop: 'max(1rem, env(safe-area-inset-top))',
           paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+          zIndex: modalZIndex,
           ...backdropStyle,
         }}
         data-testid={testId}
@@ -189,11 +190,10 @@ export function ConfirmDialog({
             {footerLeft}
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <ActionButton size="sm" variant="default" onClick={onClose}>
+            <ActionButton variant="default" onClick={onClose}>
               {cancelLabel}
             </ActionButton>
             <ActionButton
-              size="sm"
               variant="solid"
               tone={tone === 'danger' ? 'danger' : 'accent'}
               disabled={confirmDisabled}

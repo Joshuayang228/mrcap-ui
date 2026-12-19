@@ -4,7 +4,7 @@
 
 ## 1. 控件选型与按钮主次
 
-- **表单选型铁律**：二值即生效 → `Switch`；多选/随表单提交 → `CheckboxField`；≤4 项互斥 → `SegmentedControl` 或 `RadioGroup`（不强行折叠进下拉）；>4 项互斥 → `SelectField`（需搜索用 `Combobox`）；日期/整点时间 → `DateField` / `TimeSelect`；连续数值 → `Slider`。
+- **表单选型铁律**：二值即生效 → `Switch`；多选/随表单提交 → `CheckboxField`；≤4 项互斥 → `SegmentedControl` 或 `RadioGroup`（不强行折叠进下拉）；>4 项互斥 → `SelectField`（需搜索用 `Combobox`）；日期/整点时间 → `DateField` / `TimeSelect`；连续数值 → `Slider`。多服务/多供应商共用同一编辑弹窗时，下拉选项必须按当前记录所属实体域动态隔离，禁止混排跨供应商选项。
 - **按钮主次与文案**：同一操作区最多一个实心主按钮（`ActionButton variant="solid" tone="accent"`）；取消用 `plain` / `default`；危险动作分组隔离（编辑卡底栏：左危险删除，右取消+保存）。按钮写清动作与后果（如「删除这 3 条记录」），**禁止孤立「确定」**。
 - **Tooltip 极简**：统一用 `Tooltip` + `Kbd`，文案 **2~6 字短语**（只说做什么，不说怎么操作）；`IconButton` 长无障碍 `label` 必须配短 `title`。
 - **IME 保护**：所有回车提交的输入框必须检查 `event.nativeEvent.isComposing`，防中文输入法选词误发。

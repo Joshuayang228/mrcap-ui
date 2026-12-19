@@ -49,6 +49,7 @@
   --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 
   /* 文字角色：以 html 全局字号（sm=14px / md=15px / lg=16px）为缩放基准 */
+  --type-metric: 1.5rem;
   --type-title: 1rem;
   --type-body: calc(1rem * 14 / 15);
   --type-control: calc(1rem * 13 / 15);

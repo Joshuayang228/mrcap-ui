@@ -106,11 +106,8 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
       if (open && active >= 0) document.getElementById(listId + '-' + active)?.scrollIntoView?.({ block: 'nearest' })
     }, [active, open, listId])
 
-    const syncFromDom = useCallback(() => {
-      const el = innerRef.current
-      const triggerEl = triggerRef.current
-      if (!el || !triggerEl) return
-      const list: ParsedOption[] = Array.from(el.options).map((opt) => {
+    const parseDomOptions = useCallback((el: HTMLSelectElement): ParsedOption[] => {
+      return Array.from(el.options).map((opt) => {
         const parent = opt.parentElement
         const group = parent && parent.tagName === 'OPTGROUP'
           ? (parent as HTMLOptGroupElement).label || undefined
@@ -122,6 +119,13 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
           group,
         }
       })
+    }, [])
+
+    const syncFromDom = useCallback(() => {
+      const el = innerRef.current
+      const triggerEl = triggerRef.current
+      if (!el || !triggerEl) return
+      const list = parseDomOptions(el)
       setOptions(list)
       setActive(list[el.selectedIndex]?.disabled ? -1 : el.selectedIndex)
       setCurrentValue(el.value)
@@ -140,7 +144,20 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
         openUpward,
         maxHeight,
       })
-    }, [])
+    }, [parseDomOptions])
+
+    // 下拉展开期间若宿主异步更新 <option> 列表，同步刷新选项与高亮索引，避免展示过期快照。
+    useLayoutEffect(() => {
+      if (!open) return
+      const el = innerRef.current
+      if (!el) return
+      const list = parseDomOptions(el)
+      // 异步刷新可能重排选项。高亮按值跟随，原项消失时退回原生选择。
+      const highlighted = options[active]?.value
+      const next = list.findIndex(opt => opt.value === highlighted && !opt.disabled)
+      setOptions(list)
+      setActive(next >= 0 ? next : list[el.selectedIndex]?.disabled ? -1 : el.selectedIndex)
+    }, [open, children, parseDomOptions])
 
     const toggleOpen = useCallback(() => {
       if (disabled) return
@@ -198,7 +215,6 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
         el.value = nextVal
       }
       el.dispatchEvent(new Event('change', { bubbles: true }))
-      syncSelectedLabel()
       triggerRef.current?.focus()
     }
 
@@ -265,7 +281,9 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
           disabled={disabled}
           onChange={(e) => {
             onChange?.(e)
-            syncSelectedLabel()
+            // 宿主可以拒绝受控变更。待 React 恢复最终值再读取，避免短暂显示被拒绝的文案。
+            if (value === undefined) syncSelectedLabel()
+            else queueMicrotask(syncSelectedLabel)
           }}
           tabIndex={-1}
           aria-hidden="true"

@@ -52,6 +52,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     ])
   }, [])
 
+  const handleDismiss = useCallback((id: number) => {
+    setItems((prev) => prev.filter((t) => t.id !== id))
+  }, [])
+
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
@@ -63,7 +67,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <ToastBubble
             key={item.id}
             item={item}
-            onDismiss={(id) => setItems((prev) => prev.filter((t) => t.id !== id))}
+            onDismiss={handleDismiss}
           />
         ))}
       </div>
