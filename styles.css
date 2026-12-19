@@ -385,3 +385,103 @@ html[data-font-scale="lg"] {
   width: 0 !important;
   height: 0 !important;
 }
+
+/* ==================== 主题切换：宣纸墨韵羽化扩散 + 边缘主题色柔光 ==================== */
+
+/**
+ * 背景：硬边 clip-path: circle() 边缘锐利割裂，与纸面/石面克制美学不符。
+ * 设计意图：通过 CSS @property 驱动 200px 大羽化径向渐变 mask-image 模拟墨韵晕开，同时用独立
+ *          theme-reveal-aura 过渡层在羽化前沿伴随一缕新主题强调色柔光并随铺满消散。
+ * 关键约束：仅在 data-theme-transitioning="true" 时激活；动画结束或中断必须清理临时属性与样式变量。
+ */
+@property --theme-reveal-p {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes theme-ink-reveal {
+  from {
+    --theme-reveal-p: 0;
+  }
+  to {
+    --theme-reveal-p: 1;
+  }
+}
+
+@keyframes theme-aura-reveal {
+  0% {
+    --theme-reveal-p: 0;
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 0.72;
+  }
+  100% {
+    --theme-reveal-p: 1;
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+html[data-theme-transitioning="true"]::view-transition-new(root) {
+  z-index: 9999;
+  -webkit-mask-image: radial-gradient(
+    circle at var(--theme-reveal-x, 50%) var(--theme-reveal-y, 50%),
+    #000 max(0px, calc(var(--theme-reveal-p) * var(--theme-reveal-end, 1600px) - var(--theme-reveal-feather, 200px))),
+    transparent calc(var(--theme-reveal-p) * var(--theme-reveal-end, 1600px))
+  );
+  mask-image: radial-gradient(
+    circle at var(--theme-reveal-x, 50%) var(--theme-reveal-y, 50%),
+    #000 max(0px, calc(var(--theme-reveal-p) * var(--theme-reveal-end, 1600px) - var(--theme-reveal-feather, 200px))),
+    transparent calc(var(--theme-reveal-p) * var(--theme-reveal-end, 1600px))
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  animation: theme-ink-reveal 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.theme-reveal-aura {
+  display: none;
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background: transparent;
+}
+html[data-theme-transitioning="true"] .theme-reveal-aura {
+  display: block;
+  view-transition-name: theme-reveal-aura;
+}
+::view-transition-old(theme-reveal-aura) {
+  display: none;
+}
+::view-transition-new(theme-reveal-aura) {
+  z-index: 10000;
+  pointer-events: none;
+  mix-blend-mode: normal;
+  background: radial-gradient(
+    circle at var(--theme-reveal-x, 50%) var(--theme-reveal-y, 50%),
+    transparent max(0px, calc(var(--theme-reveal-p) * var(--theme-reveal-end, 1600px) - var(--theme-reveal-feather, 200px))),
+    color-mix(in srgb, var(--theme-reveal-accent, var(--accent)) 28%, transparent) max(0px, calc(var(--theme-reveal-p) * var(--theme-reveal-end, 1600px) - calc(var(--theme-reveal-feather, 200px) * 0.42))),
+    transparent calc(var(--theme-reveal-p) * var(--theme-reveal-end, 1600px) + 32px)
+  );
+  animation: theme-aura-reveal 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+html[data-theme-transitioning="true"] *,
+html[data-theme-transitioning="true"] *::before,
+html[data-theme-transitioning="true"] *::after {
+  transition: none !important;
+}

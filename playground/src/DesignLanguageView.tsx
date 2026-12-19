@@ -12,9 +12,11 @@ import {
   Z_INDEX,
   layoutDensityStyle,
   readingContentStyle,
+  getThemeTransitionOrigin,
   type FontScaleId,
   type LayoutDensityId,
   type ThemeId,
+  type ThemeTransitionOrigin,
 } from 'mrcap-ui'
 
 import { ThemeContrast } from './ThemeContrast'
@@ -71,7 +73,7 @@ export function DesignLanguageView({
 }: {
   activeTheme: ThemeId
   activeScale: FontScaleId
-  onSelectTheme: (id: ThemeId) => void
+  onSelectTheme: (id: ThemeId, origin?: ThemeTransitionOrigin) => void
   onSelectScale: (id: FontScaleId) => void
 }) {
   const [sub, setSub] = useState<DesignSubTab>('themes')
@@ -144,7 +146,7 @@ export function DesignLanguageView({
             return (
               <article
                 key={t.id}
-                onClick={selected ? undefined : () => onSelectTheme(t.id)}
+                onClick={selected ? undefined : (event) => onSelectTheme(t.id, getThemeTransitionOrigin(event))}
                 className={`group overflow-hidden rounded-[var(--radius-card)] border transition-all ${selected ? '' : 'cursor-pointer'}`}
                 style={style}
               >

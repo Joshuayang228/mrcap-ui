@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import {
   LayoutTemplate,
   Bell,
@@ -77,11 +78,13 @@ import {
   useToast,
   WorkspaceSubtoolbar,
   applyMrcapFontScale,
-  applyMrcapTheme,
+  getThemeTransitionOrigin,
   normalizeThemeId,
+  transitionMrcapTheme,
   type FontScaleId,
   type FoundationGroupId,
   type ThemeId,
+  type ThemeTransitionOrigin,
 } from 'mrcap-ui'
 import { DesignLanguageView } from './DesignLanguageView'
 import { DesignPromptsView } from './DesignPromptsView'
@@ -224,9 +227,11 @@ export function PlaygroundApp() {
   const rootRef = useRef<HTMLDivElement>(null)
   const surfaceTheme = useSurfaceTheme(rootRef)
 
-  const handleThemeChange = (next: ThemeId) => {
-    setTheme(next)
-    applyMrcapTheme(next)
+  const handleThemeChange = (next: ThemeId, origin?: ThemeTransitionOrigin) => {
+    transitionMrcapTheme(next, {
+      origin,
+      onApply: (applied) => flushSync(() => setTheme(applied)),
+    })
   }
 
   const handleScaleChange = (next: FontScaleId) => {
@@ -746,7 +751,7 @@ export function PlaygroundApp() {
                     type="button"
                     title={t.labelZh}
                     aria-label={`切换到${t.labelZh}主题`}
-                    onClick={() => handleThemeChange(t.id)}
+                    onClick={(event) => handleThemeChange(t.id, getThemeTransitionOrigin(event))}
                     className="h-4 w-4 cursor-pointer rounded-full border transition-transform hover:scale-110"
                     style={{
                       background: t.representativeColor,

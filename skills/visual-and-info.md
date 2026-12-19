@@ -30,6 +30,7 @@
 - **同屏多卡片**：同屏展示多张同结构卡片时，状态优先用「圆点 + 简短文字」替代带底色胶囊；进度优先用 `4–5px` 细横向条替代多个小圆环；单卡内部横分割线 ≤ 1 根；身份头用「品牌 Logo + 品牌简称 + 精简档位短标（如 `Pro` / `Plus`）」，不堆砌冗长产品全称。
 - **圆角、颜色与对比度**：同容器圆角不超 3 档，小控件不比外层卡片更圆；大面积用中性色，同屏不出现多套竞争强调色；正文对比度 ≥ 4.5:1；全局字号缩放时所有层级等比缩放，不混写死 `px`。
 - **桌面壳标题栏随主题同步**：Tauri / Electron 桌面端切换深/浅主题及冷启动恢复主题时，必须同步设置原生窗口主题（如 Tauri `window.set_theme(Some(Theme::Dark | Theme::Light))`），禁止深色界面顶部残留浅色系统标题栏。
+- **主题切换动效（墨韵羽化扩散）**：切换语义主题优先使用 `transitionMrcapTheme(id, { origin })`（View Transitions `200px` 大羽化径向 `mask-image` + 边缘强调色柔光 `.theme-reveal-aura`，`780ms cubic-bezier(0.22, 1, 0.36, 1)`，过渡中禁子元素 `transition` 并遵循 `prefers-reduced-motion`），禁止硬边 `clip-path: circle()` 或对全局元素直接套 `transition: background`。
 - **静态不伪装可点**：不能完成真实动作的展示内容，禁止装成可点击按钮或加误导性 hover 态。
 - **边界量化**：同级列表与详情左边界误差 ≤ 2px（共享 `readingContentStyle()`），画廊统一 `MEDIA_FRAME_PRESETS`，图标唯一来源 `lucide-react`（线宽 `1.7`，尺寸 `12/14/16/20`，禁 Emoji）。
 
