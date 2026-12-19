@@ -4221,6 +4221,8 @@ function useSurfaceTheme(ref) {
 // src/shared/runtime.ts
 var THEME_STORAGE_KEY = "theme";
 var FONT_SCALE_STORAGE_KEY = "fontScale";
+var THEME_REVEAL_FEATHER = 200;
+var themeTransitionSeq = 0;
 function applyMrcapTheme(themeId, options = {}) {
   const normalized = normalizeThemeId(themeId);
   if (typeof document !== "undefined") {
@@ -4232,6 +4234,82 @@ function applyMrcapTheme(themeId, options = {}) {
     } catch {
     }
   }
+  return normalized;
+}
+function getThemeTransitionOrigin(source) {
+  if (!source) return void 0;
+  if ("clientX" in source || "clientY" in source) {
+    const cx = source.clientX ?? 0;
+    const cy = source.clientY ?? 0;
+    if (cx > 0 || cy > 0) return { x: cx, y: cy };
+    const el = source.currentTarget;
+    if (el && typeof el.getBoundingClientRect === "function") {
+      const rect = el.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    }
+    return void 0;
+  }
+  if ("getBoundingClientRect" in source && typeof source.getBoundingClientRect === "function") {
+    const rect = source.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+  return void 0;
+}
+function ensureThemeRevealAura() {
+  if (typeof document === "undefined" || !document.body) return;
+  if (document.querySelector(".theme-reveal-aura")) return;
+  const aura = document.createElement("div");
+  aura.className = "theme-reveal-aura";
+  aura.setAttribute("aria-hidden", "true");
+  document.body.appendChild(aura);
+}
+function transitionMrcapTheme(themeId, options = {}) {
+  const normalized = normalizeThemeId(themeId);
+  if (typeof document === "undefined" || typeof window === "undefined") {
+    return applyMrcapTheme(normalized, options);
+  }
+  const current = document.documentElement.dataset.theme;
+  if (current === normalized) {
+    options.onApply?.(normalized);
+    return normalized;
+  }
+  const apply = () => {
+    applyMrcapTheme(normalized, options);
+    options.onApply?.(normalized);
+  };
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const startTransition = document.startViewTransition?.bind(document);
+  if (reducedMotion || !startTransition) {
+    apply();
+    return normalized;
+  }
+  ensureThemeRevealAura();
+  const seq = ++themeTransitionSeq;
+  const x = options.origin?.x ?? window.innerWidth / 2;
+  const y = options.origin?.y ?? window.innerHeight / 2;
+  const maxDist = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+  const endRadius = Math.ceil(maxDist + THEME_REVEAL_FEATHER);
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty("--theme-reveal-x", `${x}px`);
+  rootStyle.setProperty("--theme-reveal-y", `${y}px`);
+  rootStyle.setProperty("--theme-reveal-end", `${endRadius}px`);
+  rootStyle.setProperty("--theme-reveal-feather", `${THEME_REVEAL_FEATHER}px`);
+  rootStyle.setProperty("--theme-reveal-accent", DESIGN_THEME_REGISTRY[normalized].colors.accent);
+  document.documentElement.setAttribute("data-theme-transitioning", "true");
+  const transition = startTransition(apply);
+  transition.finished.finally(() => {
+    if (seq !== themeTransitionSeq) return;
+    document.documentElement.removeAttribute("data-theme-transitioning");
+    rootStyle.removeProperty("--theme-reveal-x");
+    rootStyle.removeProperty("--theme-reveal-y");
+    rootStyle.removeProperty("--theme-reveal-end");
+    rootStyle.removeProperty("--theme-reveal-feather");
+    rootStyle.removeProperty("--theme-reveal-accent");
+  }).catch(() => {
+  });
   return normalized;
 }
 function applyMrcapFontScale(scale, options = {}) {
@@ -4503,6 +4581,6 @@ var FOUNDATION_STORIES = [
   { key: "mobile", group: "mobile", title: "\u79FB\u52A8\u7AEF\u8BBE\u8BA1\u89C4\u8303", exports: ["MobileTopBar", "BottomTabBar", "ListGroup", "ListCell", "ActionSheet", "FloatingActionButton"] }
 ];
 
-export { ActionButton, ActionSheet, Avatar, Badge, BottomTabBar, Button, CONTENT_LAYOUT, CheckboxField, Combobox, CommandPalette, ConfirmDialog, ConfirmPanel, ContextMenu, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, DateField, DetailHeader, Disclosure, Divider, Drawer, DropdownMenu, EmptyState, ErrorBoundary, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FOUNDATION_STORIES, FloatingActionButton, FloatingMenuItem, FormField, IconButton, ImagePreviewImage, ImageViewer, InlineNotice, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, ListCell, ListGroup, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, MediaGalleryCard, MediaSceneBanner, MetricStrip, MobileTopBar, ModalShell, PageHeader, PopoverSurface, Progress, RadioGroup, ResizeHandle, RootErrorBoundary, SPACING, ScrollArea, SegmentedControl, SelectField, Skeleton, Slider, Spinner, SurfaceCard, Switch, SwitchTrack, TabStrip, Tag, TextField, TimeSelect, ToastBubble, ToastPreview, ToastProvider, Tooltip, WorkspaceSubtoolbar, WorkspaceToolMenu, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };
+export { ActionButton, ActionSheet, Avatar, Badge, BottomTabBar, Button, CONTENT_LAYOUT, CheckboxField, Combobox, CommandPalette, ConfirmDialog, ConfirmPanel, ContextMenu, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, DateField, DetailHeader, Disclosure, Divider, Drawer, DropdownMenu, EmptyState, ErrorBoundary, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FOUNDATION_STORIES, FloatingActionButton, FloatingMenuItem, FormField, IconButton, ImagePreviewImage, ImageViewer, InlineNotice, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, ListCell, ListGroup, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, MediaGalleryCard, MediaSceneBanner, MetricStrip, MobileTopBar, ModalShell, PageHeader, PopoverSurface, Progress, RadioGroup, ResizeHandle, RootErrorBoundary, SPACING, ScrollArea, SegmentedControl, SelectField, Skeleton, Slider, Spinner, SurfaceCard, Switch, SwitchTrack, TabStrip, Tag, TextField, TimeSelect, ToastBubble, ToastPreview, ToastProvider, Tooltip, WorkspaceSubtoolbar, WorkspaceToolMenu, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, getThemeTransitionOrigin, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, transitionMrcapTheme, useSurfaceTheme, useToast };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map
