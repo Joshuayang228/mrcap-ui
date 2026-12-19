@@ -93,7 +93,9 @@ it('故事有唯一入口，引用真实导出并覆盖每个资产与分组', (
     expect(linked, asset.exportName).toBe(true)
     if (asset.review.unit) expect(unit).toMatch(new RegExp('<' + asset.exportName + '(?=[\\s/>])'))
     if (asset.review.maturity === 'stable') {
-      expect(asset.review.unit && asset.review.browser && asset.review.consumer, asset.exportName).toBeTruthy()
+      expect(asset.review.unit, asset.exportName).toBe(true)
+      expect(asset.review.browser?.trim(), asset.exportName).toBeTruthy()
+      expect(asset.review.consumer?.trim(), asset.exportName).toBeTruthy()
     }
   }
 })
@@ -126,4 +128,11 @@ it('六维矩阵逐项覆盖注册资产，验收证据与注册表一致', () =
   }
   expect(assigned.sort()).toEqual(assets.map(asset => asset.exportName).sort())
   checkCounts('合计', assets)
+  const stable = assets.filter(item => item.review.maturity === 'stable')
+  const preview = assets.filter(item => item.review.maturity === 'preview')
+  expect(lines.some(line => line.includes(`${stable.length} 项稳定、${preview.length} 项预览`))).toBe(true)
+  const evidence = readFileSync(resolve('docs/quality.md'), 'utf8')
+  for (const asset of stable) {
+    expect(evidence).toContain(`| ${asset.exportName} | ${asset.review.consumer} |`)
+  }
 })

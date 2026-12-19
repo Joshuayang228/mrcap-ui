@@ -173,13 +173,14 @@ const maturityLabels = { experimental: '实验', preview: '预览', stable: '稳
 
 function ComponentEvidence({ group }: { group: FoundationGroupId }) {
   const assets = getComponentsByGroup(group)
+  const stableCount = assets.filter(asset => asset.review.maturity === 'stable').length
   return (
     <details key={group} className="text-[length:var(--type-control)]">
       <summary className="cursor-pointer" style={{ color: 'var(--accent-fg)' }}>
-        组件成熟度与验收记录 · {assets.length} 项
+        组件成熟度与验收记录 · {assets.length} 项，稳定 {stableCount} 项
       </summary>
       <p className="my-3" style={{ color: 'var(--text-muted)' }}>
-        预览组件已提供实现，尚未完成稳定版验收。未记录表示没有登记该项证据。
+        稳定组件已核对单测、浏览器和真实产品场景。预览组件可试用。未记录表示尚未登记该项证据。
       </p>
       <dl>
         {assets.map(({ key, exportName, review }) => (

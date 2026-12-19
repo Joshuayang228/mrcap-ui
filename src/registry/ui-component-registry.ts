@@ -135,7 +135,7 @@ type AssetName = typeof assets[number]['exportName']
 
 // 仅登记有可追溯证据的检查。单项测试通过不自动晋级，稳定版还需要消费项目记录。
 const unitCoverage: ReadonlySet<AssetName> = new Set([
-  'ActionButton', 'SelectField', 'FormField', 'ToastProvider', 'ModalShell', 'Spinner', 'Skeleton',
+  'ActionButton', 'Switch', 'SelectField', 'FormField', 'ToastProvider', 'ModalShell', 'Spinner', 'Skeleton',
   'Progress', 'Tag', 'Divider', 'ScrollArea', 'PageHeader', 'ErrorBoundary', 'TextField',
   'CheckboxField', 'Badge', 'DropdownMenu', 'Combobox', 'RadioGroup', 'Drawer', 'ActionSheet',
   'MobileTopBar', 'BottomTabBar', 'ListCell', 'FloatingActionButton', 'CommandPalette', 'DataTable', 'ResizeHandle',
@@ -146,13 +146,16 @@ const fixtureCoverage: ReadonlySet<AssetName> = new Set([
   'CommandPalette', 'ResizeHandle', 'DataTable', 'ToastProvider',
   'BottomTabBar', 'MobileTopBar', 'SegmentedControl', 'SelectField', 'Skeleton', 'Switch', 'TextField',
 ])
+// 对应 docs/quality.md 中的独立产品源码与安装包快照。逐项人工晋级，不从使用次数推断稳定性。
+const settingsReview = 'SceneSpeak 64ee6e7 设置页'
 const reviews: Partial<Record<AssetName, Partial<Omit<ComponentReview, 'unit'>>>> = {
   ResizeHandle: { browser: '左右键调整、Shift 微调与最小宽度' },
   ToastProvider: { browser: '键盘激活通知操作并打开对应书目' },
   DataTable: { browser: '回车触发行操作，行内编辑保留当前选择' },
   CommandPalette: { browser: '方向键选择、搜索与回车执行' },
-  SelectField: { browser: '方向键与回车选择，375px 热区' },
-  ModalShell: { browser: '打开、Tab、嵌套弹层逐层关闭与焦点恢复' },
+  ActionButton: { maturity: 'stable', browser: '取消与保存，375px 和 1280px', consumer: settingsReview + ' · 取消还原、保存后刷新' },
+  SelectField: { maturity: 'stable', browser: '方向键与回车选择，375px 热区', consumer: settingsReview + ' · 学习语种切换与回读' },
+  ModalShell: { maturity: 'stable', consumer: settingsReview + ' · 逐层退出并恢复入口焦点', browser: '打开、Tab、嵌套弹层逐层关闭与焦点恢复' },
   PopoverSurface: { browser: '模态框内 Portal 命中与 Esc 独立关闭' },
   WorkspaceToolMenu: { browser: '展开后聚焦首项，Esc 归还焦点' },
   MediaGalleryCard: { browser: '画廊卡片内触发图片预览' },
@@ -160,11 +163,11 @@ const reviews: Partial<Record<AssetName, Partial<Omit<ComponentReview, 'unit'>>>
   ImageViewer: { browser: '打开图片预览与 Esc 关闭' },
   Drawer: { browser: '三档高度、取消、确认及焦点恢复' },
   ActionSheet: { browser: '操作项与独立取消的高度' },
-  TextField: { browser: '375px 输入字号与高度' },
+  TextField: { maturity: 'stable', consumer: settingsReview + ' · 模型名称编辑、取消与回读', browser: '375px 输入字号与高度' },
   SegmentedControl: { browser: '375px 触控高度' },
   Combobox: { browser: '375px 触发器高度' },
   DateField: { browser: '375px 输入区域高度' },
-  Switch: { browser: '375px 独立开关与列表热区' },
+  Switch: { maturity: 'stable', consumer: settingsReview + ' · 推荐理由开关和首页联动', browser: '375px 独立开关与列表热区' },
   MobileTopBar: { browser: '双宽度、三档字号下返回与更多热区' },
   BottomTabBar: { browser: '双宽度、三档字号下导航项高度' },
   ListCell: { browser: '双宽度、三档字号下单行与双行高度' },

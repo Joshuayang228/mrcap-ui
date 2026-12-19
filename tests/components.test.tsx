@@ -139,9 +139,44 @@ it('弹窗菜单使用上层，Esc 保留弹窗，卸载归还焦点', () => {
 describe('mrcap-ui 核心组件渲染与交互', () => {
   it('ActionButton 正常触发点击与禁用态', () => {
     const onClick = vi.fn()
-    render(<ActionButton onClick={onClick}>提交</ActionButton>)
+    const { rerender } = render(<ActionButton onClick={onClick}>提交</ActionButton>)
     fireEvent.click(screen.getByRole('button', { name: '提交' }))
+    for (const props of [{ disabled: true }, { busy: true }]) {
+      rerender(<ActionButton {...props} onClick={onClick}>提交</ActionButton>)
+      fireEvent.click(screen.getByRole('button'))
+    }
     expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('Switch 只提交目标值，由宿主控制状态，禁用后不触发', () => {
+    const onChange = vi.fn()
+    const view = (checked: boolean, disabled = false) => (
+      <Switch label="展示理由" checked={checked} disabled={disabled} onChange={onChange} />
+    )
+    const { rerender } = render(view(true))
+    const toggle = screen.getByRole('switch', { name: '展示理由' })
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+    rerender(view(false))
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(toggle)
+    rerender(view(false, true))
+    fireEvent.click(toggle)
+    expect(onChange.mock.calls).toEqual([[false], [true]])
+  })
+
+  it('TextField 受控编辑保留原值，宿主可回填和清空', () => {
+    const onChange = vi.fn()
+    const view = (value: string) => <TextField aria-label="模型名称" value={value} onChange={onChange} />
+    const { rerender } = render(view('原值'))
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: '模型名称' })
+    fireEvent.change(input, { target: { value: '新值' } })
+    expect(onChange).toHaveBeenCalledOnce()
+    expect(input.value).toBe('原值')
+    rerender(view('新值'))
+    expect(input.value).toBe('新值')
+    rerender(view(''))
+    expect(input.value).toBe('')
   })
 
   it('SelectField 渲染 combobox 触发器并能通过 Portal 菜单切换选项', () => {

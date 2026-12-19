@@ -4340,6 +4340,7 @@ var assets = [
 ];
 var unitCoverage = /* @__PURE__ */ new Set([
   "ActionButton",
+  "Switch",
   "SelectField",
   "FormField",
   "ToastProvider",
@@ -4388,13 +4389,15 @@ var fixtureCoverage = /* @__PURE__ */ new Set([
   "Switch",
   "TextField"
 ]);
+var settingsReview = "SceneSpeak 64ee6e7 \u8BBE\u7F6E\u9875";
 var reviews = {
   ResizeHandle: { browser: "\u5DE6\u53F3\u952E\u8C03\u6574\u3001Shift \u5FAE\u8C03\u4E0E\u6700\u5C0F\u5BBD\u5EA6" },
   ToastProvider: { browser: "\u952E\u76D8\u6FC0\u6D3B\u901A\u77E5\u64CD\u4F5C\u5E76\u6253\u5F00\u5BF9\u5E94\u4E66\u76EE" },
   DataTable: { browser: "\u56DE\u8F66\u89E6\u53D1\u884C\u64CD\u4F5C\uFF0C\u884C\u5185\u7F16\u8F91\u4FDD\u7559\u5F53\u524D\u9009\u62E9" },
   CommandPalette: { browser: "\u65B9\u5411\u952E\u9009\u62E9\u3001\u641C\u7D22\u4E0E\u56DE\u8F66\u6267\u884C" },
-  SelectField: { browser: "\u65B9\u5411\u952E\u4E0E\u56DE\u8F66\u9009\u62E9\uFF0C375px \u70ED\u533A" },
-  ModalShell: { browser: "\u6253\u5F00\u3001Tab\u3001\u5D4C\u5957\u5F39\u5C42\u9010\u5C42\u5173\u95ED\u4E0E\u7126\u70B9\u6062\u590D" },
+  ActionButton: { maturity: "stable", browser: "\u53D6\u6D88\u4E0E\u4FDD\u5B58\uFF0C375px \u548C 1280px", consumer: settingsReview + " \xB7 \u53D6\u6D88\u8FD8\u539F\u3001\u4FDD\u5B58\u540E\u5237\u65B0" },
+  SelectField: { maturity: "stable", browser: "\u65B9\u5411\u952E\u4E0E\u56DE\u8F66\u9009\u62E9\uFF0C375px \u70ED\u533A", consumer: settingsReview + " \xB7 \u5B66\u4E60\u8BED\u79CD\u5207\u6362\u4E0E\u56DE\u8BFB" },
+  ModalShell: { maturity: "stable", consumer: settingsReview + " \xB7 \u9010\u5C42\u9000\u51FA\u5E76\u6062\u590D\u5165\u53E3\u7126\u70B9", browser: "\u6253\u5F00\u3001Tab\u3001\u5D4C\u5957\u5F39\u5C42\u9010\u5C42\u5173\u95ED\u4E0E\u7126\u70B9\u6062\u590D" },
   PopoverSurface: { browser: "\u6A21\u6001\u6846\u5185 Portal \u547D\u4E2D\u4E0E Esc \u72EC\u7ACB\u5173\u95ED" },
   WorkspaceToolMenu: { browser: "\u5C55\u5F00\u540E\u805A\u7126\u9996\u9879\uFF0CEsc \u5F52\u8FD8\u7126\u70B9" },
   MediaGalleryCard: { browser: "\u753B\u5ECA\u5361\u7247\u5185\u89E6\u53D1\u56FE\u7247\u9884\u89C8" },
@@ -4402,11 +4405,11 @@ var reviews = {
   ImageViewer: { browser: "\u6253\u5F00\u56FE\u7247\u9884\u89C8\u4E0E Esc \u5173\u95ED" },
   Drawer: { browser: "\u4E09\u6863\u9AD8\u5EA6\u3001\u53D6\u6D88\u3001\u786E\u8BA4\u53CA\u7126\u70B9\u6062\u590D" },
   ActionSheet: { browser: "\u64CD\u4F5C\u9879\u4E0E\u72EC\u7ACB\u53D6\u6D88\u7684\u9AD8\u5EA6" },
-  TextField: { browser: "375px \u8F93\u5165\u5B57\u53F7\u4E0E\u9AD8\u5EA6" },
+  TextField: { maturity: "stable", consumer: settingsReview + " \xB7 \u6A21\u578B\u540D\u79F0\u7F16\u8F91\u3001\u53D6\u6D88\u4E0E\u56DE\u8BFB", browser: "375px \u8F93\u5165\u5B57\u53F7\u4E0E\u9AD8\u5EA6" },
   SegmentedControl: { browser: "375px \u89E6\u63A7\u9AD8\u5EA6" },
   Combobox: { browser: "375px \u89E6\u53D1\u5668\u9AD8\u5EA6" },
   DateField: { browser: "375px \u8F93\u5165\u533A\u57DF\u9AD8\u5EA6" },
-  Switch: { browser: "375px \u72EC\u7ACB\u5F00\u5173\u4E0E\u5217\u8868\u70ED\u533A" },
+  Switch: { maturity: "stable", consumer: settingsReview + " \xB7 \u63A8\u8350\u7406\u7531\u5F00\u5173\u548C\u9996\u9875\u8054\u52A8", browser: "375px \u72EC\u7ACB\u5F00\u5173\u4E0E\u5217\u8868\u70ED\u533A" },
   MobileTopBar: { browser: "\u53CC\u5BBD\u5EA6\u3001\u4E09\u6863\u5B57\u53F7\u4E0B\u8FD4\u56DE\u4E0E\u66F4\u591A\u70ED\u533A" },
   BottomTabBar: { browser: "\u53CC\u5BBD\u5EA6\u3001\u4E09\u6863\u5B57\u53F7\u4E0B\u5BFC\u822A\u9879\u9AD8\u5EA6" },
   ListCell: { browser: "\u53CC\u5BBD\u5EA6\u3001\u4E09\u6863\u5B57\u53F7\u4E0B\u5355\u884C\u4E0E\u53CC\u884C\u9AD8\u5EA6" },
