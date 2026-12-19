@@ -826,6 +826,12 @@ interface ResizeHandleProps {
     orientation?: 'vertical' | 'horizontal';
     onResize: (deltaPx: number) => void;
     onResizeEnd?: () => void;
+    /** 宿主控制实际尺寸及边界，供读屏报告当前值。 */
+    range?: {
+        min: number;
+        max: number;
+        value: number;
+    };
     ariaLabel?: string;
     className?: string;
 }
@@ -833,7 +839,7 @@ interface ResizeHandleProps {
  * 统一分栏拖拽手柄（ResizeHandle）。
  * 平时保持极细隐形热区，悬停或拖拽时柔和显色，支持指针捕获保证快速拖拽不脱手。
  */
-declare function ResizeHandle({ orientation, onResize, onResizeEnd, ariaLabel, className, }: ResizeHandleProps): react.JSX.Element;
+declare function ResizeHandle({ orientation, onResize, onResizeEnd, range, ariaLabel, className, }: ResizeHandleProps): react.JSX.Element;
 
 interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
     /** 是否保留稳定滚动条槽位，避免内容长度变化引起布局抖动 */

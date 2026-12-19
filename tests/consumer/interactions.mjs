@@ -7,7 +7,7 @@ const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/', prete
 const { window } = dom
 globalThis.window = window
 for (const key of ['document', 'Node', 'Element', 'HTMLElement', 'HTMLSelectElement', 'Event',
-  'MouseEvent', 'KeyboardEvent', 'localStorage', 'MutationObserver', 'getComputedStyle', 'requestAnimationFrame']) {
+  'MouseEvent', 'KeyboardEvent', 'localStorage', 'MutationObserver', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame']) {
   globalThis[key] = window[key]
 }
 // JSDOM 没有布局引擎，主动发送样张内容宽度，验证同一实例内的导航切换。
@@ -78,6 +78,24 @@ try {
   await screen.findByRole('group', { name: '页面样张' })
   assert.equal(screen.getByRole('textbox', { name: '搜索清单' }).value, '季节')
   assert.equal(screen.getByRole('button', { name: /写给春天的信/ }).getAttribute('aria-current'), 'true')
+  await click('工作区')
+  const handle = await screen.findByRole('separator', { name: '调整书目表宽度' })
+  fireEvent.keyDown(handle, { key: 'ArrowRight' })
+  await waitFor(() => assert.equal(handle.getAttribute('aria-valuenow'), '350'))
+  await click('编辑城市散步指南')
+  await click('取消')
+  await screen.findByRole('heading', { name: '写给春天的信' })
+  fireEvent.keyDown(screen.getByRole('row', { name: /城市散步指南/ }), { key: 'Enter' })
+  await screen.findByRole('heading', { name: '城市散步指南' })
+  await click('查找书目')
+  await type('查找书目', '种子')
+  fireEvent.keyDown(screen.getByRole('textbox', { name: '查找书目' }), { key: 'Enter' })
+  await screen.findByRole('heading', { name: '从一颗种子开始' })
+  await click('编辑《从一颗种子开始》')
+  assert.equal((await screen.findByRole('textbox', { name: '书名' })).value, '从一颗种子开始')
+  await click('取消')
+  resize(375)
+  await waitFor(() => assert.ok(!screen.queryByRole('separator')))
 } finally {
   dom.window.close()
 }

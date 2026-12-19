@@ -111,6 +111,7 @@ export function ToastBubble({
   staticPreview?: boolean
 }) {
   const [visible, setVisible] = useState(staticPreview)
+  const [focused, setFocused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const element = useRef<HTMLDivElement>(null)
   const presented = useRef(false)
@@ -130,7 +131,11 @@ export function ToastBubble({
 
   // 支持按字数自适应停留 + 鼠标悬停暂停倒计时，移开后继续计时并平滑退场
   useEffect(() => {
-    if (staticPreview || hovered) return
+    if (staticPreview) return
+    if (hovered || focused) {
+      setVisible(true)
+      return
+    }
     startedAtRef.current = Date.now()
     let removeTimer: ReturnType<typeof setTimeout> | undefined
     const hideTimer = setTimeout(() => {
@@ -143,7 +148,7 @@ export function ToastBubble({
       const elapsed = Date.now() - startedAtRef.current
       remainingRef.current = Math.max(800, remainingRef.current - elapsed)
     }
-  }, [staticPreview, hovered, item.id, onDismiss])
+  }, [staticPreview, hovered, focused, item.id, onDismiss])
 
   /**
    * 背景：加入 React 队列不代表提示已呈现，不能据此发送展示回执。
@@ -187,11 +192,20 @@ export function ToastBubble({
       role="status"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+      }}
       onClick={() => item.onClick?.()}
     >
       <Icon size={15} strokeWidth={1.8} className="mt-0.5 shrink-0" aria-hidden="true" />
       <span className="min-w-0 text-[length:var(--type-caption)] leading-5" style={{ color: 'var(--text-primary)' }}>
-        {item.message}
+        {item.onClick ? (
+          <button type="button" className="cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+            onClick={event => { event.stopPropagation(); item.onClick?.() }}>
+            {item.message}
+          </button>
+        ) : item.message}
       </span>
       <button
         type="button"

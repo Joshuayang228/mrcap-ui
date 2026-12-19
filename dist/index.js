@@ -914,7 +914,8 @@ function CommandPalette({
   ariaLabel = "\u547D\u4EE4\u9762\u677F"
 }) {
   const [query, setQuery] = useState("");
-  const [activeIdx, setActiveIdx] = useState(0);
+  const [activeId, setActiveId] = useState();
+  const listId = useId();
   const inputRef = useRef(null);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -924,16 +925,24 @@ function CommandPalette({
       return haystack.includes(q);
     });
   }, [items, query]);
+  const activeIdx = Math.max(0, filtered.findIndex((item) => item.id === activeId));
+  const currentId = filtered[activeIdx]?.id;
+  useEffect(() => {
+    setActiveId(open ? currentId : void 0);
+  }, [open, currentId, activeId]);
   useEffect(() => {
     if (open) {
+      const frame = requestAnimationFrame(() => inputRef.current?.focus());
+      return () => cancelAnimationFrame(frame);
+    } else {
       setQuery("");
-      setActiveIdx(0);
-      requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [open]);
   useEffect(() => {
-    setActiveIdx(0);
-  }, [query]);
+    if (open && currentId !== void 0) {
+      document.getElementById(listId + "-" + activeIdx)?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [open, currentId, activeIdx, listId]);
   const execute = (item) => {
     onClose();
     item.onSelect();
@@ -960,15 +969,21 @@ function CommandPalette({
                   ref: inputRef,
                   type: "text",
                   value: query,
-                  onChange: (e) => setQuery(e.target.value),
+                  "aria-label": ariaLabel,
+                  "aria-controls": listId,
+                  "aria-activedescendant": currentId === void 0 ? void 0 : listId + "-" + activeIdx,
+                  onChange: (e) => {
+                    setQuery(e.target.value);
+                    setActiveId(void 0);
+                  },
                   onKeyDown: (e) => {
                     if (e.nativeEvent.isComposing) return;
                     if (e.key === "ArrowDown") {
                       e.preventDefault();
-                      setActiveIdx((i) => Math.min(filtered.length - 1, i + 1));
+                      setActiveId(filtered[Math.min(filtered.length - 1, activeIdx + 1)]?.id);
                     } else if (e.key === "ArrowUp") {
                       e.preventDefault();
-                      setActiveIdx((i) => Math.max(0, i - 1));
+                      setActiveId(filtered[Math.max(0, activeIdx - 1)]?.id);
                     } else if (e.key === "Enter" && filtered[activeIdx]) {
                       e.preventDefault();
                       execute(filtered[activeIdx]);
@@ -983,7 +998,7 @@ function CommandPalette({
             ]
           }
         ),
-        /* @__PURE__ */ jsx("div", { className: "max-h-80 overflow-y-auto p-1.5 scrollbar-hover", role: "listbox", children: filtered.length === 0 ? /* @__PURE__ */ jsx("div", { className: "py-8 text-center text-[length:var(--type-caption)]", style: { color: "var(--text-muted)" }, children: emptyText }) : filtered.map((item, idx) => {
+        /* @__PURE__ */ jsx("div", { className: "max-h-80 overflow-y-auto p-1.5 scrollbar-hover", role: "listbox", id: listId, "aria-label": ariaLabel, children: filtered.length === 0 ? /* @__PURE__ */ jsx("div", { className: "py-8 text-center text-[length:var(--type-caption)]", style: { color: "var(--text-muted)" }, children: emptyText }) : filtered.map((item, idx) => {
           const active = idx === activeIdx;
           return /* @__PURE__ */ jsxs(
             "button",
@@ -991,7 +1006,9 @@ function CommandPalette({
               type: "button",
               role: "option",
               "aria-selected": active,
-              onMouseEnter: () => setActiveIdx(idx),
+              id: listId + "-" + idx,
+              tabIndex: -1,
+              onMouseEnter: () => setActiveId(item.id),
               onClick: () => execute(item),
               className: "flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-left transition",
               style: {
@@ -1222,8 +1239,21 @@ function DataTable({
         /* @__PURE__ */ jsx("tbody", { children: data.map((row, rowIdx) => /* @__PURE__ */ jsx(
           "tr",
           {
-            onClick: onRowClick ? () => onRowClick(row, rowIdx) : void 0,
-            className: `border-b last:border-b-0 transition-colors ${onRowClick ? "cursor-pointer hover:bg-[var(--hover-overlay)]" : ""}`,
+            tabIndex: onRowClick ? 0 : void 0,
+            onKeyDown: onRowClick ? (event) => {
+              if (event.target !== event.currentTarget || event.repeat) return;
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onRowClick(row, rowIdx);
+              }
+            } : void 0,
+            onClick: onRowClick ? (event) => {
+              const target = event.target;
+              if (event.defaultPrevented || !(target instanceof Element) || !event.currentTarget.contains(target)) return;
+              const control = target.closest('button,a,input,select,textarea,label,summary,[contenteditable],[tabindex],[role="button"],[role="switch"],[role="checkbox"],[role="link"]');
+              if (!control || control === event.currentTarget) onRowClick(row, rowIdx);
+            } : void 0,
+            className: `border-b last:border-b-0 transition-colors ${onRowClick ? "cursor-pointer hover:bg-[var(--hover-overlay)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]" : ""}`,
             style: { borderColor: "var(--border-subtle)" },
             children: columns.map((col) => /* @__PURE__ */ jsx(
               "td",
@@ -2808,6 +2838,7 @@ function ResizeHandle({
   orientation = "vertical",
   onResize,
   onResizeEnd,
+  range,
   ariaLabel = "\u8C03\u6574\u5206\u680F\u5927\u5C0F",
   className = ""
 }) {
@@ -2841,13 +2872,25 @@ function ResizeHandle({
       role: "separator",
       "aria-orientation": orientation,
       "aria-label": ariaLabel,
+      "aria-valuemin": range?.min,
+      "aria-valuemax": range?.max,
+      "aria-valuenow": range?.value,
       tabIndex: 0,
+      onKeyDown: (event) => {
+        if (dragging || event.altKey || event.ctrlKey || event.metaKey) return;
+        const decrease = isVertical ? "ArrowLeft" : "ArrowUp";
+        const increase = isVertical ? "ArrowRight" : "ArrowDown";
+        if (event.key !== decrease && event.key !== increase) return;
+        event.preventDefault();
+        onResize((event.key === increase ? 1 : -1) * (event.shiftKey ? 1 : 10));
+        onResizeEnd?.();
+      },
       "data-foundation": "resize-handle",
       onPointerDown: handlePointerDown,
       onPointerMove: handlePointerMove,
       onPointerUp: handlePointerUp,
       onPointerCancel: handlePointerUp,
-      className: `group relative shrink-0 select-none touch-none ${isVertical ? "w-2 cursor-col-resize" : "h-2 cursor-row-resize"} ${className}`.trim(),
+      className: `group relative shrink-0 select-none touch-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${isVertical ? "w-2 cursor-col-resize" : "h-2 cursor-row-resize"} ${className}`.trim(),
       children: /* @__PURE__ */ jsx(
         "span",
         {
@@ -3725,6 +3768,7 @@ function ToastBubble({
   staticPreview = false
 }) {
   const [visible, setVisible] = useState(staticPreview);
+  const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const element = useRef(null);
   const presented = useRef(false);
@@ -3741,7 +3785,11 @@ function ToastBubble({
     return () => cancelAnimationFrame(raf);
   }, [staticPreview]);
   useEffect(() => {
-    if (staticPreview || hovered) return;
+    if (staticPreview) return;
+    if (hovered || focused) {
+      setVisible(true);
+      return;
+    }
     startedAtRef.current = Date.now();
     let removeTimer;
     const hideTimer = setTimeout(() => {
@@ -3754,7 +3802,7 @@ function ToastBubble({
       const elapsed = Date.now() - startedAtRef.current;
       remainingRef.current = Math.max(800, remainingRef.current - elapsed);
     };
-  }, [staticPreview, hovered, item.id, onDismiss]);
+  }, [staticPreview, hovered, focused, item.id, onDismiss]);
   useEffect(() => {
     if (!visible || staticPreview || presented.current || !item.onPresented) return;
     let frame = 0;
@@ -3792,10 +3840,25 @@ function ToastBubble({
       role: "status",
       onMouseEnter: () => setHovered(true),
       onMouseLeave: () => setHovered(false),
+      onFocus: () => setFocused(true),
+      onBlur: (event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      },
       onClick: () => item.onClick?.(),
       children: [
         /* @__PURE__ */ jsx(Icon, { size: 15, strokeWidth: 1.8, className: "mt-0.5 shrink-0", "aria-hidden": "true" }),
-        /* @__PURE__ */ jsx("span", { className: "min-w-0 text-[length:var(--type-caption)] leading-5", style: { color: "var(--text-primary)" }, children: item.message }),
+        /* @__PURE__ */ jsx("span", { className: "min-w-0 text-[length:var(--type-caption)] leading-5", style: { color: "var(--text-primary)" }, children: item.onClick ? /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            className: "cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-[var(--accent)]",
+            onClick: (event) => {
+              event.stopPropagation();
+              item.onClick?.();
+            },
+            children: item.message
+          }
+        ) : item.message }),
         /* @__PURE__ */ jsx(
           "button",
           {
@@ -4300,7 +4363,10 @@ var unitCoverage = /* @__PURE__ */ new Set([
   "MobileTopBar",
   "BottomTabBar",
   "ListCell",
-  "FloatingActionButton"
+  "FloatingActionButton",
+  "CommandPalette",
+  "DataTable",
+  "ResizeHandle"
 ]);
 var fixtureCoverage = /* @__PURE__ */ new Set([
   "ActionButton",
@@ -4310,6 +4376,10 @@ var fixtureCoverage = /* @__PURE__ */ new Set([
   "FormField",
   "InlineNotice",
   "ListCell",
+  "CommandPalette",
+  "ResizeHandle",
+  "DataTable",
+  "ToastProvider",
   "BottomTabBar",
   "MobileTopBar",
   "SegmentedControl",
@@ -4319,6 +4389,10 @@ var fixtureCoverage = /* @__PURE__ */ new Set([
   "TextField"
 ]);
 var reviews = {
+  ResizeHandle: { browser: "\u5DE6\u53F3\u952E\u8C03\u6574\u3001Shift \u5FAE\u8C03\u4E0E\u6700\u5C0F\u5BBD\u5EA6" },
+  ToastProvider: { browser: "\u952E\u76D8\u6FC0\u6D3B\u901A\u77E5\u64CD\u4F5C\u5E76\u6253\u5F00\u5BF9\u5E94\u4E66\u76EE" },
+  DataTable: { browser: "\u56DE\u8F66\u89E6\u53D1\u884C\u64CD\u4F5C\uFF0C\u884C\u5185\u7F16\u8F91\u4FDD\u7559\u5F53\u524D\u9009\u62E9" },
+  CommandPalette: { browser: "\u65B9\u5411\u952E\u9009\u62E9\u3001\u641C\u7D22\u4E0E\u56DE\u8F66\u6267\u884C" },
   SelectField: { browser: "\u65B9\u5411\u952E\u4E0E\u56DE\u8F66\u9009\u62E9\uFF0C375px \u70ED\u533A" },
   ModalShell: { browser: "\u6253\u5F00\u3001Tab\u3001\u5D4C\u5957\u5F39\u5C42\u9010\u5C42\u5173\u95ED\u4E0E\u7126\u70B9\u6062\u590D" },
   PopoverSurface: { browser: "\u6A21\u6001\u6846\u5185 Portal \u547D\u4E2D\u4E0E Esc \u72EC\u7ACB\u5173\u95ED" },

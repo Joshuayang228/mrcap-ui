@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Search } from 'lucide-react'
 import { ModalShell } from './ModalShell'
 import { Kbd } from './Tooltip'
@@ -36,7 +36,8 @@ export function CommandPalette({
   ariaLabel = '命令面板',
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('')
-  const [activeIdx, setActiveIdx] = useState(0)
+  const [activeId, setActiveId] = useState<string>()
+  const listId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
 
   const filtered = useMemo(() => {
@@ -51,17 +52,27 @@ export function CommandPalette({
     })
   }, [items, query])
 
+  // 候选项可能独立于搜索词重排或删除。渲染与回车使用同一条有效记录，空列表不执行命令。
+  const activeIdx = Math.max(0, filtered.findIndex(item => item.id === activeId))
+  const currentId = filtered[activeIdx]?.id
+  useEffect(() => {
+    setActiveId(open ? currentId : undefined)
+  }, [open, currentId, activeId])
+
   useEffect(() => {
     if (open) {
+      const frame = requestAnimationFrame(() => inputRef.current?.focus())
+      return () => cancelAnimationFrame(frame)
+    } else {
       setQuery('')
-      setActiveIdx(0)
-      requestAnimationFrame(() => inputRef.current?.focus())
     }
   }, [open])
 
   useEffect(() => {
-    setActiveIdx(0)
-  }, [query])
+    if (open && currentId !== undefined) {
+      document.getElementById(listId + '-' + activeIdx)?.scrollIntoView?.({ block: 'nearest' })
+    }
+  }, [open, currentId, activeIdx, listId])
 
   const execute = (item: CommandPaletteItem) => {
     onClose()
@@ -85,15 +96,18 @@ export function CommandPalette({
           ref={inputRef}
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          aria-label={ariaLabel}
+          aria-controls={listId}
+          aria-activedescendant={currentId === undefined ? undefined : listId + '-' + activeIdx}
+          onChange={(e) => { setQuery(e.target.value); setActiveId(undefined) }}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing) return
             if (e.key === 'ArrowDown') {
               e.preventDefault()
-              setActiveIdx((i) => Math.min(filtered.length - 1, i + 1))
+              setActiveId(filtered[Math.min(filtered.length - 1, activeIdx + 1)]?.id)
             } else if (e.key === 'ArrowUp') {
               e.preventDefault()
-              setActiveIdx((i) => Math.max(0, i - 1))
+              setActiveId(filtered[Math.max(0, activeIdx - 1)]?.id)
             } else if (e.key === 'Enter' && filtered[activeIdx]) {
               e.preventDefault()
               execute(filtered[activeIdx])
@@ -106,7 +120,7 @@ export function CommandPalette({
         <Kbd>Esc</Kbd>
       </div>
 
-      <div className="max-h-80 overflow-y-auto p-1.5 scrollbar-hover" role="listbox">
+      <div className="max-h-80 overflow-y-auto p-1.5 scrollbar-hover" role="listbox" id={listId} aria-label={ariaLabel}>
         {filtered.length === 0 ? (
           <div className="py-8 text-center text-[length:var(--type-caption)]" style={{ color: 'var(--text-muted)' }}>
             {emptyText}
@@ -120,7 +134,9 @@ export function CommandPalette({
                 type="button"
                 role="option"
                 aria-selected={active}
-                onMouseEnter={() => setActiveIdx(idx)}
+                id={listId + '-' + idx}
+                tabIndex={-1}
+                onMouseEnter={() => setActiveId(item.id)}
                 onClick={() => execute(item)}
                 className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-left transition"
                 style={{

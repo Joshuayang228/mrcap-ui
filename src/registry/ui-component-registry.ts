@@ -138,14 +138,19 @@ const unitCoverage: ReadonlySet<AssetName> = new Set([
   'ActionButton', 'SelectField', 'FormField', 'ToastProvider', 'ModalShell', 'Spinner', 'Skeleton',
   'Progress', 'Tag', 'Divider', 'ScrollArea', 'PageHeader', 'ErrorBoundary', 'TextField',
   'CheckboxField', 'Badge', 'DropdownMenu', 'Combobox', 'RadioGroup', 'Drawer', 'ActionSheet',
-  'MobileTopBar', 'BottomTabBar', 'ListCell', 'FloatingActionButton',
+  'MobileTopBar', 'BottomTabBar', 'ListCell', 'FloatingActionButton', 'CommandPalette', 'DataTable', 'ResizeHandle',
 ])
 // 独立打包样张能证明安装后组合可用，不能替代实际产品验收。
 const fixtureCoverage: ReadonlySet<AssetName> = new Set([
   'ActionButton', 'Drawer', 'EmptyState', 'ErrorState', 'FormField', 'InlineNotice', 'ListCell',
+  'CommandPalette', 'ResizeHandle', 'DataTable', 'ToastProvider',
   'BottomTabBar', 'MobileTopBar', 'SegmentedControl', 'SelectField', 'Skeleton', 'Switch', 'TextField',
 ])
 const reviews: Partial<Record<AssetName, Partial<Omit<ComponentReview, 'unit'>>>> = {
+  ResizeHandle: { browser: '左右键调整、Shift 微调与最小宽度' },
+  ToastProvider: { browser: '键盘激活通知操作并打开对应书目' },
+  DataTable: { browser: '回车触发行操作，行内编辑保留当前选择' },
+  CommandPalette: { browser: '方向键选择、搜索与回车执行' },
   SelectField: { browser: '方向键与回车选择，375px 热区' },
   ModalShell: { browser: '打开、Tab、嵌套弹层逐层关闭与焦点恢复' },
   PopoverSurface: { browser: '模态框内 Portal 命中与 Esc 独立关闭' },

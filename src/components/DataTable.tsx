@@ -70,9 +70,23 @@ export function DataTable<T>({
           {data.map((row, rowIdx) => (
             <tr
               key={getRowKey(row, rowIdx)}
-              onClick={onRowClick ? () => onRowClick(row, rowIdx) : undefined}
+              tabIndex={onRowClick ? 0 : undefined}
+              onKeyDown={onRowClick ? event => {
+                if (event.target !== event.currentTarget || event.repeat) return
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  onRowClick(row, rowIdx)
+                }
+              } : undefined}
+              onClick={onRowClick ? event => {
+                // 单元格可渲染独立控件或 Portal。仅行内普通内容的点击应触发行操作。
+                const target = event.target
+                if (event.defaultPrevented || !(target instanceof Element) || !event.currentTarget.contains(target)) return
+                const control = target.closest('button,a,input,select,textarea,label,summary,[contenteditable],[tabindex],[role="button"],[role="switch"],[role="checkbox"],[role="link"]')
+                if (!control || control === event.currentTarget) onRowClick(row, rowIdx)
+              } : undefined}
               className={`border-b last:border-b-0 transition-colors ${
-                onRowClick ? 'cursor-pointer hover:bg-[var(--hover-overlay)]' : ''
+                onRowClick ? 'cursor-pointer hover:bg-[var(--hover-overlay)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]' : ''
               }`}
               style={{ borderColor: 'var(--border-subtle)' }}
             >

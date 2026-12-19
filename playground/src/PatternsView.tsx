@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { BookOpen, Plus, Search, Settings } from 'lucide-react'
+import { BookOpen, Columns2, Plus, Search, Settings } from 'lucide-react'
 import {
+  CommandPalette, DataTable, ResizeHandle, ToastProvider, useToast,
   ActionButton, BottomTabBar, ConfirmDialog, Drawer, EmptyState, ErrorState, FormField, InlineNotice, ListCell,
   ListGroup, MobileTopBar, SegmentedControl, SelectField, Skeleton, Switch, TextField, readingContentStyle,
 } from 'mrcap-ui'
@@ -57,6 +58,7 @@ export function PatternsView() {
   const detailOnly = compact && drill && Boolean(current)
   const tabs = [
     { id: 'library', label: '阅读清单', icon: <BookOpen size={20} /> },
+    { id: 'workspace', label: '工作区', icon: <Columns2 size={20} /> },
     { id: 'settings', label: '显示设置', icon: <Settings size={20} /> },
   ]
 
@@ -104,7 +106,12 @@ export function PatternsView() {
           示例数据仅在当前页面保留
         </span>
       </div>
-      {page === 'library' ? (
+      {page === 'workspace' ? (
+        <ToastProvider>
+          {message && <InlineNotice tone="success" role="status">{message}</InlineNotice>}
+          <ReadingWorkspace entries={entries} compact={compact} selected={selected} select={setSelected} edit={edit} />
+        </ToastProvider>
+      ) : page === 'library' ? (
         <>
           <div hidden={detailOnly} className={detailOnly ? undefined : 'flex flex-wrap items-center gap-3'}>
             <div className="min-w-0 flex-1">
@@ -221,5 +228,68 @@ export function PatternsView() {
           onConfirm={() => { setDiscard(false); setDraft(null) }} />
       </Drawer>
     </section>
+  )
+}
+
+// 工作区复用清单的书目与编辑抽屉。行操作只查看，行内编辑和命令查找各有独立入口。
+function ReadingWorkspace({ entries, compact, selected, select, edit }: {
+  entries: Entry[]
+  compact: boolean
+  selected?: number
+  select: (id: number) => void
+  edit: (entry: Entry) => void
+}) {
+  const [width, setWidth] = useState(340)
+  const [open, setOpen] = useState(false)
+  const { toast } = useToast()
+  const latestEntries = useRef(entries)
+  useEffect(() => { latestEntries.current = entries }, [entries])
+  const active = entries.find(entry => entry.id === selected) ?? entries[0]
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">全部书目 · {entries.length}</h2>
+        <ActionButton onClick={() => setOpen(true)}><Search size={16} />查找书目</ActionButton>
+      </div>
+      <div className={compact ? 'space-y-4' : 'flex items-stretch gap-2'}>
+        <div className="min-w-0 shrink-0" style={{ width: compact ? '100%' : width }}>
+          <DataTable compact data={entries} getRowKey={entry => String(entry.id)}
+            onRowClick={entry => select(entry.id)}
+            columns={[
+              { key: 'title', header: '书名', render: entry => (
+                <span className="[overflow-wrap:anywhere]" aria-current={entry === active || undefined}
+                  style={{ color: entry === active ? 'var(--accent-fg)' : undefined }}>
+                  {entry.title}
+                </span>
+              ) },
+              { key: 'edit', header: '操作', align: 'right', render: entry => (
+                <ActionButton size="sm" aria-label={'编辑' + entry.title} onClick={() => edit(entry)}>编辑</ActionButton>
+              ) },
+            ]} />
+        </div>
+        {!compact && <ResizeHandle ariaLabel="调整书目表宽度" range={{ min: 240, max: 400, value: width }}
+          onResize={delta => setWidth(value => Math.max(240, Math.min(400, value + delta)))} />}
+        <article aria-label="当前书目" className="min-w-0 flex-1 space-y-3 rounded-[var(--radius-card)] border p-4 [overflow-wrap:anywhere]"
+          style={{ borderColor: 'var(--border-subtle)', background: 'var(--card-bg)' }}>
+          <span style={{ color: 'var(--text-muted)' }}>{active.done ? '已读' : '未读'}</span>
+          <h3 className="font-semibold">{active.title}</h3>
+          <p className="whitespace-pre-wrap">{active.note || '暂无笔记'}</p>
+        </article>
+      </div>
+      {!compact && <p className="text-[length:var(--type-caption)]" style={{ color: 'var(--text-muted)' }}>
+        表格宽度 {width}px · 拖动分隔线或聚焦后按左右键，按住 Shift 微调。
+      </p>}
+      <CommandPalette open={open} onClose={() => setOpen(false)} ariaLabel="查找书目"
+        placeholder="输入书名或笔记" items={entries.map(entry => ({
+          id: String(entry.id), label: entry.title, keywords: [entry.note],
+          onSelect: () => {
+            select(entry.id)
+            toast('编辑《' + entry.title + '》', 'info', { onClick: () => {
+              const latest = latestEntries.current.find(item => item.id === entry.id)
+              if (latest) edit(latest)
+            } })
+          },
+        }))} />
+    </div>
   )
 }

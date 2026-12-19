@@ -25,6 +25,7 @@ import {
   PageHeader,
   Progress,
   RadioGroup,
+  ResizeHandle,
   ScrollArea,
   SelectField,
   Skeleton,
@@ -408,4 +409,93 @@ describe('mrcap-ui 核心组件渲染与交互', () => {
     fireEvent.click(screen.getByRole('button', { name: '分享链接' }))
     expect(onAction).toHaveBeenCalledTimes(1)
   })
+})
+
+it('行内操作与行主操作独立，键盘只激活当前行', () => {
+  const row = vi.fn()
+  const edit = vi.fn()
+  render(<DataTable data={['记录']} getRowKey={value => value} onRowClick={row}
+    columns={[{ key: 'name', header: '名称', render: value => <>
+      <span>{value}</span><button onClick={edit}><span>编辑</span></button>
+      <a href="#detail">详情</a><label><input type="checkbox" />选择</label>
+    </> }]} />)
+  fireEvent.click(screen.getByText('编辑'))
+  fireEvent.click(screen.getByText('详情'))
+  fireEvent.click(screen.getByText('选择'))
+  fireEvent.keyDown(screen.getByRole('button'), { key: 'Enter' })
+  expect(edit).toHaveBeenCalledTimes(1)
+  expect(row).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByText('记录'))
+  const record = screen.getAllByRole('row')[1]
+  record.focus()
+  expect(document.activeElement).toBe(record)
+  for (const key of ['Enter', ' ']) fireEvent.keyDown(record, { key })
+  expect(row).toHaveBeenCalledTimes(3)
+})
+
+it('命令按 ID 跟随重排，删除后回退并支持空列表恢复', () => {
+  const run = vi.fn()
+  const view = (ids: string[]) => <CommandPalette open onClose={() => {}}
+    items={ids.map(id => ({ id, label: id, onSelect: () => run(id) }))} />
+  const { rerender } = render(view(['A', 'B']))
+  const input = screen.getByRole('textbox')
+  const enter = () => fireEvent.keyDown(input, { key: 'Enter' })
+  fireEvent.keyDown(input, { key: 'ArrowDown' })
+  rerender(view(['B', 'A']))
+  enter()
+  rerender(view(['A']))
+  expect(screen.getByRole('option', { selected: true }).id).toBe(input.getAttribute('aria-activedescendant'))
+  enter()
+  rerender(view([]))
+  fireEvent.keyDown(input, { key: 'ArrowDown' })
+  enter()
+  rerender(view(['C']))
+  enter()
+  expect(run.mock.calls).toEqual([['B'], ['A'], ['C']])
+})
+
+it('分栏手柄只响应对应轴，Shift 微调，每次按键独立结束', () => {
+  const resize = vi.fn()
+  const end = vi.fn()
+  const { rerender } = render(<ResizeHandle onResize={resize} onResizeEnd={end} />)
+  const handle = screen.getByRole('separator')
+  fireEvent.keyDown(handle, { key: 'ArrowUp' })
+  fireEvent.keyDown(handle, { key: 'ArrowRight' })
+  fireEvent.keyDown(handle, { key: 'ArrowLeft', shiftKey: true })
+  rerender(<ResizeHandle orientation="horizontal" onResize={resize} onResizeEnd={end} />)
+  fireEvent.keyDown(handle, { key: 'ArrowLeft' })
+  fireEvent.keyDown(handle, { key: 'ArrowDown', shiftKey: true })
+  fireEvent.keyDown(handle, { key: 'ArrowUp' })
+  expect(resize.mock.calls).toEqual([[10], [-1], [1], [-10]])
+  expect(end).toHaveBeenCalledTimes(4)
+})
+
+it('通知操作与关闭独立，焦点停留暂停计时，离开后恢复', () => {
+  vi.useFakeTimers()
+  try {
+    const run = vi.fn()
+    function Demo() {
+      const { toast } = useToast()
+      return <button onClick={() => toast('查看', 'info', { onClick: run, durationMs: 1000 })}>触发</button>
+    }
+    render(<ToastProvider><Demo /></ToastProvider>)
+    const trigger = screen.getByText('触发')
+    fireEvent.click(trigger)
+    const action = screen.getByRole('button', { name: '查看' })
+    act(() => action.focus())
+    act(() => vi.advanceTimersByTime(3000))
+    fireEvent.click(action)
+    fireEvent.click(screen.getByRole('button', { name: '关闭通知' }))
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('status')).toBeNull()
+    fireEvent.click(trigger)
+    act(() => screen.getByRole('button', { name: '关闭通知' }).focus())
+    act(() => vi.advanceTimersByTime(3000))
+    expect(screen.getByRole('status')).toBeTruthy()
+    act(() => trigger.focus())
+    act(() => vi.advanceTimersByTime(2000))
+    expect(screen.queryByRole('status')).toBeNull()
+  } finally {
+    vi.useRealTimers()
+  }
 })

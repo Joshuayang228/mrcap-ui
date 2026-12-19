@@ -663,6 +663,7 @@ export function PlaygroundApp() {
           左栏 {splitLeftPx}px
         </div>
         <ResizeHandle
+          range={{ min: 120, max: 380, value: splitLeftPx }}
           onResize={(delta) => setSplitLeftPx((w) => Math.max(120, Math.min(380, w + delta)))}
         />
         <div className="flex min-w-0 flex-1 items-center justify-center text-[length:var(--type-caption)]" style={{ color: 'var(--text-muted)' }}>
