@@ -46,6 +46,8 @@ export interface ListCellProps {
   iconVariant?: 'plain' | 'tinted'
   value?: ReactNode
   trailing?: ReactNode
+  /** 列表与详情并排时标记当前展示的记录。 */
+  current?: boolean
   showArrow?: boolean
   onClick?: () => void
   disabled?: boolean
@@ -64,6 +66,7 @@ export function ListCell({
   iconVariant = 'plain',
   value,
   trailing,
+  current = false,
   showArrow = false,
   onClick,
   disabled = false,
@@ -133,6 +136,8 @@ export function ListCell({
         type="button"
         disabled={disabled}
         onClick={onClick}
+        aria-current={current || undefined}
+        style={current ? { background: 'var(--accent-subtle)' } : undefined}
         data-foundation="list-cell"
         className={sharedClass}
       >

@@ -143,7 +143,7 @@ const unitCoverage: ReadonlySet<AssetName> = new Set([
 // 独立打包样张能证明安装后组合可用，不能替代实际产品验收。
 const fixtureCoverage: ReadonlySet<AssetName> = new Set([
   'ActionButton', 'Drawer', 'EmptyState', 'ErrorState', 'FormField', 'InlineNotice', 'ListCell',
-  'SegmentedControl', 'SelectField', 'Skeleton', 'Switch', 'TextField',
+  'BottomTabBar', 'MobileTopBar', 'SegmentedControl', 'SelectField', 'Skeleton', 'Switch', 'TextField',
 ])
 const reviews: Partial<Record<AssetName, Partial<Omit<ComponentReview, 'unit'>>>> = {
   SelectField: { browser: '方向键与回车选择，375px 热区' },

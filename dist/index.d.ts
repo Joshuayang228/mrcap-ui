@@ -539,6 +539,8 @@ interface ListCellProps {
     iconVariant?: 'plain' | 'tinted';
     value?: ReactNode;
     trailing?: ReactNode;
+    /** 列表与详情并排时标记当前展示的记录。 */
+    current?: boolean;
     showArrow?: boolean;
     onClick?: () => void;
     disabled?: boolean;
@@ -549,7 +551,7 @@ interface ListCellProps {
  * 移动端标准列表行（ListCell · 2.0）。
  * 最小 48px 触控高度，支持左图标（默认裸图标无底色）、主副文案、右侧值/控件与右箭头，点击态平滑反馈。
  */
-declare function ListCell({ title, subtitle, icon, iconVariant, value, trailing, showArrow, onClick, disabled, tone, className, }: ListCellProps): react.JSX.Element;
+declare function ListCell({ title, subtitle, icon, iconVariant, value, trailing, current, showArrow, onClick, disabled, tone, className, }: ListCellProps): react.JSX.Element;
 
 interface MediaGalleryCardProps {
     as?: 'article' | 'button';
