@@ -1742,7 +1742,7 @@ function Drawer({
                     title ? /* @__PURE__ */ jsx("h2", { className: "text-[length:var(--type-title)] font-semibold", style: { color: "var(--text-primary)" }, children: title }) : null,
                     description ? /* @__PURE__ */ jsx("p", { className: "text-[length:var(--type-caption)]", style: { color: "var(--text-secondary)" }, children: description }) : null
                   ] }),
-                  /* @__PURE__ */ jsx(IconButton, { label: "\u5173\u95ED", size: isBottom ? 44 : 28, onClick: onClose, children: /* @__PURE__ */ jsx(X, { size: 15 }) })
+                  /* @__PURE__ */ jsx(IconButton, { "data-foundation": "drawer-close", label: "\u5173\u95ED", size: isBottom ? 44 : 28, onClick: onClose, children: /* @__PURE__ */ jsx(X, { size: 15 }) })
                 ]
               }
             ) : null,
@@ -4299,6 +4299,20 @@ var unitCoverage = /* @__PURE__ */ new Set([
   "ListCell",
   "FloatingActionButton"
 ]);
+var fixtureCoverage = /* @__PURE__ */ new Set([
+  "ActionButton",
+  "Drawer",
+  "EmptyState",
+  "ErrorState",
+  "FormField",
+  "InlineNotice",
+  "ListCell",
+  "SegmentedControl",
+  "SelectField",
+  "Skeleton",
+  "Switch",
+  "TextField"
+]);
 var reviews = {
   SelectField: { browser: "\u65B9\u5411\u952E\u4E0E\u56DE\u8F66\u9009\u62E9\uFF0C375px \u70ED\u533A" },
   ModalShell: { browser: "\u6253\u5F00\u3001Tab\u3001\u5D4C\u5957\u5F39\u5C42\u9010\u5C42\u5173\u95ED\u4E0E\u7126\u70B9\u6062\u590D" },
@@ -4321,7 +4335,12 @@ var reviews = {
 };
 var MRCAP_UI_COMPONENTS = assets.map((asset) => ({
   ...asset,
-  review: { maturity: "preview", unit: unitCoverage.has(asset.exportName), ...reviews[asset.exportName] }
+  review: {
+    maturity: "preview",
+    unit: unitCoverage.has(asset.exportName),
+    fixture: fixtureCoverage.has(asset.exportName) ? "\u9605\u8BFB\u6E05\u5355" : void 0,
+    ...reviews[asset.exportName]
+  }
 }));
 function getComponentsByGroup(groupId) {
   return MRCAP_UI_COMPONENTS.filter((item) => item.group === groupId);

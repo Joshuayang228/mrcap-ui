@@ -127,6 +127,7 @@ export interface ComponentReview {
   maturity: ComponentMaturity
   unit: boolean
   browser?: string
+  fixture?: string
   consumer?: string
 }
 
@@ -138,6 +139,11 @@ const unitCoverage: ReadonlySet<AssetName> = new Set([
   'Progress', 'Tag', 'Divider', 'ScrollArea', 'PageHeader', 'ErrorBoundary', 'TextField',
   'CheckboxField', 'Badge', 'DropdownMenu', 'Combobox', 'RadioGroup', 'Drawer', 'ActionSheet',
   'MobileTopBar', 'BottomTabBar', 'ListCell', 'FloatingActionButton',
+])
+// 独立打包样张能证明安装后组合可用，不能替代实际产品验收。
+const fixtureCoverage: ReadonlySet<AssetName> = new Set([
+  'ActionButton', 'Drawer', 'EmptyState', 'ErrorState', 'FormField', 'InlineNotice', 'ListCell',
+  'SegmentedControl', 'SelectField', 'Skeleton', 'Switch', 'TextField',
 ])
 const reviews: Partial<Record<AssetName, Partial<Omit<ComponentReview, 'unit'>>>> = {
   SelectField: { browser: '方向键与回车选择，375px 热区' },
@@ -163,7 +169,12 @@ const reviews: Partial<Record<AssetName, Partial<Omit<ComponentReview, 'unit'>>>
 export const MRCAP_UI_COMPONENTS: readonly (FoundationComponentRecord & { review: ComponentReview })[] =
   assets.map(asset => ({
     ...asset,
-    review: { maturity: 'preview', unit: unitCoverage.has(asset.exportName), ...reviews[asset.exportName] },
+    review: {
+      maturity: 'preview',
+      unit: unitCoverage.has(asset.exportName),
+      fixture: fixtureCoverage.has(asset.exportName) ? '阅读清单' : undefined,
+      ...reviews[asset.exportName],
+    },
   }))
 
 export function getComponentsByGroup(groupId: FoundationGroupId) {

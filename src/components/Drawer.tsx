@@ -122,7 +122,7 @@ export function Drawer({
                   </p>
                 ) : null}
               </div>
-              <IconButton label="关闭" size={isBottom ? 44 : 28} onClick={onClose}>
+              <IconButton data-foundation="drawer-close" label="关闭" size={isBottom ? 44 : 28} onClick={onClose}>
                 <X size={15} />
               </IconButton>
             </div>

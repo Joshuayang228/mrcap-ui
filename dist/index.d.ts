@@ -1448,6 +1448,7 @@ interface ComponentReview {
     maturity: ComponentMaturity;
     unit: boolean;
     browser?: string;
+    fixture?: string;
     consumer?: string;
 }
 declare const MRCAP_UI_COMPONENTS: readonly (FoundationComponentRecord & {

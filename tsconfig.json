@@ -16,5 +16,6 @@
       "mrcap-ui": ["./src/index.ts"]
     }
   },
+  "exclude": ["tests/consumer"],
   "include": ["src", "playground/src", "tests"]
 }

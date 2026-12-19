@@ -86,7 +86,9 @@ it('故事有唯一入口，引用真实导出并覆盖每个资产与分组', (
     }
   }
   const unit = readFileSync(resolve('tests/components.test.tsx'), 'utf8')
+  const sample = readFileSync(resolve('playground/src/PatternsView.tsx'), 'utf8')
   for (const asset of MrcapUi.MRCAP_UI_COMPONENTS) {
+    if (asset.review.fixture) expect(sample).toMatch(new RegExp('<' + asset.exportName + '(?=[\\s/>])'))
     const linked = stories.some(story => story.group === asset.group && story.exports.some(name => name === asset.exportName))
     expect(linked, asset.exportName).toBe(true)
     if (asset.review.unit) expect(unit).toMatch(new RegExp('<' + asset.exportName + '(?=[\\s/>])'))

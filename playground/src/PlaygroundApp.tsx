@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 import {
+  LayoutTemplate,
   Bell,
   Blocks,
   BookOpen,
@@ -84,9 +85,10 @@ import {
 } from 'mrcap-ui'
 import { DesignLanguageView } from './DesignLanguageView'
 import { DesignPromptsView } from './DesignPromptsView'
+import { PatternsView } from './PatternsView'
 import { MobileShowcaseView } from './MobileShowcaseView'
 
-type PrimaryTab = 'design-language' | 'components' | 'prompts'
+type PrimaryTab = 'design-language' | 'components' | 'patterns' | 'prompts'
 
 /**
  * 极简 2.0 组件样张块：
@@ -183,7 +185,7 @@ function ComponentEvidence({ group }: { group: FoundationGroupId }) {
         {assets.map(({ key, exportName, review }) => (
           <div key={key} className="flex flex-wrap justify-between gap-2 border-t py-2" style={{ borderColor: 'var(--border-subtle)' }}>
             <dt className="font-medium">{exportName} · {maturityLabels[review.maturity]}</dt>
-            <dd>单测 {review.unit ? '已覆盖' : '未记录'} · 浏览器 {review.browser ?? '未记录'} · 消费端 {review.consumer ?? '未记录'}</dd>
+            <dd>单测 {review.unit ? '已覆盖' : '未记录'} · 浏览器 {review.browser ?? '未记录'} · 安装样张 {review.fixture ?? '未记录'} · 真实产品 {review.consumer ?? '未记录'}</dd>
           </div>
         ))}
       </dl>
@@ -697,6 +699,7 @@ export function PlaygroundApp() {
               [
                 ['design-language', '设计语言', Palette],
                 ['components', '基础组件', Blocks],
+                ['patterns', '页面组合', LayoutTemplate],
                 ['prompts', '设计规范', BookOpen],
               ] as const
             ).map(([id, label, Icon]) => {
@@ -786,7 +789,7 @@ export function PlaygroundApp() {
         <div className="mx-auto w-full max-w-6xl">
           <header className="playground-page-header mb-6 flex flex-wrap items-baseline justify-between gap-3 border-b pb-4">
             <h1 className="shrink-0 text-[length:var(--type-title)] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              {primaryTab === 'design-language' ? '设计语言' : primaryTab === 'components' ? '基础组件' : '设计规范'}
+              {primaryTab === 'design-language' ? '设计语言' : primaryTab === 'components' ? '基础组件' : primaryTab === 'patterns' ? '页面组合' : '设计规范'}
             </h1>
             <code className="shrink-0 font-mono text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
               {MRCAP_UI_COMPONENTS.length} 组件 · 18 条 AST 门禁 · 4 份规范
@@ -800,6 +803,8 @@ export function PlaygroundApp() {
               onSelectTheme={handleThemeChange}
               onSelectScale={handleScaleChange}
             />
+          ) : primaryTab === 'patterns' ? (
+            <PatternsView />
           ) : primaryTab === 'prompts' ? (
             <DesignPromptsView />
           ) : (

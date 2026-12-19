@@ -152,6 +152,7 @@ html[data-font-scale="lg"] {
     width: max(164px, 11rem);
     height: calc(var(--mobile-touch) + 2px);
   }
+  [data-foundation="drawer-close"],
   .foundation-date-field > button {
     min-width: var(--mobile-touch);
     min-height: var(--mobile-touch);

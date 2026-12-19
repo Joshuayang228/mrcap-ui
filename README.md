@@ -39,8 +39,11 @@ initMrcapRuntime()
 ```bash
 npm install
 npm run dev              # 启动独立 Playground 样式展厅
-npm run verify           # 类型检查 + 单元测试 + 库构建 + 展厅静态构建
+npm run verify           # 类型检查、单元测试、库与展厅构建、独立消费端验证
+npm run test:consumer    # 单独验证已有 dist，修改源码后先执行 npm run build
 ```
+
+打开展厅的「页面组合」，用阅读清单体验搜索、显示设置、抽屉编辑、放弃确认和加载失败重试。示例数据只在当前页面保留。详见[消费端验证说明](docs/quality.md)。
 
 ## License
 
