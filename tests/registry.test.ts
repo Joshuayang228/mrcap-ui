@@ -97,3 +97,33 @@ it('故事有唯一入口，引用真实导出并覆盖每个资产与分组', (
     }
   }
 })
+
+it('六维矩阵逐项覆盖注册资产，验收证据与注册表一致', () => {
+  const lines = readFileSync(resolve('docs/modules/product-module-map.md'), 'utf8').split(/\r?\n/)
+  const matrix = lines.filter(line => line.startsWith('|')).map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
+    .filter(cells => cells.length === 7)
+  const dimensions = ['导航', '布局', '数据展示', '表单', '反馈', '移动端']
+  const assets = MrcapUi.MRCAP_UI_COMPONENTS
+  const assigned: string[] = []
+
+  // 以注册表为证据源，按主任务唯一归属。各类证据可重叠，缺口须逐项判断。
+  function checkCounts(label: string, items: typeof assets) {
+    const reviews = items.map(item => item.review)
+    const counts = (['unit', 'browser', 'fixture', 'consumer'] as const)
+      .map(key => reviews.filter(review => review[key]).length)
+    const missing = reviews.filter(r => !r.unit && !r.browser && !r.fixture && !r.consumer).length
+    const rows = matrix.filter(([name]) => name === label)
+    expect(rows, label).toEqual([[label, items.length, ...counts, missing].map(String)])
+  }
+
+  for (const label of dimensions) {
+    const prefix = `- ${label} `
+    const entries = lines.filter(line => line.startsWith(prefix))
+    expect(entries, label).toHaveLength(1)
+    const names = entries[0].slice(prefix.length).trim().split(/\s+/)
+    assigned.push(...names)
+    checkCounts(label, assets.filter(item => names.includes(item.exportName)))
+  }
+  expect(assigned.sort()).toEqual(assets.map(asset => asset.exportName).sort())
+  checkCounts('合计', assets)
+})

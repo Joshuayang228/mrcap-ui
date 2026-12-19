@@ -34,6 +34,8 @@ import { ToastProvider, ErrorBoundary, initMrcapRuntime } from 'mrcap-ui'
 initMrcapRuntime()
 ```
 
+[查看六维能力矩阵、已知交互问题与业务边界](docs/modules/product-module-map.md)
+
 ## 本地开发与展厅
 
 ```bash

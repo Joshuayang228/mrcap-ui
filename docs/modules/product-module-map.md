@@ -1,45 +1,62 @@
-# 产品模块地图
+# 产品能力覆盖矩阵
 
-> 文件名：`product-module-map.md`（Product Module Map）  
-> **产品维入口**：任务落到某能力时，先读对应模块卡，再改代码。  
-> 技术总图：[`../architecture.md`](../architecture.md) · 质量总控：[`../quality.md`](../quality.md)
+本轮审计基于 mrcap-ui `731c4e3`，对照 OpenMigo `df940bae` 的调用场景。**优先处理表格误触发和命令面板失选，再完善键盘操作。** 这四个问题均可用当前包复现，无需新增组件。
 
-## 为什么需要模块卡
+## 六维覆盖
 
-代码通常按**技术层**组织（api / domain / ui…）。  
-产品能力往往是**横切**这些层的一刀——从目录看不出完整边界。  
-模块卡画出横切范围，供人和 AI 做任务入口与范围控制。
+[注册表](../../src/registry/ui-component-registry.ts)的 54 项资产均有[展厅故事](../../src/registry/foundation-story-registry.ts)，均处于预览阶段。每项只计入一个主要任务。按钮归表单，浮层归反馈，主题 Hook 归布局。这里统计注册资产，未单独登记的辅助导出、布局函数和 Token 不计入分母。
 
-## 模块一览
+| 维度 | 资产 | 单测 | 浏览器 | 安装样张 | 真实产品 | 四项均未登记 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 导航 | 6 | 1 | 2 | 1 | 0 | 3 |
+| 布局 | 9 | 3 | 0 | 0 | 0 | 6 |
+| 数据展示 | 8 | 2 | 3 | 0 | 0 | 3 |
+| 表单 | 13 | 7 | 5 | 5 | 0 | 4 |
+| 反馈 | 13 | 7 | 3 | 5 | 0 | 2 |
+| 移动端 | 5 | 5 | 5 | 3 | 0 | 0 |
+| 合计 | 54 | 25 | 18 | 14 | 0 | 18 |
 
-| 模块 | 一句话 | 卡 | 状态 |
-|------|--------|----|------|
-| [示例名] | [一句话] | [example.md](./example.md) | 草稿 |
+证据列可重叠，表示注册表中已登记的项目数。未登记不能推断为未实现或完全没有测试。例如 DataTable 有单元格文本断言，但缺少行操作验证。浏览器测过高度也不能证明键盘交互通过。真实产品列只认逐项记录，OpenMigo 自有实现、英语学习项目整包接入和本地安装样张均不能代替。按[成熟度规则](../architecture.md)，当前没有资产可直接晋级稳定。
 
-> 冷启动时：删掉示例行；从同目录 `module-card.md` 复制改名为真实模块卡，补 1～3 张试点即可，不必一次写全。
+## 复现与修复顺序
 
-## 模块卡字段（封顶）
+以下在构建后的 ESM 包上用 React Testing Library 与 JSDOM 定向复现。优先级按触发错误操作、阻塞任务和替代入口安排。这里只记录本轮发现，尚未修复。
 
-1. 一句话  
-2. 边界（做 / 不做）  
-3. 短 Why  
-4. 主入口（UI / API / 事件 / CLI…）  
-5. 依赖 / 被依赖  
-6. 不变量  
-7. 必读文件（3～8 个）  
-8. 必测点  
-9. 现状 / 缺口（分开写）
+| 顺序 | 操作与结果 | 修复验收 |
+| --- | --- | --- |
+| 1 · 数据展示 | [DataTable](../../src/components/DataTable.tsx) 同时传入 onRowClick 并在单元格放编辑按钮。点一次按钮会触发编辑和行回调各一次。行本身无法聚焦。 | 内嵌按钮、链接及勾选框各自只执行自身操作，点普通区域仍触发行操作。保留表格语义，给行主操作提供可聚焦入口。 |
+| 2 · 导航 | [CommandPalette](../../src/components/CommandPalette.tsx) 打开两条命令，按 ↓ 选第二条，保持搜索词不变并将 items 缩为第一条。选中数变为零，Enter 不执行。 | 列表变化时按 ID 保留选择，原项消失时回到有效项。验证重排、清空和重新填充，确保回车只执行当前可见选项。 |
+| 3 · 布局 | [ResizeHandle](../../src/components/ResizeHandle.tsx) 竖向手柄可聚焦，按 → 后 onResize 调用为零。当前只绑定指针事件。 | 竖向分隔线响应左右键，横向响应上下键。验证调整结束回调、边界值和原指针拖动，尺寸限制由宿主提供。 |
+| 4 · 反馈 | [Toast](../../src/components/Toast.tsx) 带 onClick 时，消息容器无法聚焦，唯一按钮是关闭。计时器会在鼠标悬停时暂停，键盘焦点没有同等处理。 | 提供可聚焦的消息操作，关闭不触发业务回调。焦点在通知内时暂停消失，离开后恢复，纯提示继续播报。 |
 
-禁止：函数清单、把愿望写进「现状」、与 architecture 重复的分层科普。
+## 能力边界与下一轮验收
 
-## 易混词（按项目补）
+| 维度 | 现有基础与下一步 | 由产品负责 |
+| --- | --- | --- |
+| 导航 | TabStrip 已实现方向键、首尾跳转、关闭。补关闭当前项后的焦点和溢出回归，再验证命令菜单。 | 路由、历史栈、可用命令与权限 |
+| 布局 | 列表详情已有响应式样张。9 项布局资产尚无单独浏览器记录，先测分栏拖动、缩放、长内容滚动。 | 工作区结构、宽度上下限、持久化与窗口联动 |
+| 数据展示 | 媒体预览已有浏览器记录。优先给表格补行内操作、空数据、窄屏横滚样张。 | 服务端排序、分页请求、列权限和行操作含义 |
+| 表单 | TextField 和 SelectField 已有三种本地证据。优先补图标按钮名称与禁用、整点选择边界、日期输入错误恢复。 | 字段依赖、跨字段校验、跨午夜计算和保存策略 |
+| 反馈 | 抽屉已有三种本地证据。补通知键盘操作、重复确认和错误重试验证。 | 重试是否安全、业务撤销、危险操作授权 |
+| 移动端 | 五项均有单测及浏览器记录。ActionSheet 和 FloatingActionButton 尚未进入安装样张。下一步验证软键盘、安全区和底栏避让。 | 系统返回键、原生权限、设备生命周期 |
 
-| 词 | 含义 |
-|----|------|
-| （示例）工具 vs 服务 | AI 可见能力 vs 内部逻辑 |
+移动端的登记覆盖最全面，仍需真机验证。布局证据最薄弱。建议优先复用现有组件拼装一个可调整分栏的表格样张，覆盖行操作、命令查找、通知反馈，并沿用[独立消费流程](../quality.md)。样张数据和业务状态留在展厅。
 
-## 维护
+## OpenMigo 对照
 
-- 改了某模块的边界 / 入口 / 不变量 / 必测 → **同轮更新该卡**  
-- 新增大产品能力且会反复改 → 在本表加一行并新建模块卡  
-- 细节以代码为准；卡只导航
+以下路径相对 OpenMigo 的 src，供复查调用场景。本次未改动其代码。
+
+- `components/AssetsPanel.tsx` 使用 TabStrip 切换视图，`components/CastPanel.tsx` 使用 ConfirmPanel 处理确认。可据此设计关闭、取消和焦点恢复场景。
+- `App.tsx` 引用的是 `components/shell/ResizeHandle.tsx`。该实现也只有指针调整入口，且没有库版本的焦点入口。两边需分别验证，库升级不会改变该工作区。
+- `components/settings/CompanionSettingsContent.tsx` 使用两个 TimeSelect 表达勿扰起止时间。库提供 0–23 整点选择，通知调度应留在产品层。
+
+## 资产归属
+
+[注册表测试](../../tests/registry.test.ts)逐项核对以下归属及矩阵计数。新增资产或登记证据时同步维护。若只更新统计，仍需人工复核相应验收结论。
+
+- 导航 TabStrip SegmentedControl WorkspaceToolMenu CommandPalette DropdownMenu ContextMenu
+- 布局 PageHeader DetailHeader ScrollArea Divider ResizeHandle WorkspaceSubtoolbar useSurfaceTheme SurfaceCard Disclosure
+- 数据展示 Badge Tag Avatar DataTable MediaGalleryCard MetricStrip ImageViewer ImagePreviewImage
+- 表单 ActionButton Button IconButton TextField FormField CheckboxField Switch RadioGroup Slider SelectField Combobox DateField TimeSelect
+- 反馈 EmptyState ErrorState InlineNotice ToastProvider ErrorBoundary Spinner Skeleton Progress ModalShell Drawer ConfirmPanel PopoverSurface Tooltip
+- 移动端 MobileTopBar BottomTabBar ActionSheet ListCell FloatingActionButton
