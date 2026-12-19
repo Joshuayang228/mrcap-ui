@@ -2,7 +2,7 @@
  * mrcap-ui 基础组件资产注册表（单一事实源）。
  *
  * 背景：Playground 展厅、AI Skill 与文档都需要知道当前包正式提供哪些 Foundation 组件。
- * 设计意图：用统一结构登记全部 39 个正式组件（31 个平移 + 8 个扶正），展厅分组与统计只从这里派生。
+ * 设计意图：用统一结构登记基础组件，展厅分组与统计只从这里派生。
  * 关键约束：中文主名 `labelZh` 与英文辅助名 `labelEn` 结构化分离；新增组件必须同步登记。
  */
 
@@ -46,7 +46,7 @@ export const FOUNDATION_GROUPS: readonly FoundationGroupDefinition[] = [
   { id: 'mobile', labelZh: '移动端', descriptionZh: '手机顶栏、底部导航、操作菜单、分组列表与悬浮按钮（自动避让安全区）' },
 ] as const
 
-export const MRCAP_UI_COMPONENTS: readonly FoundationComponentRecord[] = [
+const assets = [
   // 按钮
   { key: 'action-button', exportName: 'ActionButton', labelZh: '文字动作按钮', labelEn: 'ActionButton', group: 'buttons', descriptionZh: '支持 default / plain / solid 与 accent / neutral / danger 的统一语义动作按钮。' },
   { key: 'button', exportName: 'Button', labelZh: '基础按钮', labelEn: 'Button', group: 'buttons', descriptionZh: '通用按钮原语，复用统一圆角、焦点环与禁用态契约。' },
@@ -120,8 +120,52 @@ export const MRCAP_UI_COMPONENTS: readonly FoundationComponentRecord[] = [
   { key: 'action-sheet', exportName: 'ActionSheet', labelZh: '底部操作菜单', labelEn: 'ActionSheet', group: 'mobile', descriptionZh: '移动端原生感底部动作列表，含危险红项与独立取消按钮。' },
   { key: 'list-cell', exportName: 'ListCell', labelZh: '移动分组列表', labelEn: 'ListGroup / ListCell', group: 'mobile', descriptionZh: '48px 舒适触控行高的单层白卡分组列表行，适合设置与个人中心。' },
   { key: 'fab', exportName: 'FloatingActionButton', labelZh: '悬浮主按钮', labelEn: 'FloatingActionButton', group: 'mobile', descriptionZh: '52px 拇指热区悬浮操作按钮，支持纯图标与扩展胶囊形态并自动避让底栏。' },
-] as const
+] as const satisfies readonly FoundationComponentRecord[]
 
-export function getComponentsByGroup(groupId: FoundationGroupId): readonly FoundationComponentRecord[] {
+export type ComponentMaturity = 'experimental' | 'preview' | 'stable' | 'deprecated'
+export interface ComponentReview {
+  maturity: ComponentMaturity
+  unit: boolean
+  browser?: string
+  consumer?: string
+}
+
+type AssetName = typeof assets[number]['exportName']
+
+// 仅登记有可追溯证据的检查。单项测试通过不自动晋级，稳定版还需要消费项目记录。
+const unitCoverage: ReadonlySet<AssetName> = new Set([
+  'ActionButton', 'SelectField', 'FormField', 'ToastProvider', 'ModalShell', 'Spinner', 'Skeleton',
+  'Progress', 'Tag', 'Divider', 'ScrollArea', 'PageHeader', 'ErrorBoundary', 'TextField',
+  'CheckboxField', 'Badge', 'DropdownMenu', 'Combobox', 'RadioGroup', 'Drawer', 'ActionSheet',
+  'MobileTopBar', 'BottomTabBar', 'ListCell', 'FloatingActionButton',
+])
+const reviews: Partial<Record<AssetName, Partial<Omit<ComponentReview, 'unit'>>>> = {
+  SelectField: { browser: '方向键与回车选择，375px 热区' },
+  ModalShell: { browser: '打开、Tab、嵌套弹层逐层关闭与焦点恢复' },
+  PopoverSurface: { browser: '模态框内 Portal 命中与 Esc 独立关闭' },
+  WorkspaceToolMenu: { browser: '展开后聚焦首项，Esc 归还焦点' },
+  MediaGalleryCard: { browser: '画廊卡片内触发图片预览' },
+  ImagePreviewImage: { browser: '点击预览图片' },
+  ImageViewer: { browser: '打开图片预览与 Esc 关闭' },
+  Drawer: { browser: '三档高度、取消、确认及焦点恢复' },
+  ActionSheet: { browser: '操作项与独立取消的高度' },
+  TextField: { browser: '375px 输入字号与高度' },
+  SegmentedControl: { browser: '375px 触控高度' },
+  Combobox: { browser: '375px 触发器高度' },
+  DateField: { browser: '375px 输入区域高度' },
+  Switch: { browser: '375px 独立开关与列表热区' },
+  MobileTopBar: { browser: '双宽度、三档字号下返回与更多热区' },
+  BottomTabBar: { browser: '双宽度、三档字号下导航项高度' },
+  ListCell: { browser: '双宽度、三档字号下单行与双行高度' },
+  FloatingActionButton: { browser: '双宽度、三档字号下按钮尺寸' },
+}
+
+export const MRCAP_UI_COMPONENTS: readonly (FoundationComponentRecord & { review: ComponentReview })[] =
+  assets.map(asset => ({
+    ...asset,
+    review: { maturity: 'preview', unit: unitCoverage.has(asset.exportName), ...reviews[asset.exportName] },
+  }))
+
+export function getComponentsByGroup(groupId: FoundationGroupId) {
   return MRCAP_UI_COMPONENTS.filter((item) => item.group === groupId)
 }

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { contrastRatio, minimumContrast, surfaces, textRoles } from '../playground/src/contrast'
 import * as MrcapUi from '../src/index'
 
 describe('mrcap-ui 资产注册表与样式契约一致性', () => {
@@ -50,4 +51,47 @@ describe('mrcap-ui 资产注册表与样式契约一致性', () => {
       expect(existsSync(resolve(file)), `缺少 Skill 文件: ${file}`).toBe(true)
     }
   })
+})
+
+it('主题色表与 CSS 一致，三类普通文字在三种背景上均达标', () => {
+  const css = readFileSync(resolve('styles.css'), 'utf8')
+  expect(contrastRatio('#ffffff', '#000000')).toBeCloseTo(21)
+  expect(contrastRatio('#abcdef', '#abcdef')).toBe(1)
+  const tokens = {
+    app: 'bg-primary', panel: 'bg-secondary', card: 'card-bg', text: 'text-primary',
+    muted: 'text-muted', accentFg: 'accent-fg', accent: 'accent', accentHover: 'accent-emphasis',
+    border: 'border-color', success: 'success', warning: 'warning', danger: 'danger',
+  } as const
+  for (const { id, colors } of MrcapUi.DESIGN_THEME_ASSETS) {
+    const block = css.split(`[data-theme="${id}"] {`)[1].split('}')[0].replaceAll(' ', '')
+    for (const key of Object.keys(tokens) as (keyof typeof tokens)[]) {
+      expect(block, id).toContain(`--${tokens[key]}:${colors[key]};`)
+    }
+    expect(block).toContain(`--text-secondary:${colors.muted};`)
+    for (const [role] of textRoles) {
+      for (const [surface] of surfaces) {
+        expect(contrastRatio(colors[role], colors[surface]), `${id} ${role}/${surface}`).toBeGreaterThanOrEqual(minimumContrast)
+      }
+    }
+  }
+})
+
+it('故事有唯一入口，引用真实导出并覆盖每个资产与分组', () => {
+  const stories = MrcapUi.FOUNDATION_STORIES
+  expect(new Set(stories.map(s => s.key)).size).toBe(stories.length)
+  expect(new Set(stories.map(s => s.group))).toEqual(new Set(MrcapUi.FOUNDATION_GROUPS.map(g => g.id)))
+  for (const story of stories) {
+    for (const name of story.exports) {
+      expect(Object.hasOwn(MrcapUi, name), name).toBe(true)
+    }
+  }
+  const unit = readFileSync(resolve('tests/components.test.tsx'), 'utf8')
+  for (const asset of MrcapUi.MRCAP_UI_COMPONENTS) {
+    const linked = stories.some(story => story.group === asset.group && story.exports.some(name => name === asset.exportName))
+    expect(linked, asset.exportName).toBe(true)
+    if (asset.review.unit) expect(unit).toMatch(new RegExp('<' + asset.exportName + '(?=[\\s/>])'))
+    if (asset.review.maturity === 'stable') {
+      expect(asset.review.unit && asset.review.browser && asset.review.consumer, asset.exportName).toBeTruthy()
+    }
+  }
 })

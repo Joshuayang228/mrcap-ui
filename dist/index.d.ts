@@ -1205,6 +1205,7 @@ interface DesignThemeAsset {
         text: string;
         muted: string;
         accent: string;
+        accentFg: string;
         accentHover: string;
         border: string;
         success: string;
@@ -1424,7 +1425,7 @@ declare function initMrcapRuntime(options?: {
  * mrcap-ui 基础组件资产注册表（单一事实源）。
  *
  * 背景：Playground 展厅、AI Skill 与文档都需要知道当前包正式提供哪些 Foundation 组件。
- * 设计意图：用统一结构登记全部 39 个正式组件（31 个平移 + 8 个扶正），展厅分组与统计只从这里派生。
+ * 设计意图：用统一结构登记基础组件，展厅分组与统计只从这里派生。
  * 关键约束：中文主名 `labelZh` 与英文辅助名 `labelEn` 结构化分离；新增组件必须同步登记。
  */
 type FoundationGroupId = 'buttons' | 'input-form' | 'selection' | 'overlay' | 'badge-tag' | 'state-feedback' | 'loading-progress' | 'cards-media' | 'layout-nav' | 'mobile';
@@ -1442,7 +1443,121 @@ interface FoundationComponentRecord {
     descriptionZh: string;
 }
 declare const FOUNDATION_GROUPS: readonly FoundationGroupDefinition[];
-declare const MRCAP_UI_COMPONENTS: readonly FoundationComponentRecord[];
-declare function getComponentsByGroup(groupId: FoundationGroupId): readonly FoundationComponentRecord[];
+type ComponentMaturity = 'experimental' | 'preview' | 'stable' | 'deprecated';
+interface ComponentReview {
+    maturity: ComponentMaturity;
+    unit: boolean;
+    browser?: string;
+    consumer?: string;
+}
+declare const MRCAP_UI_COMPONENTS: readonly (FoundationComponentRecord & {
+    review: ComponentReview;
+})[];
+declare function getComponentsByGroup(groupId: FoundationGroupId): (FoundationComponentRecord & {
+    review: ComponentReview;
+})[];
 
-export { ActionButton, type ActionButtonProps, type ActionButtonSize, type ActionButtonTone, type ActionButtonVariant, ActionSheet, type ActionSheetAction, type ActionSheetProps, type AnchorRectLike, Avatar, type AvatarProps, type AvatarSize, type AvatarStatus, Badge, type BadgeProps, type BadgeTone, BottomTabBar, type BottomTabBarProps, type BottomTabItem, Button, type ButtonProps, type ButtonTone, CONTENT_LAYOUT, type CalendarCell, CheckboxField, type CheckboxFieldProps, Combobox, type ComboboxOption, type ComboboxProps, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, ConfirmDialog, type ConfirmDialogProps, type ConfirmDialogTone, ConfirmPanel, ContextMenu, type ContextMenuProps, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, type DataTableColumn, type DataTableProps, DateField, type DateFieldProps, type DesignThemeAsset, type DesignTokenGroup, DetailHeader, type DetailHeaderProps, Disclosure, type DisclosureProps, Divider, type DividerProps, Drawer, type DrawerDetent, type DrawerProps, type DrawerSide, DropdownMenu, type DropdownMenuItem, type DropdownMenuProps, EmptyState, ErrorBoundary, type ErrorBoundaryProps, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FloatingActionButton, type FloatingActionButtonProps, FloatingMenuItem, type FontScaleAsset, type FontScaleId, FormField, type FormFieldProps, type FoundationComponentRecord, type FoundationGroupDefinition, type FoundationGroupId, IconButton, ImagePreviewImage, ImageViewer, type ImageViewerItem, InlineNotice, type InlineNoticeTone, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, type LayoutDensityId, type LayoutProfileId, ListCell, type ListCellProps, ListGroup, type ListGroupProps, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, type MediaFramePreset, MediaGalleryCard, type MediaGalleryCardProps, MediaSceneBanner, type MediaSceneBannerProps, MetricStrip, type MetricStripItem, type MetricStripProps, type MetricStripTone, type MetricStripVariant, MobileTopBar, type MobileTopBarProps, ModalShell, PageHeader, type PageHeaderProps, type ParsedIsoDate, type PopoverPlacement, PopoverSurface, Progress, type ProgressProps, type ProgressTone, RadioGroup, type RadioGroupOption, type RadioGroupProps, ResizeHandle, type ResizeHandleProps, RootErrorBoundary, SPACING, ScrollArea, type ScrollAreaProps, SegmentedControl, type SegmentedControlItem, SelectField, Skeleton, type SkeletonProps, type SkeletonVariant, Slider, type SliderProps, Spinner, type SpinnerProps, type SpinnerSize, SurfaceCard, type SurfaceCardPadding, type SurfaceCardProps, type SurfaceTheme, Switch, SwitchTrack, TabStrip, type TabStripItem, Tag, type TagProps, type TagTone, TextField, type TextFieldAppearance, type TextFieldProps, type ThemeId, TimeSelect, type TimeSelectProps, ToastBubble, type ToastItem, type ToastOptions, ToastPreview, type ToastPreviewItem, ToastProvider, type ToastType, Tooltip, type ViewportPreferredSide, type ViewportSafePositionOptions, WorkspaceSubtoolbar, type WorkspaceSubtoolbarAnnotateAction, type WorkspaceSubtoolbarCopyAction, type WorkspaceSubtoolbarProps, type WorkspaceSubtoolbarSaveAction, WorkspaceToolMenu, type WorkspaceToolMenuItem, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };
+declare const FOUNDATION_STORIES: readonly [{
+    readonly key: "actions";
+    readonly group: "buttons";
+    readonly title: "文字动作按钮";
+    readonly exports: readonly ["ActionButton"];
+}, {
+    readonly key: "buttons";
+    readonly group: "buttons";
+    readonly title: "基础按钮与图标按钮";
+    readonly exports: readonly ["Button", "IconButton"];
+}, {
+    readonly key: "fields";
+    readonly group: "input-form";
+    readonly title: "表单字段与输入框";
+    readonly exports: readonly ["FormField", "TextField"];
+}, {
+    readonly key: "choices";
+    readonly group: "input-form";
+    readonly title: "复选框、开关、单选组与滑块";
+    readonly exports: readonly ["CheckboxField", "Switch", "RadioGroup", "Slider"];
+}, {
+    readonly key: "selectors";
+    readonly group: "selection";
+    readonly title: "下拉、可搜索选择、日期与整点时间";
+    readonly exports: readonly ["SelectField", "Combobox", "DateField", "TimeSelect"];
+}, {
+    readonly key: "tabs";
+    readonly group: "selection";
+    readonly title: "标签切换与分段选择";
+    readonly exports: readonly ["TabStrip", "SegmentedControl"];
+}, {
+    readonly key: "dialogs";
+    readonly group: "overlay";
+    readonly title: "模态框、抽屉与命令面板";
+    readonly exports: readonly ["ModalShell", "ConfirmDialog", "Drawer", "CommandPalette", "Tooltip", "PopoverSurface"];
+}, {
+    readonly key: "menus";
+    readonly group: "overlay";
+    readonly title: "下拉菜单与右键菜单";
+    readonly exports: readonly ["DropdownMenu", "ContextMenu"];
+}, {
+    readonly key: "confirmation";
+    readonly group: "overlay";
+    readonly title: "折叠披露与应用内确认";
+    readonly exports: readonly ["Disclosure", "ConfirmPanel"];
+}, {
+    readonly key: "labels";
+    readonly group: "badge-tag";
+    readonly title: "徽标与可移除标签";
+    readonly exports: readonly ["Badge", "Tag"];
+}, {
+    readonly key: "avatars";
+    readonly group: "badge-tag";
+    readonly title: "语义头像";
+    readonly exports: readonly ["Avatar"];
+}, {
+    readonly key: "notifications";
+    readonly group: "state-feedback";
+    readonly title: "行内提示与全局 Toast";
+    readonly exports: readonly ["InlineNotice", "ToastProvider", "useToast"];
+}, {
+    readonly key: "states";
+    readonly group: "state-feedback";
+    readonly title: "空态与错误态";
+    readonly exports: readonly ["EmptyState", "ErrorState", "ErrorBoundary"];
+}, {
+    readonly key: "loading";
+    readonly group: "loading-progress";
+    readonly title: "加载指示器、进度条与骨架屏";
+    readonly exports: readonly ["Spinner", "Progress", "Skeleton"];
+}, {
+    readonly key: "metrics";
+    readonly group: "cards-media";
+    readonly title: "指标条与轻量数据表格";
+    readonly exports: readonly ["MetricStrip", "DataTable"];
+}, {
+    readonly key: "media";
+    readonly group: "cards-media";
+    readonly title: "可放大图片与全屏预览";
+    readonly exports: readonly ["ImagePreviewImage", "ImageViewer", "SurfaceCard", "MediaGalleryCard"];
+}, {
+    readonly key: "headers";
+    readonly group: "layout-nav";
+    readonly title: "页面标题、详情顶栏与滚动区";
+    readonly exports: readonly ["PageHeader", "DetailHeader", "WorkspaceSubtoolbar", "ScrollArea", "useSurfaceTheme", "Divider"];
+}, {
+    readonly key: "split";
+    readonly group: "layout-nav";
+    readonly title: "分栏拖拽手柄";
+    readonly exports: readonly ["ResizeHandle"];
+}, {
+    readonly key: "tools";
+    readonly group: "layout-nav";
+    readonly title: "工作区快捷菜单";
+    readonly exports: readonly ["WorkspaceToolMenu", "PopoverSurface"];
+}, {
+    readonly key: "mobile";
+    readonly group: "mobile";
+    readonly title: "移动端设计规范";
+    readonly exports: readonly ["MobileTopBar", "BottomTabBar", "ListGroup", "ListCell", "ActionSheet", "FloatingActionButton"];
+}];
+type FoundationStory = typeof FOUNDATION_STORIES[number];
+
+export { ActionButton, type ActionButtonProps, type ActionButtonSize, type ActionButtonTone, type ActionButtonVariant, ActionSheet, type ActionSheetAction, type ActionSheetProps, type AnchorRectLike, Avatar, type AvatarProps, type AvatarSize, type AvatarStatus, Badge, type BadgeProps, type BadgeTone, BottomTabBar, type BottomTabBarProps, type BottomTabItem, Button, type ButtonProps, type ButtonTone, CONTENT_LAYOUT, type CalendarCell, CheckboxField, type CheckboxFieldProps, Combobox, type ComboboxOption, type ComboboxProps, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, type ComponentMaturity, type ComponentReview, ConfirmDialog, type ConfirmDialogProps, type ConfirmDialogTone, ConfirmPanel, ContextMenu, type ContextMenuProps, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, type DataTableColumn, type DataTableProps, DateField, type DateFieldProps, type DesignThemeAsset, type DesignTokenGroup, DetailHeader, type DetailHeaderProps, Disclosure, type DisclosureProps, Divider, type DividerProps, Drawer, type DrawerDetent, type DrawerProps, type DrawerSide, DropdownMenu, type DropdownMenuItem, type DropdownMenuProps, EmptyState, ErrorBoundary, type ErrorBoundaryProps, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FOUNDATION_STORIES, FloatingActionButton, type FloatingActionButtonProps, FloatingMenuItem, type FontScaleAsset, type FontScaleId, FormField, type FormFieldProps, type FoundationComponentRecord, type FoundationGroupDefinition, type FoundationGroupId, type FoundationStory, IconButton, ImagePreviewImage, ImageViewer, type ImageViewerItem, InlineNotice, type InlineNoticeTone, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, type LayoutDensityId, type LayoutProfileId, ListCell, type ListCellProps, ListGroup, type ListGroupProps, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, type MediaFramePreset, MediaGalleryCard, type MediaGalleryCardProps, MediaSceneBanner, type MediaSceneBannerProps, MetricStrip, type MetricStripItem, type MetricStripProps, type MetricStripTone, type MetricStripVariant, MobileTopBar, type MobileTopBarProps, ModalShell, PageHeader, type PageHeaderProps, type ParsedIsoDate, type PopoverPlacement, PopoverSurface, Progress, type ProgressProps, type ProgressTone, RadioGroup, type RadioGroupOption, type RadioGroupProps, ResizeHandle, type ResizeHandleProps, RootErrorBoundary, SPACING, ScrollArea, type ScrollAreaProps, SegmentedControl, type SegmentedControlItem, SelectField, Skeleton, type SkeletonProps, type SkeletonVariant, Slider, type SliderProps, Spinner, type SpinnerProps, type SpinnerSize, SurfaceCard, type SurfaceCardPadding, type SurfaceCardProps, type SurfaceTheme, Switch, SwitchTrack, TabStrip, type TabStripItem, Tag, type TagProps, type TagTone, TextField, type TextFieldAppearance, type TextFieldProps, type ThemeId, TimeSelect, type TimeSelectProps, ToastBubble, type ToastItem, type ToastOptions, ToastPreview, type ToastPreviewItem, ToastProvider, type ToastType, Tooltip, type ViewportPreferredSide, type ViewportSafePositionOptions, WorkspaceSubtoolbar, type WorkspaceSubtoolbarAnnotateAction, type WorkspaceSubtoolbarCopyAction, type WorkspaceSubtoolbarProps, type WorkspaceSubtoolbarSaveAction, WorkspaceToolMenu, type WorkspaceToolMenuItem, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };

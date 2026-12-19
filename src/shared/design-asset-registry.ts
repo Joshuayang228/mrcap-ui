@@ -22,7 +22,7 @@ export interface DesignThemeAsset {
   tokenGroups: readonly DesignTokenGroup[]
   material: string
   colors: {
-    app: string; panel: string; card: string; text: string; muted: string; accent: string
+    app: string; panel: string; card: string; text: string; muted: string; accent: string; accentFg: string
     accentHover: string; border: string; success: string; warning: string; danger: string
   }
 }
@@ -37,10 +37,10 @@ const TOKEN_GROUPS: readonly DesignTokenGroup[] = ['structure', 'text', 'accent'
 const theme = (id: ThemeId, labelZh: string, descriptionZh: string, material: string, isDark: boolean, colors: DesignThemeAsset['colors']): DesignThemeAsset => ({ id, labelZh, descriptionZh, material, isDark, representativeColor: colors.accent, colors, tokenGroups: TOKEN_GROUPS })
 
 export const DESIGN_THEME_ASSETS: readonly DesignThemeAsset[] = [
-  theme('porcelain-blue', '瓷青', '冷白、青瓷、靛蓝', '清亮的瓷面', false, { app: '#edf3f6', panel: '#dfe9ee', card: '#fbfcfd', text: '#182a33', muted: '#657881', accent: '#216f8b', accentHover: '#17586f', border: '#c7d8df', success: '#2b806f', warning: '#9a6b2e', danger: '#b34e58' }),
-  theme('yao-stone', '曜石', '深墨、灰蓝、低饱和金', '安静的哑光石面', true, { app: '#111318', panel: '#1a1d24', card: '#222631', text: '#f1eee8', muted: '#9b9da5', accent: '#c6a878', accentHover: '#dfc18a', border: '#343946', success: '#67b58a', warning: '#d39a57', danger: '#e27d76' }),
-  theme('song-smoke', '松烟', '灰绿、青灰、自然感', '有呼吸的纤维纸面', false, { app: '#f2f5f1', panel: '#e5ece6', card: '#fafcf9', text: '#24332d', muted: '#6e7d74', accent: '#317b66', accentHover: '#256653', border: '#cbd9cf', success: '#2e8061', warning: '#a87539', danger: '#b94e48' }),
-  theme('deep-plum', '绛紫', '深莓、烟紫、玫瑰铜', '柔软的夜色绒面', true, { app: '#201922', panel: '#2b2130', card: '#382839', text: '#f4edf4', muted: '#bca8bc', accent: '#c26b8e', accentHover: '#dc7fa4', border: '#50384f', success: '#79b89d', warning: '#d3a163', danger: '#e4888d' }),
+  theme('porcelain-blue', '瓷青', '冷白、青瓷、靛蓝', '清亮的瓷面', false, { app: '#edf3f6', panel: '#dfe9ee', card: '#fbfcfd', text: '#182a33', muted: '#586a73', accent: '#216f8b', accentFg: '#216f8b', accentHover: '#17586f', border: '#c7d8df', success: '#2b806f', warning: '#9a6b2e', danger: '#b34e58' }),
+  theme('yao-stone', '曜石', '深墨、灰蓝、低饱和金', '安静的哑光石面', true, { app: '#111318', panel: '#1a1d24', card: '#222631', text: '#f1eee8', muted: '#9b9da5', accent: '#c6a878', accentFg: '#c6a878', accentHover: '#dfc18a', border: '#343946', success: '#67b58a', warning: '#d39a57', danger: '#e27d76' }),
+  theme('song-smoke', '松烟', '灰绿、青灰、自然感', '有呼吸的纤维纸面', false, { app: '#f2f5f1', panel: '#e5ece6', card: '#fafcf9', text: '#24332d', muted: '#5c6c63', accent: '#317b66', accentFg: '#2b745e', accentHover: '#256653', border: '#cbd9cf', success: '#2e8061', warning: '#a87539', danger: '#b94e48' }),
+  theme('deep-plum', '绛紫', '深莓、烟紫、玫瑰铜', '柔软的夜色绒面', true, { app: '#201922', panel: '#2b2130', card: '#382839', text: '#f4edf4', muted: '#bca8bc', accent: '#c26b8e', accentFg: '#d67c9e', accentHover: '#dc7fa4', border: '#50384f', success: '#79b89d', warning: '#d3a163', danger: '#e4888d' }),
 ] as const
 
 export const FONT_SCALE_ASSETS: readonly FontScaleAsset[] = [

@@ -17,7 +17,9 @@ import {
   type ThemeId,
 } from 'mrcap-ui'
 
-type DesignSubTab = 'themes' | 'colors' | 'layout' | 'opacity' | 'radius' | 'motion'
+import { ThemeContrast } from './ThemeContrast'
+
+type DesignSubTab = 'contrast' | 'themes' | 'colors' | 'layout' | 'opacity' | 'radius' | 'motion'
 
 const SEMANTIC_COLORS = [
   ['--bg-primary', '主底', '画布与页面背景'],
@@ -97,6 +99,7 @@ export function DesignLanguageView({
           [
             ['themes', '主题与材质'],
             ['colors', '语义色彩'],
+            ['contrast', '文字对比度'],
             ['layout', '布局语言'],
             ['opacity', '透明度与蒙版'],
             ['radius', '圆角与层级'],
@@ -114,6 +117,8 @@ export function DesignLanguageView({
           </button>
         ))}
       </div>
+
+      {sub === 'contrast' && <ThemeContrast />}
 
       {sub === 'themes' && (
         <div className="grid gap-5 md:grid-cols-2">
@@ -202,7 +207,7 @@ export function DesignLanguageView({
                           className="rounded-full px-2.5 py-0.5 text-[length:var(--type-meta)] font-medium"
                           style={{
                             background: `color-mix(in srgb, ${colors.accent} 16%, transparent)`,
-                            color: colors.accent,
+                            color: colors.accentFg,
                           }}
                         >
                           当前生效

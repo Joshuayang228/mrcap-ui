@@ -61,3 +61,4 @@ export * from './shared/runtime'
 
 // ==================== 组件资产注册表 ====================
 export * from './registry/ui-component-registry'
+export * from './registry/foundation-story-registry'

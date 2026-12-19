@@ -4045,10 +4045,10 @@ function WorkspaceToolMenu({ items, onSelect, testId }) {
 var TOKEN_GROUPS = ["structure", "text", "accent", "semantic", "motion", "radius"];
 var theme = (id, labelZh, descriptionZh, material, isDark, colors) => ({ id, labelZh, descriptionZh, material, isDark, representativeColor: colors.accent, colors, tokenGroups: TOKEN_GROUPS });
 var DESIGN_THEME_ASSETS = [
-  theme("porcelain-blue", "\u74F7\u9752", "\u51B7\u767D\u3001\u9752\u74F7\u3001\u975B\u84DD", "\u6E05\u4EAE\u7684\u74F7\u9762", false, { app: "#edf3f6", panel: "#dfe9ee", card: "#fbfcfd", text: "#182a33", muted: "#657881", accent: "#216f8b", accentHover: "#17586f", border: "#c7d8df", success: "#2b806f", warning: "#9a6b2e", danger: "#b34e58" }),
-  theme("yao-stone", "\u66DC\u77F3", "\u6DF1\u58A8\u3001\u7070\u84DD\u3001\u4F4E\u9971\u548C\u91D1", "\u5B89\u9759\u7684\u54D1\u5149\u77F3\u9762", true, { app: "#111318", panel: "#1a1d24", card: "#222631", text: "#f1eee8", muted: "#9b9da5", accent: "#c6a878", accentHover: "#dfc18a", border: "#343946", success: "#67b58a", warning: "#d39a57", danger: "#e27d76" }),
-  theme("song-smoke", "\u677E\u70DF", "\u7070\u7EFF\u3001\u9752\u7070\u3001\u81EA\u7136\u611F", "\u6709\u547C\u5438\u7684\u7EA4\u7EF4\u7EB8\u9762", false, { app: "#f2f5f1", panel: "#e5ece6", card: "#fafcf9", text: "#24332d", muted: "#6e7d74", accent: "#317b66", accentHover: "#256653", border: "#cbd9cf", success: "#2e8061", warning: "#a87539", danger: "#b94e48" }),
-  theme("deep-plum", "\u7EDB\u7D2B", "\u6DF1\u8393\u3001\u70DF\u7D2B\u3001\u73AB\u7470\u94DC", "\u67D4\u8F6F\u7684\u591C\u8272\u7ED2\u9762", true, { app: "#201922", panel: "#2b2130", card: "#382839", text: "#f4edf4", muted: "#bca8bc", accent: "#c26b8e", accentHover: "#dc7fa4", border: "#50384f", success: "#79b89d", warning: "#d3a163", danger: "#e4888d" })
+  theme("porcelain-blue", "\u74F7\u9752", "\u51B7\u767D\u3001\u9752\u74F7\u3001\u975B\u84DD", "\u6E05\u4EAE\u7684\u74F7\u9762", false, { app: "#edf3f6", panel: "#dfe9ee", card: "#fbfcfd", text: "#182a33", muted: "#586a73", accent: "#216f8b", accentFg: "#216f8b", accentHover: "#17586f", border: "#c7d8df", success: "#2b806f", warning: "#9a6b2e", danger: "#b34e58" }),
+  theme("yao-stone", "\u66DC\u77F3", "\u6DF1\u58A8\u3001\u7070\u84DD\u3001\u4F4E\u9971\u548C\u91D1", "\u5B89\u9759\u7684\u54D1\u5149\u77F3\u9762", true, { app: "#111318", panel: "#1a1d24", card: "#222631", text: "#f1eee8", muted: "#9b9da5", accent: "#c6a878", accentFg: "#c6a878", accentHover: "#dfc18a", border: "#343946", success: "#67b58a", warning: "#d39a57", danger: "#e27d76" }),
+  theme("song-smoke", "\u677E\u70DF", "\u7070\u7EFF\u3001\u9752\u7070\u3001\u81EA\u7136\u611F", "\u6709\u547C\u5438\u7684\u7EA4\u7EF4\u7EB8\u9762", false, { app: "#f2f5f1", panel: "#e5ece6", card: "#fafcf9", text: "#24332d", muted: "#5c6c63", accent: "#317b66", accentFg: "#2b745e", accentHover: "#256653", border: "#cbd9cf", success: "#2e8061", warning: "#a87539", danger: "#b94e48" }),
+  theme("deep-plum", "\u7EDB\u7D2B", "\u6DF1\u8393\u3001\u70DF\u7D2B\u3001\u73AB\u7470\u94DC", "\u67D4\u8F6F\u7684\u591C\u8272\u7ED2\u9762", true, { app: "#201922", panel: "#2b2130", card: "#382839", text: "#f4edf4", muted: "#bca8bc", accent: "#c26b8e", accentFg: "#d67c9e", accentHover: "#dc7fa4", border: "#50384f", success: "#79b89d", warning: "#d3a163", danger: "#e4888d" })
 ];
 var FONT_SCALE_ASSETS = [
   { id: "sm", labelZh: "\u504F\u5C0F", descriptionZh: "14px \u57FA\u51C6" },
@@ -4206,7 +4206,7 @@ var FOUNDATION_GROUPS = [
   { id: "layout-nav", labelZh: "\u5E03\u5C40\u4E0E\u5DE5\u5177\u680F", descriptionZh: "\u9875\u9762\u6807\u9898\u3001\u8BE6\u60C5\u9876\u680F\u3001\u6EDA\u52A8\u533A\u3001\u5206\u9694\u7EBF\u4E0E\u5DE5\u4F5C\u533A\u5DE5\u5177\u680F" },
   { id: "mobile", labelZh: "\u79FB\u52A8\u7AEF", descriptionZh: "\u624B\u673A\u9876\u680F\u3001\u5E95\u90E8\u5BFC\u822A\u3001\u64CD\u4F5C\u83DC\u5355\u3001\u5206\u7EC4\u5217\u8868\u4E0E\u60AC\u6D6E\u6309\u94AE\uFF08\u81EA\u52A8\u907F\u8BA9\u5B89\u5168\u533A\uFF09" }
 ];
-var MRCAP_UI_COMPONENTS = [
+var assets = [
   // 按钮
   { key: "action-button", exportName: "ActionButton", labelZh: "\u6587\u5B57\u52A8\u4F5C\u6309\u94AE", labelEn: "ActionButton", group: "buttons", descriptionZh: "\u652F\u6301 default / plain / solid \u4E0E accent / neutral / danger \u7684\u7EDF\u4E00\u8BED\u4E49\u52A8\u4F5C\u6309\u94AE\u3002" },
   { key: "button", exportName: "Button", labelZh: "\u57FA\u7840\u6309\u94AE", labelEn: "Button", group: "buttons", descriptionZh: "\u901A\u7528\u6309\u94AE\u539F\u8BED\uFF0C\u590D\u7528\u7EDF\u4E00\u5706\u89D2\u3001\u7126\u70B9\u73AF\u4E0E\u7981\u7528\u6001\u5951\u7EA6\u3002" },
@@ -4272,10 +4272,85 @@ var MRCAP_UI_COMPONENTS = [
   { key: "list-cell", exportName: "ListCell", labelZh: "\u79FB\u52A8\u5206\u7EC4\u5217\u8868", labelEn: "ListGroup / ListCell", group: "mobile", descriptionZh: "48px \u8212\u9002\u89E6\u63A7\u884C\u9AD8\u7684\u5355\u5C42\u767D\u5361\u5206\u7EC4\u5217\u8868\u884C\uFF0C\u9002\u5408\u8BBE\u7F6E\u4E0E\u4E2A\u4EBA\u4E2D\u5FC3\u3002" },
   { key: "fab", exportName: "FloatingActionButton", labelZh: "\u60AC\u6D6E\u4E3B\u6309\u94AE", labelEn: "FloatingActionButton", group: "mobile", descriptionZh: "52px \u62C7\u6307\u70ED\u533A\u60AC\u6D6E\u64CD\u4F5C\u6309\u94AE\uFF0C\u652F\u6301\u7EAF\u56FE\u6807\u4E0E\u6269\u5C55\u80F6\u56CA\u5F62\u6001\u5E76\u81EA\u52A8\u907F\u8BA9\u5E95\u680F\u3002" }
 ];
+var unitCoverage = /* @__PURE__ */ new Set([
+  "ActionButton",
+  "SelectField",
+  "FormField",
+  "ToastProvider",
+  "ModalShell",
+  "Spinner",
+  "Skeleton",
+  "Progress",
+  "Tag",
+  "Divider",
+  "ScrollArea",
+  "PageHeader",
+  "ErrorBoundary",
+  "TextField",
+  "CheckboxField",
+  "Badge",
+  "DropdownMenu",
+  "Combobox",
+  "RadioGroup",
+  "Drawer",
+  "ActionSheet",
+  "MobileTopBar",
+  "BottomTabBar",
+  "ListCell",
+  "FloatingActionButton"
+]);
+var reviews = {
+  SelectField: { browser: "\u65B9\u5411\u952E\u4E0E\u56DE\u8F66\u9009\u62E9\uFF0C375px \u70ED\u533A" },
+  ModalShell: { browser: "\u6253\u5F00\u3001Tab\u3001\u5D4C\u5957\u5F39\u5C42\u9010\u5C42\u5173\u95ED\u4E0E\u7126\u70B9\u6062\u590D" },
+  PopoverSurface: { browser: "\u6A21\u6001\u6846\u5185 Portal \u547D\u4E2D\u4E0E Esc \u72EC\u7ACB\u5173\u95ED" },
+  WorkspaceToolMenu: { browser: "\u5C55\u5F00\u540E\u805A\u7126\u9996\u9879\uFF0CEsc \u5F52\u8FD8\u7126\u70B9" },
+  MediaGalleryCard: { browser: "\u753B\u5ECA\u5361\u7247\u5185\u89E6\u53D1\u56FE\u7247\u9884\u89C8" },
+  ImagePreviewImage: { browser: "\u70B9\u51FB\u9884\u89C8\u56FE\u7247" },
+  ImageViewer: { browser: "\u6253\u5F00\u56FE\u7247\u9884\u89C8\u4E0E Esc \u5173\u95ED" },
+  Drawer: { browser: "\u4E09\u6863\u9AD8\u5EA6\u3001\u53D6\u6D88\u3001\u786E\u8BA4\u53CA\u7126\u70B9\u6062\u590D" },
+  ActionSheet: { browser: "\u64CD\u4F5C\u9879\u4E0E\u72EC\u7ACB\u53D6\u6D88\u7684\u9AD8\u5EA6" },
+  TextField: { browser: "375px \u8F93\u5165\u5B57\u53F7\u4E0E\u9AD8\u5EA6" },
+  SegmentedControl: { browser: "375px \u89E6\u63A7\u9AD8\u5EA6" },
+  Combobox: { browser: "375px \u89E6\u53D1\u5668\u9AD8\u5EA6" },
+  DateField: { browser: "375px \u8F93\u5165\u533A\u57DF\u9AD8\u5EA6" },
+  Switch: { browser: "375px \u72EC\u7ACB\u5F00\u5173\u4E0E\u5217\u8868\u70ED\u533A" },
+  MobileTopBar: { browser: "\u53CC\u5BBD\u5EA6\u3001\u4E09\u6863\u5B57\u53F7\u4E0B\u8FD4\u56DE\u4E0E\u66F4\u591A\u70ED\u533A" },
+  BottomTabBar: { browser: "\u53CC\u5BBD\u5EA6\u3001\u4E09\u6863\u5B57\u53F7\u4E0B\u5BFC\u822A\u9879\u9AD8\u5EA6" },
+  ListCell: { browser: "\u53CC\u5BBD\u5EA6\u3001\u4E09\u6863\u5B57\u53F7\u4E0B\u5355\u884C\u4E0E\u53CC\u884C\u9AD8\u5EA6" },
+  FloatingActionButton: { browser: "\u53CC\u5BBD\u5EA6\u3001\u4E09\u6863\u5B57\u53F7\u4E0B\u6309\u94AE\u5C3A\u5BF8" }
+};
+var MRCAP_UI_COMPONENTS = assets.map((asset) => ({
+  ...asset,
+  review: { maturity: "preview", unit: unitCoverage.has(asset.exportName), ...reviews[asset.exportName] }
+}));
 function getComponentsByGroup(groupId) {
   return MRCAP_UI_COMPONENTS.filter((item) => item.group === groupId);
 }
 
-export { ActionButton, ActionSheet, Avatar, Badge, BottomTabBar, Button, CONTENT_LAYOUT, CheckboxField, Combobox, CommandPalette, ConfirmDialog, ConfirmPanel, ContextMenu, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, DateField, DetailHeader, Disclosure, Divider, Drawer, DropdownMenu, EmptyState, ErrorBoundary, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FloatingActionButton, FloatingMenuItem, FormField, IconButton, ImagePreviewImage, ImageViewer, InlineNotice, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, ListCell, ListGroup, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, MediaGalleryCard, MediaSceneBanner, MetricStrip, MobileTopBar, ModalShell, PageHeader, PopoverSurface, Progress, RadioGroup, ResizeHandle, RootErrorBoundary, SPACING, ScrollArea, SegmentedControl, SelectField, Skeleton, Slider, Spinner, SurfaceCard, Switch, SwitchTrack, TabStrip, Tag, TextField, TimeSelect, ToastBubble, ToastPreview, ToastProvider, Tooltip, WorkspaceSubtoolbar, WorkspaceToolMenu, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };
+// src/registry/foundation-story-registry.ts
+var FOUNDATION_STORIES = [
+  { key: "actions", group: "buttons", title: "\u6587\u5B57\u52A8\u4F5C\u6309\u94AE", exports: ["ActionButton"] },
+  { key: "buttons", group: "buttons", title: "\u57FA\u7840\u6309\u94AE\u4E0E\u56FE\u6807\u6309\u94AE", exports: ["Button", "IconButton"] },
+  { key: "fields", group: "input-form", title: "\u8868\u5355\u5B57\u6BB5\u4E0E\u8F93\u5165\u6846", exports: ["FormField", "TextField"] },
+  { key: "choices", group: "input-form", title: "\u590D\u9009\u6846\u3001\u5F00\u5173\u3001\u5355\u9009\u7EC4\u4E0E\u6ED1\u5757", exports: ["CheckboxField", "Switch", "RadioGroup", "Slider"] },
+  { key: "selectors", group: "selection", title: "\u4E0B\u62C9\u3001\u53EF\u641C\u7D22\u9009\u62E9\u3001\u65E5\u671F\u4E0E\u6574\u70B9\u65F6\u95F4", exports: ["SelectField", "Combobox", "DateField", "TimeSelect"] },
+  { key: "tabs", group: "selection", title: "\u6807\u7B7E\u5207\u6362\u4E0E\u5206\u6BB5\u9009\u62E9", exports: ["TabStrip", "SegmentedControl"] },
+  { key: "dialogs", group: "overlay", title: "\u6A21\u6001\u6846\u3001\u62BD\u5C49\u4E0E\u547D\u4EE4\u9762\u677F", exports: ["ModalShell", "ConfirmDialog", "Drawer", "CommandPalette", "Tooltip", "PopoverSurface"] },
+  { key: "menus", group: "overlay", title: "\u4E0B\u62C9\u83DC\u5355\u4E0E\u53F3\u952E\u83DC\u5355", exports: ["DropdownMenu", "ContextMenu"] },
+  { key: "confirmation", group: "overlay", title: "\u6298\u53E0\u62AB\u9732\u4E0E\u5E94\u7528\u5185\u786E\u8BA4", exports: ["Disclosure", "ConfirmPanel"] },
+  { key: "labels", group: "badge-tag", title: "\u5FBD\u6807\u4E0E\u53EF\u79FB\u9664\u6807\u7B7E", exports: ["Badge", "Tag"] },
+  { key: "avatars", group: "badge-tag", title: "\u8BED\u4E49\u5934\u50CF", exports: ["Avatar"] },
+  { key: "notifications", group: "state-feedback", title: "\u884C\u5185\u63D0\u793A\u4E0E\u5168\u5C40 Toast", exports: ["InlineNotice", "ToastProvider", "useToast"] },
+  { key: "states", group: "state-feedback", title: "\u7A7A\u6001\u4E0E\u9519\u8BEF\u6001", exports: ["EmptyState", "ErrorState", "ErrorBoundary"] },
+  { key: "loading", group: "loading-progress", title: "\u52A0\u8F7D\u6307\u793A\u5668\u3001\u8FDB\u5EA6\u6761\u4E0E\u9AA8\u67B6\u5C4F", exports: ["Spinner", "Progress", "Skeleton"] },
+  { key: "metrics", group: "cards-media", title: "\u6307\u6807\u6761\u4E0E\u8F7B\u91CF\u6570\u636E\u8868\u683C", exports: ["MetricStrip", "DataTable"] },
+  { key: "media", group: "cards-media", title: "\u53EF\u653E\u5927\u56FE\u7247\u4E0E\u5168\u5C4F\u9884\u89C8", exports: ["ImagePreviewImage", "ImageViewer", "SurfaceCard", "MediaGalleryCard"] },
+  { key: "headers", group: "layout-nav", title: "\u9875\u9762\u6807\u9898\u3001\u8BE6\u60C5\u9876\u680F\u4E0E\u6EDA\u52A8\u533A", exports: ["PageHeader", "DetailHeader", "WorkspaceSubtoolbar", "ScrollArea", "useSurfaceTheme", "Divider"] },
+  { key: "split", group: "layout-nav", title: "\u5206\u680F\u62D6\u62FD\u624B\u67C4", exports: ["ResizeHandle"] },
+  { key: "tools", group: "layout-nav", title: "\u5DE5\u4F5C\u533A\u5FEB\u6377\u83DC\u5355", exports: ["WorkspaceToolMenu", "PopoverSurface"] },
+  { key: "mobile", group: "mobile", title: "\u79FB\u52A8\u7AEF\u8BBE\u8BA1\u89C4\u8303", exports: ["MobileTopBar", "BottomTabBar", "ListGroup", "ListCell", "ActionSheet", "FloatingActionButton"] }
+];
+
+export { ActionButton, ActionSheet, Avatar, Badge, BottomTabBar, Button, CONTENT_LAYOUT, CheckboxField, Combobox, CommandPalette, ConfirmDialog, ConfirmPanel, ContextMenu, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, DateField, DetailHeader, Disclosure, Divider, Drawer, DropdownMenu, EmptyState, ErrorBoundary, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FOUNDATION_STORIES, FloatingActionButton, FloatingMenuItem, FormField, IconButton, ImagePreviewImage, ImageViewer, InlineNotice, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, ListCell, ListGroup, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, MediaGalleryCard, MediaSceneBanner, MetricStrip, MobileTopBar, ModalShell, PageHeader, PopoverSurface, Progress, RadioGroup, ResizeHandle, RootErrorBoundary, SPACING, ScrollArea, SegmentedControl, SelectField, Skeleton, Slider, Spinner, SurfaceCard, Switch, SwitchTrack, TabStrip, Tag, TextField, TimeSelect, ToastBubble, ToastPreview, ToastProvider, Tooltip, WorkspaceSubtoolbar, WorkspaceToolMenu, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, useSurfaceTheme, useToast };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map
