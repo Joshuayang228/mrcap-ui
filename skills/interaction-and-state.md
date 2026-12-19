@@ -11,7 +11,7 @@
 
 ## 2. 状态切换零抖动与异步时序
 
-- **几何稳定性（≤ 1px）**：`hover` / `focus` / `active` / `busy` / `disabled` 切换前后，控件与邻居位置/宽高不得抖动；默认隐藏的操作按钮必须**预留固定槽位**（`opacity-0 group-hover:opacity-100`）；紧凑列表右侧日期与操作按钮必须**严格互斥显隐**（`invisible` / `visible`），防透明度渐变重影。
+- **几何稳定性（≤ 1px）**：`hover` / `focus` / `active` / `busy` / `disabled` 及切 Tab / 筛选前后，控件与邻居位置/宽高不得抖动；默认隐藏的操作按钮必须**预留固定槽位**（`opacity-0 group-hover:opacity-100`）；紧凑列表右侧日期与操作按钮必须**严格互斥显隐**（`invisible` / `visible`），防透明度渐变重影；根滚动容器须在 `html`（而非 `body`）预留滚动条槽位（`overflow-y: scroll; scrollbar-gutter: stable;`）防内容长短变化引发整页左右跳动，字重变化（`500 → 600`）引发宽变时用隐藏粗体伪元素占位。
 - **100ms / 1s / 10s 异步反馈**：点击 100ms 内给反馈；>1s 显示真实加载态（`busy` / `Spinner`）；>10s 显示真实阶段、进度（`Progress`）或取消入口，**禁止伪造百分比与 ETA**。
 - **防重复提交与人性化报错**：提交/删除点击瞬间锁定（`busy`）；错误文案说明原因与补救入口，禁止暴露状态码、字段名或堆栈；前置条件不满足先禁用并说明缺什么。
 - **浮层与弹窗边界**：确认与通知全部走应用内组件（禁 `window.alert/confirm`）；能用 `InlineNotice` / `Toast` 解决的不新增弹窗；含未保存输入或高风险操作的 `ModalShell` / `Drawer` 必须传 `closeOnBackdrop={false}`。
