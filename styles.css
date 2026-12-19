@@ -130,7 +130,7 @@ html[data-font-scale="lg"] {
    仅调整 Foundation 自己的控件，避免宿主的原生表单受到影响。 */
 @media (max-width: 639px), (pointer: coarse) {
   .foundation-action-button,
-  .foundation-text-field,
+  .foundation-text-field-outlined,
   .foundation-select-field,
   [data-foundation="checkbox-label"],
   [data-foundation="radio-group"] label,
@@ -144,7 +144,7 @@ html[data-font-scale="lg"] {
   .foundation-action-button[role="switch"] {
     --switch-touch: var(--mobile-touch);
   }
-  .foundation-text-field,
+  .foundation-text-field-outlined,
   .foundation-date-field > input,
   .foundation-select-field {
     font-size: max(16px, var(--type-control));
@@ -167,6 +167,11 @@ html[data-font-scale="lg"] {
 .foundation-button:focus-visible {
   outline: none;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* 复合输入由外壳负责触控范围，内层默认字号允许宿主用工具类覆盖。 */
+@layer components {
+  .foundation-text-field-embedded { font-size: var(--type-control); }
 }
 
 .foundation-text-field {

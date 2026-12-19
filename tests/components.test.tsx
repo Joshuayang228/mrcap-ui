@@ -605,3 +605,35 @@ it('SelectField 菜单重排后按值保留高亮，宿主拒绝变更时保持�
   expect(changed.mock.calls).toEqual([['乙']])
   expect(trigger.textContent).toBe('甲')
 })
+
+it('SelectField 禁用后关闭，重新启用不恢复旧菜单', () => {
+  const view = (disabled: boolean) => <SelectField disabled={disabled}><option>A</option></SelectField>
+  const { rerender } = render(view(false))
+  fireEvent.click(screen.getByRole('combobox'))
+  expect(screen.getByRole('listbox')).toBeTruthy()
+  rerender(view(true))
+  expect(screen.queryByRole('listbox')).toBeNull()
+  rerender(view(false))
+  expect(screen.queryByRole('listbox')).toBeNull()
+})
+
+it('Combobox 跳过禁用项，刷新列表后可确认，关闭时还原焦点', () => {
+  const change = vi.fn()
+  const view = (labels: string[]) => <Combobox value="" onChange={change}
+    options={labels.map(label => ({ value: label, label, disabled: label === 'B' }))} />
+  const { rerender } = render(view(['A', 'B', 'C']))
+  const trigger = screen.getByRole('combobox')
+  fireEvent.click(trigger)
+  const input = screen.getByRole('textbox')
+  input.focus()
+  fireEvent.keyDown(input, { key: 'ArrowDown' })
+  expect(screen.getByText('C').closest('button')?.hasAttribute('data-highlighted')).toBe(true)
+  rerender(view(['B', 'D']))
+  fireEvent.keyDown(input, { key: 'Enter' })
+  expect(change).toHaveBeenCalledWith('D')
+  expect(document.activeElement).toBe(trigger)
+  fireEvent.click(trigger)
+  screen.getByRole('textbox').focus()
+  fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' })
+  expect(document.activeElement).toBe(trigger)
+})

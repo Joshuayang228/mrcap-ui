@@ -46,8 +46,9 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
       : 'bg-transparent'
 
     const classes = [
-      'min-w-0 text-[length:var(--type-control)] foundation-text-field outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-50',
+      'min-w-0 foundation-text-field outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-50',
       `foundation-text-field-${appearance}`,
+      isOutlined && 'text-[length:var(--type-control)]',
       sizeClasses,
       className,
     ]

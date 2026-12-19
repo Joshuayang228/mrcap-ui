@@ -615,7 +615,7 @@ export function PlaygroundApp() {
             { key: 'status', header: '状态', align: 'right', render: (r) => <Badge tone={r.tone}>{r.status}</Badge> },
           ]}
           data={[
-            { id: '1', name: 'mrcap-ui', role: '前端 Foundation 中台', status: 'v0.7.0', tone: 'accent' as const },
+            { id: '1', name: 'mrcap-ui', role: '前端 Foundation 中台', status: 'v0.7.1', tone: 'accent' as const },
             { id: '2', name: 'SceneSpeak', role: '场景口语成长系统', status: '已接入', tone: 'success' as const },
             { id: '3', name: 'OpenMigo', role: '开源桌面 AI 伙伴', status: '待切入', tone: 'warning' as const },
           ]}
@@ -693,7 +693,7 @@ export function PlaygroundApp() {
             <span className="font-display text-[length:var(--type-title)] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
               mrcap-ui
             </span>
-            <Badge tone="accent">v0.7.0</Badge>
+            <Badge tone="accent">v0.7.1</Badge>
           </div>
 
           <nav className="space-y-0.5" aria-label="一级视图">

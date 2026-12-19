@@ -40,6 +40,8 @@ try {
   for (const selector of ['.border-l {', '.border-r {', '.foundation-select-field', '--mobile-touch:', '--z-overlay-select:', 'min-height: var(--mobile-row)']) {
     assert.ok(css.includes(selector), '消费端缺少样式 ' + selector)
   }
+  assert.match(css, /\.foundation-text-field-outlined,[^{]+\{[^}]*min-height: var\(--mobile-touch\)/)
+  assert.doesNotMatch(css, /\.foundation-text-field(?:-embedded)?,[^{]+\{[^}]*(?:min-height: var\(--mobile-touch\)|font-size: max\(16px)/)
   const entry = result.output.find(file => file.type === 'chunk' && file.isEntry)
   assert.ok(entry, '找不到消费端入口')
   execFileSync(process.execPath, [join(fixtures, 'interactions.mjs'), join(root, 'dist', entry.fileName)], {

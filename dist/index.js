@@ -557,9 +557,13 @@ function Combobox({
   ariaLabel,
   className = ""
 }) {
-  const [open, setOpen] = useState(false);
+  const [requested, setOpen] = useState(false);
+  const open = requested && !disabled;
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
   const [query, setQuery] = useState("");
-  const [activeIdx, setActiveIdx] = useState(0);
+  const [activeValue, setActiveValue] = useState();
   const [rect, setRect] = useState(null);
   const triggerRef = useRef(null);
   const panelRef = useRef(null);
@@ -572,12 +576,20 @@ function Combobox({
       (o) => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q) || (o.description?.toLowerCase().includes(q) ?? false)
     );
   }, [options, query]);
-  useOverlay(open, () => setOpen(false));
+  const enabled = filtered.filter((opt) => !opt.disabled);
+  const activeIdx = Math.max(0, enabled.findIndex((opt) => opt.value === activeValue));
+  const active = enabled[activeIdx];
+  const closeAndFocus = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+  useOverlay(open, closeAndFocus);
   useEffect(() => {
-    setActiveIdx(0);
-  }, [query, open]);
+    if (open) panelRef.current?.querySelector("[data-highlighted]")?.scrollIntoView?.({ block: "nearest" });
+  }, [open, rect, active, filtered]);
   useEffect(() => {
     if (!open) {
+      setActiveValue(void 0);
       setQuery("");
       return;
     }
@@ -593,7 +605,7 @@ function Combobox({
       });
       setRect({ top: pos.top, left: pos.left, width });
     }
-    requestAnimationFrame(() => inputRef.current?.focus());
+    const frame = requestAnimationFrame(() => inputRef.current?.focus());
     const onDown = (e) => {
       const target = e.target;
       if (triggerRef.current?.contains(target) || panelRef.current?.contains(target)) return;
@@ -601,13 +613,14 @@ function Combobox({
     };
     document.addEventListener("mousedown", onDown);
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener("mousedown", onDown);
     };
   }, [open]);
   const commit = (opt) => {
-    if (opt.disabled) return;
+    if (disabled || opt.disabled) return;
+    closeAndFocus();
     onChange(opt.value);
-    setOpen(false);
   };
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsxs(
@@ -665,18 +678,21 @@ function Combobox({
                       ref: inputRef,
                       type: "text",
                       value: query,
-                      onChange: (e) => setQuery(e.target.value),
+                      onChange: (e) => {
+                        setActiveValue(void 0);
+                        setQuery(e.target.value);
+                      },
                       onKeyDown: (e) => {
                         if (e.nativeEvent.isComposing) return;
                         if (e.key === "ArrowDown") {
                           e.preventDefault();
-                          setActiveIdx((idx) => Math.min(filtered.length - 1, idx + 1));
+                          if (enabled[activeIdx + 1]) setActiveValue(enabled[activeIdx + 1].value);
                         } else if (e.key === "ArrowUp") {
                           e.preventDefault();
-                          setActiveIdx((idx) => Math.max(0, idx - 1));
-                        } else if (e.key === "Enter" && filtered[activeIdx]) {
+                          if (activeIdx > 0) setActiveValue(enabled[activeIdx - 1].value);
+                        } else if (e.key === "Enter" && active) {
                           e.preventDefault();
-                          commit(filtered[activeIdx]);
+                          commit(active);
                         }
                       },
                       placeholder: searchPlaceholder,
@@ -687,9 +703,9 @@ function Combobox({
                 ]
               }
             ),
-            /* @__PURE__ */ jsx("div", { role: "listbox", "data-foundation": "select-options", className: "max-h-56 overflow-y-auto scrollbar-hover", children: filtered.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-2.5 py-4 text-center text-[length:var(--type-caption)]", style: { color: "var(--text-muted)" }, children: emptyText }) : filtered.map((opt, idx) => {
+            /* @__PURE__ */ jsx("div", { role: "listbox", "data-foundation": "select-options", className: "max-h-56 overflow-y-auto scrollbar-hover", children: filtered.length === 0 ? /* @__PURE__ */ jsx("div", { className: "px-2.5 py-4 text-center text-[length:var(--type-caption)]", style: { color: "var(--text-muted)" }, children: emptyText }) : filtered.map((opt) => {
               const selected = opt.value === value;
-              const highlighted = idx === activeIdx;
+              const highlighted = opt === active;
               return /* @__PURE__ */ jsxs(
                 "button",
                 {
@@ -697,7 +713,8 @@ function Combobox({
                   role: "option",
                   "aria-selected": selected,
                   disabled: opt.disabled,
-                  onMouseEnter: () => setActiveIdx(idx),
+                  "data-highlighted": highlighted || void 0,
+                  onMouseEnter: () => !opt.disabled && setActiveValue(opt.value),
                   onClick: () => commit(opt),
                   className: "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[length:var(--type-caption)] transition disabled:cursor-not-allowed disabled:opacity-45",
                   style: {
@@ -2990,7 +3007,11 @@ var SelectField = forwardRef(
     const listId = useId();
     const [active, setActive] = useState(-1);
     const menuRef = useRef(null);
-    const [open, setOpen] = useState(false);
+    const [requested, setOpen] = useState(false);
+    const open = requested && !disabled;
+    useLayoutEffect(() => {
+      if (disabled) setOpen(false);
+    }, [disabled]);
     useOverlay(open, () => setOpen(false));
     const [options, setOptions] = useState([]);
     const [currentValue, setCurrentValue] = useState("");
@@ -3112,7 +3133,7 @@ var SelectField = forwardRef(
     const selectValue = (nextVal) => {
       const el = innerRef.current;
       setOpen(false);
-      if (!el || el.value === nextVal) return;
+      if (disabled || !el || el.value === nextVal) return;
       const nativeSetter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set;
       if (nativeSetter) {
         nativeSetter.call(el, nextVal);
@@ -3664,8 +3685,9 @@ var TextField = forwardRef(
     const isOutlined = appearance === "outlined";
     const sizeClasses = isOutlined ? multiline ? "w-full min-h-[84px] px-3 py-2 leading-[var(--line-height-body)]" : `w-full h-9 ${leadingIcon ? "pl-9" : "px-3"} ${trailingIcon ? "pr-9" : ""}` : "bg-transparent";
     const classes = [
-      "min-w-0 text-[length:var(--type-control)] foundation-text-field outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-50",
+      "min-w-0 foundation-text-field outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-50",
       `foundation-text-field-${appearance}`,
+      isOutlined && "text-[length:var(--type-control)]",
       sizeClasses,
       className
     ].filter(Boolean).join(" ");

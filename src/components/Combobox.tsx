@@ -38,9 +38,13 @@ export function Combobox({
   ariaLabel,
   className = '',
 }: ComboboxProps) {
-  const [open, setOpen] = useState(false)
+  const [requested, setOpen] = useState(false)
+  const open = requested && !disabled
+  useEffect(() => {
+    if (disabled) setOpen(false)
+  }, [disabled])
   const [query, setQuery] = useState('')
-  const [activeIdx, setActiveIdx] = useState(0)
+  const [activeValue, setActiveValue] = useState<string>()
   const [rect, setRect] = useState<{ top: number; left: number; width: number } | null>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -59,14 +63,23 @@ export function Combobox({
     )
   }, [options, query])
 
-  useOverlay(open, () => setOpen(false))
+  // 异步更新可能重排或移除候选，按值保留高亮，失效时回到第一项可用值。
+  const enabled = filtered.filter(opt => !opt.disabled)
+  const activeIdx = Math.max(0, enabled.findIndex(opt => opt.value === activeValue))
+  const active = enabled[activeIdx]
+  const closeAndFocus = () => {
+    setOpen(false)
+    triggerRef.current?.focus()
+  }
+  useOverlay(open, closeAndFocus)
 
   useEffect(() => {
-    setActiveIdx(0)
-  }, [query, open])
+    if (open) panelRef.current?.querySelector('[data-highlighted]')?.scrollIntoView?.({ block: 'nearest' })
+  }, [open, rect, active, filtered])
 
   useEffect(() => {
     if (!open) {
+      setActiveValue(undefined)
       setQuery('')
       return
     }
@@ -82,7 +95,7 @@ export function Combobox({
       })
       setRect({ top: pos.top, left: pos.left, width })
     }
-    requestAnimationFrame(() => inputRef.current?.focus())
+    const frame = requestAnimationFrame(() => inputRef.current?.focus())
 
     const onDown = (e: MouseEvent) => {
       const target = e.target as Node
@@ -91,14 +104,15 @@ export function Combobox({
     }
     document.addEventListener('mousedown', onDown)
     return () => {
+      cancelAnimationFrame(frame)
       document.removeEventListener('mousedown', onDown)
     }
   }, [open])
 
   const commit = (opt: ComboboxOption) => {
-    if (opt.disabled) return
+    if (disabled || opt.disabled) return
+    closeAndFocus()
     onChange(opt.value)
-    setOpen(false)
   }
 
   return (
@@ -147,18 +161,21 @@ export function Combobox({
                   ref={inputRef}
                   type="text"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setActiveValue(undefined)
+                    setQuery(e.target.value)
+                  }}
                   onKeyDown={(e) => {
                     if (e.nativeEvent.isComposing) return
                     if (e.key === 'ArrowDown') {
                       e.preventDefault()
-                      setActiveIdx((idx) => Math.min(filtered.length - 1, idx + 1))
+                      if (enabled[activeIdx + 1]) setActiveValue(enabled[activeIdx + 1].value)
                     } else if (e.key === 'ArrowUp') {
                       e.preventDefault()
-                      setActiveIdx((idx) => Math.max(0, idx - 1))
-                    } else if (e.key === 'Enter' && filtered[activeIdx]) {
+                      if (activeIdx > 0) setActiveValue(enabled[activeIdx - 1].value)
+                    } else if (e.key === 'Enter' && active) {
                       e.preventDefault()
-                      commit(filtered[activeIdx])
+                      commit(active)
                     }
                   }}
                   placeholder={searchPlaceholder}
@@ -172,9 +189,9 @@ export function Combobox({
                     {emptyText}
                   </div>
                 ) : (
-                  filtered.map((opt, idx) => {
+                  filtered.map((opt) => {
                     const selected = opt.value === value
-                    const highlighted = idx === activeIdx
+                    const highlighted = opt === active
                     return (
                       <button
                         key={opt.value}
@@ -182,7 +199,8 @@ export function Combobox({
                         role="option"
                         aria-selected={selected}
                         disabled={opt.disabled}
-                        onMouseEnter={() => setActiveIdx(idx)}
+                        data-highlighted={highlighted || undefined}
+                        onMouseEnter={() => !opt.disabled && setActiveValue(opt.value)}
                         onClick={() => commit(opt)}
                         className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[length:var(--type-caption)] transition disabled:cursor-not-allowed disabled:opacity-45"
                         style={{

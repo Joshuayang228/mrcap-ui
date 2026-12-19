@@ -68,7 +68,11 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
     const listId = useId()
     const [active, setActive] = useState(-1)
     const menuRef = useRef<HTMLDivElement | null>(null)
-    const [open, setOpen] = useState(false)
+    const [requested, setOpen] = useState(false)
+    const open = requested && !disabled
+    useLayoutEffect(() => {
+      if (disabled) setOpen(false)
+    }, [disabled])
     useOverlay(open, () => setOpen(false))
     const [options, setOptions] = useState<ParsedOption[]>([])
     const [currentValue, setCurrentValue] = useState<string>('')
@@ -207,7 +211,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
     const selectValue = (nextVal: string) => {
       const el = innerRef.current
       setOpen(false)
-      if (!el || el.value === nextVal) return
+      if (disabled || !el || el.value === nextVal) return
       const nativeSetter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set
       if (nativeSetter) {
         nativeSetter.call(el, nextVal)
