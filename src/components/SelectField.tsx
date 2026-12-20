@@ -267,7 +267,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
           onMouseDown={handleTriggerMouseDown}
           onClick={handleTriggerClick}
           onKeyDown={handleTriggerKeyDown}
-          className={`foundation-select-field theme-input inline-flex h-9 min-w-0 w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 text-left text-[length:var(--type-control)] outline-none transition disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+          className={`foundation-select-field theme-input inline-flex min-h-8 min-w-0 w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 text-left text-[length:var(--type-caption)] outline-none transition disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
           style={style}
         >
           <span className="min-w-0 flex-1 truncate">{selectedLabel}</span>
@@ -339,7 +339,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
                         onClick={() => {
                           if (!opt.disabled) selectValue(opt.value)
                         }}
-                        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--type-control)] transition hover:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45"
+                        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--type-caption)] transition hover:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45"
                         style={{
                           background: idx === active ? 'var(--accent-subtle)' : undefined,
                           color: selected ? 'var(--accent-fg)' : 'var(--text-primary)',

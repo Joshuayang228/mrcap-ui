@@ -6,7 +6,7 @@ import { Calendar, ChevronLeft, ChevronRight, ChevronDown, Check, Search, ArrowL
 // src/components/ActionButton.tsx
 var SIZE_CLASSES = {
   sm: { height: "min-h-7", pad: "px-2.5", text: "text-[length:var(--type-meta)]" },
-  md: { height: "min-h-8", pad: "px-3.5", text: "text-[length:var(--type-control)]" },
+  md: { height: "min-h-8", pad: "px-3", text: "text-[length:var(--type-caption)]" },
   lg: { height: "min-h-9", pad: "px-4", text: "text-[length:var(--type-body)]" },
   xl: { height: "min-h-[var(--mobile-button)] min-w-[var(--mobile-touch)]", pad: "px-5", text: "text-[length:var(--type-title)]" }
 };
@@ -37,7 +37,7 @@ var ActionButton = forwardRef(function ActionButton2({
       ref,
       type: props.type ?? "button",
       disabled: disabled || busy,
-      className: `foundation-action-button inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded border font-medium transition ${sz.text} ${sz.height} ${padding === "none" ? "p-0" : sz.pad} ${interactiveHover} disabled:cursor-not-allowed disabled:opacity-45 ${className}`.trim(),
+      className: `foundation-action-button inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded border font-normal transition ${sz.text} ${sz.height} ${padding === "none" ? "p-0" : sz.pad} ${interactiveHover} disabled:cursor-not-allowed disabled:opacity-45 ${className}`.trim(),
       style: { ...colors, ...style },
       children: busy ? /* @__PURE__ */ jsxs("span", { className: "grid", children: [
         /* @__PURE__ */ jsx("span", { className: "col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 opacity-0", "aria-hidden": "true", children }),
@@ -635,7 +635,7 @@ function Combobox({
         disabled,
         onClick: () => !disabled && setOpen((v) => !v),
         "data-foundation": "combobox",
-        className: `foundation-text-field foundation-text-field-outlined inline-flex h-9 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3 text-left text-[length:var(--type-control)] disabled:cursor-not-allowed disabled:opacity-50 ${className}`.trim(),
+        className: `foundation-text-field foundation-text-field-outlined inline-flex min-h-8 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3 text-left text-[length:var(--type-caption)] disabled:cursor-not-allowed disabled:opacity-50 ${className}`.trim(),
         style: { color: selectedOption ? "var(--text-primary)" : "var(--text-muted)" },
         children: [
           /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate", children: selectedOption?.label ?? placeholder }),
@@ -2973,7 +2973,7 @@ function SegmentedControl({ items, value, onChange, ariaLabel, className = "" })
             type: "button",
             "aria-pressed": selected,
             disabled: item.disabled,
-            className: `inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-full px-3.5 text-[length:var(--type-body)] font-medium transition disabled:cursor-not-allowed disabled:opacity-40 sm:h-7 sm:px-2.5 sm:text-[length:var(--type-caption)] ${selected ? "" : "hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]"}`,
+            className: `inline-flex min-h-7 cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 text-[length:var(--type-caption)] font-normal transition disabled:cursor-not-allowed disabled:opacity-40 ${selected ? "" : "hover:bg-[var(--hover-overlay)] hover:text-[var(--text-primary)]"}`,
             style: { color: selected ? "var(--accent-fg)" : "var(--text-muted)", background: selected ? "var(--accent-subtle)" : void 0 },
             onClick: () => onChange(item.id),
             children: [
@@ -3188,7 +3188,7 @@ var SelectField = forwardRef(
           onMouseDown: handleTriggerMouseDown,
           onClick: handleTriggerClick,
           onKeyDown: handleTriggerKeyDown,
-          className: `foundation-select-field theme-input inline-flex h-9 min-w-0 w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 text-left text-[length:var(--type-control)] outline-none transition disabled:cursor-not-allowed disabled:opacity-50 ${className}`,
+          className: `foundation-select-field theme-input inline-flex min-h-8 min-w-0 w-full cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 text-left text-[length:var(--type-caption)] outline-none transition disabled:cursor-not-allowed disabled:opacity-50 ${className}`,
           style,
           children: [
             /* @__PURE__ */ jsx("span", { className: "min-w-0 flex-1 truncate", children: selectedLabel }),
@@ -3270,7 +3270,7 @@ var SelectField = forwardRef(
                     onClick: () => {
                       if (!opt.disabled) selectValue(opt.value);
                     },
-                    className: "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--type-control)] transition hover:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45",
+                    className: "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--type-caption)] transition hover:bg-[var(--hover-overlay)] disabled:cursor-not-allowed disabled:opacity-45",
                     style: {
                       background: idx === active ? "var(--accent-subtle)" : void 0,
                       color: selected ? "var(--accent-fg)" : "var(--text-primary)",
@@ -3683,11 +3683,11 @@ var TextField = forwardRef(
     ...props
   }, ref) {
     const isOutlined = appearance === "outlined";
-    const sizeClasses = isOutlined ? multiline ? "w-full min-h-[84px] px-3 py-2 leading-[var(--line-height-body)]" : `w-full h-9 ${leadingIcon ? "pl-9" : "px-3"} ${trailingIcon ? "pr-9" : ""}` : "bg-transparent";
+    const sizeClasses = isOutlined ? multiline ? "w-full min-h-[84px] px-3 py-2 leading-[var(--line-height-body)]" : `w-full min-h-8 ${leadingIcon ? "pl-9" : "pl-3"} ${trailingIcon ? "pr-9" : "pr-3"}` : "bg-transparent";
     const classes = [
       "min-w-0 foundation-text-field outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-50",
       `foundation-text-field-${appearance}`,
-      isOutlined && "text-[length:var(--type-control)]",
+      isOutlined && "text-[length:var(--type-caption)]",
       sizeClasses,
       className
     ].filter(Boolean).join(" ");

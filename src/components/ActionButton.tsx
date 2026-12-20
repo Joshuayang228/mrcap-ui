@@ -16,7 +16,7 @@ export interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
 
 const SIZE_CLASSES: Record<ActionButtonSize, { height: string; pad: string; text: string }> = {
   sm: { height: 'min-h-7', pad: 'px-2.5', text: 'text-[length:var(--type-meta)]' },
-  md: { height: 'min-h-8', pad: 'px-3.5', text: 'text-[length:var(--type-control)]' },
+  md: { height: 'min-h-8', pad: 'px-3', text: 'text-[length:var(--type-caption)]' },
   lg: { height: 'min-h-9', pad: 'px-4', text: 'text-[length:var(--type-body)]' },
   xl: { height: 'min-h-[var(--mobile-button)] min-w-[var(--mobile-touch)]', pad: 'px-5', text: 'text-[length:var(--type-title)]' },
 }
@@ -26,7 +26,7 @@ const SIZE_CLASSES: Record<ActionButtonSize, { height: string; pad: string; text
  *
  * 背景：此前 ActionButton 与 Button 形成双轨，且默认锁死在 28px/11px 极小工具栏尺寸，带图标时也未内置间距。
  * 设计意图：收口 solid / default / plain 三种表面、accent / neutral / danger 三种语义与 busy 防抖动状态；
- *           默认使用标准 `md`（min-h-8 + --type-control + gap-1.5），紧凑工具栏显式传 `size="sm"`。
+ *           默认使用标准 `md`（min-h-8 + --type-caption + gap-1.5），紧凑工具栏显式传 `size="sm"`。
  * 关键约束：busy 时保留原文宽度不引发周围元素跳动；hover/focus/disabled 不改变外部盒模型。
  */
 export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(function ActionButton(
@@ -79,7 +79,7 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(fun
       ref={ref}
       type={props.type ?? 'button'}
       disabled={disabled || busy}
-      className={`foundation-action-button inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded border font-medium transition ${sz.text} ${sz.height} ${padding === 'none' ? 'p-0' : sz.pad} ${interactiveHover} disabled:cursor-not-allowed disabled:opacity-45 ${className}`.trim()}
+      className={`foundation-action-button inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded border font-normal transition ${sz.text} ${sz.height} ${padding === 'none' ? 'p-0' : sz.pad} ${interactiveHover} disabled:cursor-not-allowed disabled:opacity-45 ${className}`.trim()}
       style={{ ...colors, ...style }}
     >
       {busy ? (

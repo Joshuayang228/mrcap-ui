@@ -127,7 +127,7 @@ export function Combobox({
         disabled={disabled}
         onClick={() => !disabled && setOpen((v) => !v)}
         data-foundation="combobox"
-        className={`foundation-text-field foundation-text-field-outlined inline-flex h-9 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3 text-left text-[length:var(--type-control)] disabled:cursor-not-allowed disabled:opacity-50 ${className}`.trim()}
+        className={`foundation-text-field foundation-text-field-outlined inline-flex min-h-8 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3 text-left text-[length:var(--type-caption)] disabled:cursor-not-allowed disabled:opacity-50 ${className}`.trim()}
         style={{ color: selectedOption ? 'var(--text-primary)' : 'var(--text-muted)' }}
       >
         <span className="min-w-0 flex-1 truncate">{selectedOption?.label ?? placeholder}</span>

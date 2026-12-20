@@ -18,7 +18,7 @@ interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  *
  * 背景：此前 ActionButton 与 Button 形成双轨，且默认锁死在 28px/11px 极小工具栏尺寸，带图标时也未内置间距。
  * 设计意图：收口 solid / default / plain 三种表面、accent / neutral / danger 三种语义与 busy 防抖动状态；
- *           默认使用标准 `md`（min-h-8 + --type-control + gap-1.5），紧凑工具栏显式传 `size="sm"`。
+ *           默认使用标准 `md`（min-h-8 + --type-caption + gap-1.5），紧凑工具栏显式传 `size="sm"`。
  * 关键约束：busy 时保留原文宽度不引发周围元素跳动；hover/focus/disabled 不改变外部盒模型。
  */
 declare const ActionButton: react.ForwardRefExoticComponent<ActionButtonProps & react.RefAttributes<HTMLButtonElement>>;
@@ -1031,7 +1031,7 @@ type TextFieldProps = (InputHTMLAttributes<HTMLInputElement> | TextareaHTMLAttri
  * 统一文本输入框（TextField · 2.0 成品默认态）。
  *
  * 背景：1.0 时代为了兼容旧页面外层手写边框，默认透明无框导致每次使用都要手补 appearance 与 padding。
- * 设计意图：默认即为 2.0 `outlined` 独立框（h-9、--input-bg、--radius-input、柔和焦点环），与 SelectField / DateField 天然等高；
+ * 设计意图：默认即为 2.0 `outlined` 独立框（min-h-8、--input-bg、--radius-input、柔和焦点环），与 SelectField / DateField 天然等高；
  *           仅在聊天输入卡等复合壳体内显式传 `appearance="embedded"` 去框。
  * 关键约束：hover / focus / disabled / aria-invalid 均不改变外部盒子几何尺寸。
  */
