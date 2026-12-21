@@ -24,6 +24,34 @@ body {
   background: color-mix(in srgb, var(--bg-primary) 42%, var(--card-bg));
 }
 
+/* 窄屏把侧栏压成页头。短横屏允许独立滚动，给下方样例留出操作空间。 */
+@media (width < 48rem) {
+  .playground-nav {
+    max-height: 48dvh;
+    overflow-y: auto;
+    padding: .5rem 6px .25rem;
+  }
+  .playground-nav nav .foundation-action-button {
+    justify-content: center;
+    min-height: 44px;
+    padding: 0;
+    font-size: var(--type-control);
+  }
+  .playground-nav nav svg,
+  .playground-preferences > div > span { display: none; }
+  .playground-preferences {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .playground-preferences > div > div { gap: 0; }
+  .playground-preferences button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+}
+
 .playground-page-header {
   border-color: color-mix(in srgb, var(--border-subtle) 82%, transparent);
 }

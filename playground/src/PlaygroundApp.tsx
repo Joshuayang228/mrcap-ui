@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { version } from '../../package.json'
 import { flushSync } from 'react-dom'
 import {
   LayoutTemplate,
@@ -620,7 +621,7 @@ export function PlaygroundApp() {
             { key: 'status', header: '状态', align: 'right', render: (r) => <Badge tone={r.tone}>{r.status}</Badge> },
           ]}
           data={[
-            { id: '1', name: 'mrcap-ui', role: '前端 Foundation 中台', status: 'v0.7.1', tone: 'accent' as const },
+            { id: '1', name: 'mrcap-ui', role: '前端 Foundation 中台', status: `v${version}`, tone: 'accent' as const },
             { id: '2', name: 'SceneSpeak', role: '场景口语成长系统', status: '已接入', tone: 'success' as const },
             { id: '3', name: 'OpenMigo', role: '开源桌面 AI 伙伴', status: '待切入', tone: 'warning' as const },
           ]}
@@ -694,14 +695,14 @@ export function PlaygroundApp() {
         aria-label="mrcap-ui 展厅导航"
       >
         <div>
-          <div className="mb-5 flex items-center justify-between px-2.5">
+          <div className="mb-1 flex items-center justify-between px-2.5 md:mb-5">
             <span className="font-display text-[length:var(--type-title)] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
               mrcap-ui
             </span>
-            <Badge tone="accent">v0.7.1</Badge>
+            <Badge tone="accent">v{version}</Badge>
           </div>
 
-          <nav className="space-y-0.5" aria-label="一级视图">
+          <nav className="grid grid-cols-4 md:block md:space-y-0.5" aria-label="一级视图">
             {(
               [
                 ['design-language', '设计语言', Palette],
@@ -715,6 +716,7 @@ export function PlaygroundApp() {
                 <ActionButton
                   key={id}
                   variant="plain"
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => setPrimaryTab(id)}
                   className={`flex w-full justify-start gap-2.5 rounded-lg border-0 px-2.5 py-2 text-left text-[length:var(--type-control)] transition hover:bg-[var(--hover-overlay)] ${active ? 'font-medium' : 'font-normal'}`}
                   style={
@@ -737,7 +739,7 @@ export function PlaygroundApp() {
         </div>
 
         {/* 底部极简主题与字号速切 */}
-        <div className="space-y-2.5 border-t px-2 pt-3" style={{ borderColor: 'var(--border-subtle)' }}>
+        <div className="playground-preferences md:space-y-2.5 md:border-t md:px-2 md:pt-3" style={{ borderColor: 'var(--border-subtle)' }}>
           <div className="flex items-center justify-between">
             <span className="text-[length:var(--type-meta)]" style={{ color: 'var(--text-muted)' }}>
               主题
@@ -749,16 +751,21 @@ export function PlaygroundApp() {
                   <button
                     key={t.id}
                     type="button"
+                    aria-pressed={active}
                     title={t.labelZh}
                     aria-label={`切换到${t.labelZh}主题`}
                     onClick={(event) => handleThemeChange(t.id, getThemeTransitionOrigin(event))}
-                    className="h-4 w-4 cursor-pointer rounded-full border transition-transform hover:scale-110"
-                    style={{
-                      background: t.representativeColor,
-                      borderColor: active ? 'var(--text-primary)' : 'transparent',
-                      boxShadow: active ? '0 0 0 2px var(--accent-subtle)' : undefined,
-                    }}
-                  />
+                    className="group grid cursor-pointer place-items-center rounded-full"
+                  >
+                    <span
+                      className="h-4 w-4 rounded-full border transition-transform group-hover:scale-110"
+                      style={{
+                        background: t.representativeColor,
+                        borderColor: active ? 'var(--text-primary)' : 'transparent',
+                        boxShadow: active ? '0 0 0 2px var(--accent-subtle)' : undefined,
+                      }}
+                    />
+                  </button>
                 )
               })}
             </div>
@@ -774,6 +781,8 @@ export function PlaygroundApp() {
                   <button
                     key={s.id}
                     type="button"
+                    aria-pressed={active}
+                    aria-label={`字号：${s.labelZh}`}
                     onClick={() => handleScaleChange(s.id)}
                     className="cursor-pointer rounded px-1.5 py-0.5 text-[length:var(--type-meta)] transition"
                     style={{
