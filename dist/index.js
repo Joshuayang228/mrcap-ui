@@ -1941,6 +1941,7 @@ var ErrorBoundary = class extends React.Component {
   handleReload = () => {
     if (this.props.onReload) {
       this.props.onReload();
+      this.setState({ hasError: false });
       return;
     }
     window.location.reload();

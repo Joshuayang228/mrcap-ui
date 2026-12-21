@@ -38,6 +38,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   private handleReload = () => {
     if (this.props.onReload) {
       this.props.onReload()
+      this.setState({ hasError: false })
       return
     }
     window.location.reload()

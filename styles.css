@@ -140,6 +140,10 @@ html[data-font-scale="lg"] {
   [data-foundation="segmented-control"] > button {
     min-height: var(--mobile-touch);
   }
+  .foundation-action-button,
+  [data-foundation="segmented-control"] > button {
+    min-width: var(--mobile-touch);
+  }
   .foundation-action-button[role="switch"] {
     --switch-touch: var(--mobile-touch);
   }
