@@ -86,6 +86,25 @@ export function Bad() {
     }
   })
 
+  it('宿主 CSS 中精细字号使用 token，允许注释、变量定义和单独关闭规则', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'mrcap-font-'))
+    try {
+      const cssPath = join(dir, 'app.css')
+      writeFileSync(join(dir, 'Page.tsx'), 'export const Page = () => <div />')
+      writeFileSync(cssPath, [
+        '/* .x { font-size: 11.5px } */',
+        ':root { --type-label: 11.5px } .ok { font-size: var(--type-label) }',
+        '.caption { font-size: 11.5px }',
+        '.hint { font-size: calc(1rem * 12.5 / 15) }',
+      ].join('\n'))
+      const options = { srcDir: dir, cssPath }
+      expect(auditMrcapUi(options).map(v => [v.rule, v.line])).toEqual([['no-micro-font', 3], ['no-micro-font', 4]])
+      expect(auditMrcapUi({ ...options, disabledRules: ['no-micro-font'] })).toEqual([])
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
   it('基础原语允许内部原生控件，仍须满足其余门禁', () => {
     const violations = auditMrcapUi({
       srcDir: 'src/components',

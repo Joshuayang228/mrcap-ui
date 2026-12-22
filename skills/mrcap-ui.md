@@ -12,6 +12,22 @@
 | 手机浏览器、PWA、Capacitor（Android / iOS）页面与触控适配 | `mobile-guidelines.md` |
 | 完成页面后自检、上线前量化巡检、以及 18 条 AST 机器拦截红线 | `audit-and-gates.md` |
 
+## 按区域复用紧凑样式（v0.8）
+
+引入样式后即可使用下列公开类。保留默认控件作为常规表单和大按钮的首选。紧凑布局限定在操作行或面板，避免给整个应用加密度类。浮层通过 portal 挂载时，把类传给实际面板的 `panelClassName`。
+
+| 使用位置 | 传入的 className | 效果 |
+|---|---|---|
+| 工具栏、弹窗操作区、空态容器 | `foundation-compact-actions` | 内部 ActionButton 的 sm、md 使用 meta 字号，最小高度分别为 1.75rem 和 2rem |
+| 紧凑设置面板 | `foundation-compact-form` | 同上，并收紧 SelectField 和桌面描边输入框 |
+| SegmentedControl 与提交 ActionButton | `foundation-compose-mode` 和 `foundation-compose-submit` | 40rem 起收紧，建议放在紧凑操作区外 |
+| 多行描边 TextField | `foundation-compact-editor` | 配合 rows 控制行数，行高 1.5 |
+| 主、次编辑 TextField | `foundation-edit-primary` 和 `foundation-edit-secondary` | 细指针使用正文或控件字号，粗指针保留输入字号下限 |
+
+紧凑标签用 `var(--type-label)`，辅助提示用 `var(--type-hint)`。不要依赖内部 Tailwind 类名推断组件尺寸。
+
+粗指针下上述紧凑动作、下拉触发器、模式切换和提交按钮用 ::after 扩展到 44px 高。独立文件选择标签可加 `foundation-touch-target`。该类需要空闲的 ::after 和可溢出的父级。相邻行中心距至少 44px，必要时用局部 `--touch-offset-y` 移动热区，并实测两行边缘命中。不要给实际文本输入框添加伪元素触区。
+
 ## 2. 30 秒接入
 
 ```css

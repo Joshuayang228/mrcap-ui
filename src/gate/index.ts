@@ -32,7 +32,7 @@ export interface MrcapGateViolation {
 export interface MrcapGateOptions {
   /** 要扫描的组件目录（如 `src/components`） */
   srcDir: string
-  /** 可选：宿主 CSS 入口路径，用于检查不与 scrollbar-width: thin 冲突 */
+  /** 可选：宿主 CSS 入口路径，检查滚动条和重复手写的精细字号 */
   cssPath?: string
   /** 路径片段排除列表（默认跳过 node_modules、foundation、playground） */
   excludePathSegments?: string[]
@@ -250,7 +250,7 @@ export function auditMrcapUi(options: MrcapGateOptions): MrcapGateViolation[] {
           push(
             'no-micro-font',
             node,
-            `禁止使用过小碎字或杂散小数像素字号 ${rogueFont[0]}，请统一使用 5 档 --type-* 语义字阶`,
+            `禁止使用过小碎字或杂散小数像素字号 ${rogueFont[0]}，请使用 --type-* 字阶，标签与提示可用 --type-label / --type-hint`,
           )
         }
 
@@ -278,11 +278,22 @@ export function auditMrcapUi(options: MrcapGateOptions): MrcapGateViolation[] {
   }
 
   // 10. 检查宿主 CSS 禁止与 scrollbar-width: thin 冲突
-  if (options.cssPath && !disabled.has('scrollbar-width-thin')) {
+  if (options.cssPath && (!disabled.has('scrollbar-width-thin') || !disabled.has('no-micro-font'))) {
     const cssFull = resolve(cwd, options.cssPath)
     if (!existsSync(cssFull)) throw new Error('门禁 CSS 文件不存在 ' + cssFull)
-    const css = readFileSync(cssFull, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-    if (/scrollbar-width\s*:\s*thin/i.test(css)) {
+    const css = readFileSync(cssFull, 'utf8').replace(/\/\*[\s\S]*?\*\//g, s => s.replace(/[^\n]/g, ' '))
+    // 精细字号曾从 TSX 转移到宿主 CSS。只检查已提供等价 token 的声明，允许自定义 token 值。
+    if (!disabled.has('no-micro-font')) {
+      for (const match of css.matchAll(/(?:^|(?<=[{;]))\s*font-size\s*:\s*(?:1[12]\.5px\b|calc\(\s*1rem\s*\*\s*1[12]\.5\s*\/\s*15\s*\))/gi)) {
+        violations.push({
+          rule: 'no-micro-font',
+          file: relative(cwd, cssFull).replaceAll('\\', '/'),
+          line: css.slice(0, match.index + match[0].search(/\S/)).split('\n').length,
+          message: '紧凑标签和提示请使用 var(--type-label) 或 var(--type-hint)',
+        })
+      }
+    }
+    if (!disabled.has('scrollbar-width-thin') && /scrollbar-width\s*:\s*thin/i.test(css)) {
       violations.push({
         rule: 'scrollbar-width-thin',
         file: relative(cwd, cssFull).replaceAll('\\', '/'),

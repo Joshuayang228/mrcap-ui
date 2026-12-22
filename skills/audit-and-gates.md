@@ -22,7 +22,7 @@
 | `no-system-dialog` | 调用 `window.alert()` / `confirm()` / `prompt()` | 复用 `ModalShell` / `ConfirmDialog` / `ToastProvider` |
 | `no-hardcoded-color` | JSX 写 `bg-[#...]` / `text-[#...]` / `border-[#...]` | 使用语义 CSS 变量（`var(--accent)` 等） |
 | `no-100vh` | 写 `h-screen` / `min-h-screen` / `100vh` | 改用 `h-dvh` / `min-h-dvh` / `100dvh` |
-| `no-micro-font` | 手写 `text-[8px]` / `text-[9px]` / `text-[10px]` | 最小使用 `var(--type-meta)`（11px） |
+| `no-micro-font` | 极小或小数像素字号工具类，宿主 CSS 重写 11.5px、12.5px | 使用 `--type-meta`、`--type-label`、`--type-hint` 等字阶 |
 | `no-bare-aspect` | 手写裸 `aspect-[...]` | 复用 `MEDIA_FRAME_PRESETS` / `mediaFrameStyle()` |
 | `no-card-inner-scroll` | `SurfaceCard` 内再套 `max-h-[...] overflow-y-auto` | 保持外栏唯一滚动，或用展开其余 N 项 |
 | `mobile-no-hover-only` | 移动端用 `opacity-0 group-hover:opacity-100` 藏按钮 | 传 `mobile: true` 拦截，移动端操作入口必须常驻可见 |

@@ -34,6 +34,8 @@ var ActionButton = forwardRef(function ActionButton2({
     "button",
     {
       ...props,
+      "data-action-size": size,
+      "data-action-padding": padding,
       ref,
       type: props.type ?? "button",
       disabled: disabled || busy,

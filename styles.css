@@ -55,6 +55,11 @@
   --type-control: calc(1rem * 13 / 15);
   --type-caption: calc(1rem * 12 / 15);
   --type-meta: calc(1rem * 11 / 15);
+  /* 沿用 11.5/15 和 12.5/15 编译后的精度，避免半像素处中文字体栅格化跳档。 */
+  --type-label: .766667rem;
+  --type-hint: .833333rem;
+  --compact-height-sm: 1.75rem;
+  --compact-height-md: 2rem;
   --line-height-title: 1.5;
   --line-height-body: 1.75;
   --line-height-control: 1.6;
@@ -160,6 +165,75 @@ html[data-font-scale="lg"] {
   .foundation-date-field > button {
     min-width: var(--mobile-touch);
     min-height: var(--mobile-touch);
+  }
+}
+/* OpenMigo 的两档文字动作只改变槽高与留白。按区域启用，保留大号主操作和默认表单。 */
+:where(.foundation-compact-actions, .foundation-compact-form) .foundation-action-button[data-action-size="sm"] {
+  min-height: var(--compact-height-sm);
+  font-size: var(--type-meta);
+}
+:where(.foundation-compact-actions, .foundation-compact-form) .foundation-action-button[data-action-size="md"] {
+  min-height: var(--compact-height-md);
+  font-size: var(--type-meta);
+}
+.foundation-compact-form .foundation-select-field {
+  min-height: var(--compact-height-md);
+  font-size: var(--type-caption);
+}
+@media (pointer: fine) {
+  .foundation-compact-form .foundation-text-field-outlined { font-size: var(--type-caption); }
+  .foundation-text-field.foundation-edit-primary { font-size: var(--type-body); }
+  .foundation-text-field.foundation-edit-secondary { font-size: var(--type-control); }
+}
+textarea.foundation-text-field-outlined.foundation-compact-editor {
+  min-height: var(--mobile-touch);
+  line-height: 1.5;
+  padding-block: .55rem;
+}
+
+/* 输入区的模式切换与提交独立使用，窄屏为手指留白，宽屏收紧。 */
+.foundation-compose-mode > button {
+  min-height: var(--compact-height-md);
+  padding-inline: .875rem;
+  font-size: .9rem;
+  font-weight: 500;
+}
+.foundation-action-button.foundation-compose-submit {
+  min-height: 2.5rem;
+  font-size: var(--type-body);
+  &[data-action-padding="default"] { padding-inline: 1rem; }
+}
+@media (min-width: 40rem) {
+  .foundation-compose-mode > button {
+    min-height: var(--compact-height-sm);
+    padding-inline: .625rem;
+    font-size: var(--type-label);
+  }
+  .foundation-action-button.foundation-compose-submit {
+    min-height: var(--compact-height-md);
+    font-size: var(--type-control);
+    &[data-action-padding="default"] { padding-inline: .75rem; }
+  }
+}
+
+/* 透明触区只沿纵向延伸。多排控件需预留行距，特殊布局可以局部移动触区中心。 */
+@media (pointer: coarse) {
+  :where(.foundation-compact-actions, .foundation-compact-form) .foundation-action-button:is([data-action-size="sm"], [data-action-size="md"]),
+  .foundation-compact-form .foundation-select-field,
+  .foundation-compose-mode > button,
+  .foundation-compose-submit,
+  .foundation-touch-target {
+    /* Tailwind 的 absolute / fixed / sticky 仍可作为触区定位基准。 */
+    @layer components { position: relative; }
+    min-width: var(--mobile-touch);
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: calc(50% + var(--touch-offset-y, 0px));
+      transform: translateY(-50%);
+      height: var(--mobile-touch);
+    }
   }
 }
 .foundation-action-button:focus,

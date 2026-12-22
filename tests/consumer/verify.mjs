@@ -37,6 +37,10 @@ try {
     build: { modulePreload: false, cssMinify: false },
   })
   const css = result.output.filter(file => file.fileName.endsWith('.css')).map(file => file.source).join('')
+  for (const selector of ['.foundation-compact-actions', '.foundation-compact-form', '.foundation-compose-mode',
+    '.foundation-compose-submit', '.foundation-compact-editor', '--type-label:', '--type-hint:']) {
+    assert.ok(css.includes(selector), '独立安装后缺少紧凑样式 ' + selector)
+  }
   for (const selector of ['.border-l {', '.border-r {', '.foundation-select-field', '--mobile-touch:', '--z-overlay-select:', 'min-height: var(--mobile-row)']) {
     assert.ok(css.includes(selector), '消费端缺少样式 ' + selector)
   }

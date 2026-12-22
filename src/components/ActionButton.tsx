@@ -76,6 +76,8 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(fun
   return (
     <button
       {...props}
+      data-action-size={size}
+      data-action-padding={padding}
       ref={ref}
       type={props.type ?? 'button'}
       disabled={disabled || busy}

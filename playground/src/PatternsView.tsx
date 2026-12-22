@@ -190,6 +190,7 @@ export function PatternsView() {
             <ListCell title="恢复默认设置" disabled={showNotes && preview && !hideRead && searchNotes}
               onClick={() => { setShowNotes(true); setPreview(true); setHideRead(false); setSearchNotes(true) }} />
           </ListGroup>
+          <CompactPreview />
         </>
       )}
       {compact && !detailOnly && <BottomTabBar items={tabs} activeId={page} onSelect={navigate} ariaLabel="页面样张" />}
@@ -227,6 +228,40 @@ export function PatternsView() {
           confirmLabel="放弃修改" cancelLabel="继续编辑" onClose={() => setDiscard(false)}
           onConfirm={() => { setDiscard(false); setDraft(null) }} />
       </Drawer>
+    </section>
+  )
+}
+
+/** 用独立草稿演示两种密度，避免样张的保存动作修改上方阅读清单。 */
+function CompactPreview() {
+  const [mode, setMode] = useState('note')
+  const [draft, setDraft] = useState('')
+  const [saved, setSaved] = useState('')
+  return (
+    <section aria-label="紧凑控件预览" className="space-y-5 pb-5">
+      <h3 className="font-medium">紧凑控件预览</h3>
+      <div className="foundation-compact-form flex flex-wrap items-center gap-x-3 gap-y-5">
+        <div className="w-32">
+          <SelectField aria-label="输入内容" value={mode} onChange={e => setMode(e.target.value)}>
+            <option value="note">笔记</option>
+            <option value="title">书名</option>
+          </SelectField>
+        </div>
+        <ActionButton size="sm" onClick={() => { setDraft(''); setSaved('') }}>清空</ActionButton>
+        <ActionButton onClick={() => setDraft(saved)}>恢复草稿</ActionButton>
+      </div>
+      <SegmentedControl className="foundation-compose-mode" ariaLabel="输入模式" value={mode}
+        onChange={setMode} items={[{ id: 'note', label: '笔记' }, { id: 'title', label: '书名' }]} />
+      <TextField multiline rows={3} aria-label="预览草稿" className="foundation-compact-editor w-full px-3"
+        placeholder={mode === 'note' ? '输入笔记' : '输入书名'} value={draft}
+        onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setDraft(e.target.value)} />
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[length:var(--type-hint)]" role="status">
+          {saved && saved === draft ? '草稿已保存' : '切换页面后清空'}
+        </span>
+        <ActionButton className="foundation-compose-submit" variant="solid" tone="accent"
+          disabled={!draft.trim()} onClick={() => setSaved(draft)}>保存草稿</ActionButton>
+      </div>
     </section>
   )
 }

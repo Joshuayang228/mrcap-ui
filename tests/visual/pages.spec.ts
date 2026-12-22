@@ -1,11 +1,48 @@
 import { expect, test } from '@playwright/test'
 import pkg from '../../package.json' with { type: 'json' }
 
+test('显示设置里紧凑操作、输入和触区各自保持尺寸', async ({ page }, { project }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '页面组合' }).click()
+  await page.getByRole('button', { name: '显示设置' }).click()
+  const preview = page.getByRole('region', { name: '紧凑控件预览' })
+  const editor = preview.getByRole('textbox', { name: '预览草稿' })
+  await preview.scrollIntoViewIfNeeded()
+  await expect(editor).toHaveAttribute('rows', '3')
+  const restore = preview.getByRole('button', { name: '恢复草稿' })
+  await expect(restore).toHaveCSS('font-size', '11px')
+  await expect(restore).toHaveCSS('min-height', '30px')
+  const submit = preview.getByRole('button', { name: '保存草稿' })
+  await expect(submit).toHaveCSS('min-height', project.name === 'desktop' ? '30px' : '37.5px')
+  if (project.name === 'touch') {
+    await expect(editor).toHaveCSS('font-size', '16px')
+    for (const item of [restore, preview.locator('.foundation-select-field'), preview.getByRole('button', { name: '书名', exact: true })]) {
+      await expect.poll(() => item.evaluate(el => {
+        const r = el.getBoundingClientRect()
+        return [-21.5, 21.5].every(dy => el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2 + dy)))
+      })).toBe(true)
+    }
+  }
+  await editor.fill('保留这一行')
+  await submit.click()
+  await editor.fill('临时编辑')
+  await restore.click()
+  await expect(editor).toHaveValue('保留这一行')
+  if (project.name === 'touch') {
+    await restore.evaluate(el => el.classList.add('absolute'))
+    await expect(restore).toHaveCSS('position', 'absolute')
+    await expect.poll(() => restore.evaluate(el => getComputedStyle(el, '::after').height)).toBe('44px')
+  }
+})
+
 test('展厅导航、样张与偏好设置', async ({ page }, { project }) => {
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: '一级视图' })
-  const badge = page.locator('aside').getByText(`v${pkg.version}`, { exact: true }).first()
+  const badge = page.locator('.playground-nav [data-foundation="badge"]').first()
+  await expect(badge).toHaveText(`v${pkg.version}`)
   await expect(badge).toBeVisible()
+  // 比例数字会让遮罩边缘偏移 1px。校验真实版本后固定基准图采集时的文字宽度。
+  await badge.evaluate(el => { el.textContent = 'v0.7.3' })
   const checkWidth = async () => {
     const overflow = await page.locator('main').first().evaluate(el => el.scrollWidth - el.clientWidth)
     expect(overflow).toBe(0)

@@ -152,7 +152,7 @@ function auditMrcapUi(options) {
           push(
             "no-micro-font",
             node,
-            `\u7981\u6B62\u4F7F\u7528\u8FC7\u5C0F\u788E\u5B57\u6216\u6742\u6563\u5C0F\u6570\u50CF\u7D20\u5B57\u53F7 ${rogueFont[0]}\uFF0C\u8BF7\u7EDF\u4E00\u4F7F\u7528 5 \u6863 --type-* \u8BED\u4E49\u5B57\u9636`
+            `\u7981\u6B62\u4F7F\u7528\u8FC7\u5C0F\u788E\u5B57\u6216\u6742\u6563\u5C0F\u6570\u50CF\u7D20\u5B57\u53F7 ${rogueFont[0]}\uFF0C\u8BF7\u4F7F\u7528 --type-* \u5B57\u9636\uFF0C\u6807\u7B7E\u4E0E\u63D0\u793A\u53EF\u7528 --type-label / --type-hint`
           );
         }
         const bareAspect = cls.match(/\baspect-\[[^\]]+\]/);
@@ -170,11 +170,21 @@ function auditMrcapUi(options) {
     };
     visit(ast, false, false);
   }
-  if (options.cssPath && !disabled.has("scrollbar-width-thin")) {
+  if (options.cssPath && (!disabled.has("scrollbar-width-thin") || !disabled.has("no-micro-font"))) {
     const cssFull = resolve(cwd, options.cssPath);
     if (!existsSync(cssFull)) throw new Error("\u95E8\u7981 CSS \u6587\u4EF6\u4E0D\u5B58\u5728 " + cssFull);
-    const css = readFileSync(cssFull, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    if (/scrollbar-width\s*:\s*thin/i.test(css)) {
+    const css = readFileSync(cssFull, "utf8").replace(/\/\*[\s\S]*?\*\//g, (s) => s.replace(/[^\n]/g, " "));
+    if (!disabled.has("no-micro-font")) {
+      for (const match of css.matchAll(/(?:^|(?<=[{;]))\s*font-size\s*:\s*(?:1[12]\.5px\b|calc\(\s*1rem\s*\*\s*1[12]\.5\s*\/\s*15\s*\))/gi)) {
+        violations.push({
+          rule: "no-micro-font",
+          file: relative(cwd, cssFull).replaceAll("\\", "/"),
+          line: css.slice(0, match.index + match[0].search(/\S/)).split("\n").length,
+          message: "\u7D27\u51D1\u6807\u7B7E\u548C\u63D0\u793A\u8BF7\u4F7F\u7528 var(--type-label) \u6216 var(--type-hint)"
+        });
+      }
+    }
+    if (!disabled.has("scrollbar-width-thin") && /scrollbar-width\s*:\s*thin/i.test(css)) {
       violations.push({
         rule: "scrollbar-width-thin",
         file: relative(cwd, cssFull).replaceAll("\\", "/"),

@@ -8,7 +8,7 @@ interface MrcapGateViolation {
 interface MrcapGateOptions {
     /** 要扫描的组件目录（如 `src/components`） */
     srcDir: string;
-    /** 可选：宿主 CSS 入口路径，用于检查不与 scrollbar-width: thin 冲突 */
+    /** 可选：宿主 CSS 入口路径，检查滚动条和重复手写的精细字号 */
     cssPath?: string;
     /** 路径片段排除列表（默认跳过 node_modules、foundation、playground） */
     excludePathSegments?: string[];
