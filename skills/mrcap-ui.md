@@ -51,11 +51,11 @@ it('遵守 mrcap-ui 规范', () => {
 })
 ```
 
-## 3. 54 个 2.0 成品组件速查
+## 3. 55 个 2.0 成品组件速查
 
 - **按钮**：`ActionButton`、`Button`、`IconButton`
 - **表单**：`TextField`（默认即 2.0 `outlined`，支持 `leadingIcon`/`multiline`）、`FormField`、`CheckboxField`（支持 `label`）、`Switch`、`RadioGroup`、`Slider`
-- **选择**：`SelectField`、`Combobox`、`DateField`、`TimeSelect`、`TabStrip`、`SegmentedControl`
+- **选择**：`SelectField`、`Combobox`、`DateField`、`TimeSelect`、`TabStrip`、`SegmentedControl`、`ThemePicker`
 - **浮层与菜单**：`ModalShell`、`ConfirmDialog`、`ConfirmPanel`、`Drawer`（含 BottomSheet）、`PopoverSurface`、`DropdownMenu`、`ContextMenu`、`CommandPalette`、`Tooltip`、`Kbd`、`Disclosure`
 - **状态与加载**：`ToastProvider` / `useToast`、`EmptyState`、`ErrorState`、`InlineNotice`、`ErrorBoundary`、`Spinner`、`Skeleton`、`Progress`
 - **展示与布局**：`SurfaceCard`、`DataTable`、`MediaGalleryCard`、`MetricStrip`、`Badge`、`Tag`、`Avatar`、`ImageViewer`、`ImagePreviewImage`、`PageHeader`、`DetailHeader`、`ScrollArea`、`Divider`、`ResizeHandle`、`WorkspaceSubtoolbar`、`WorkspaceToolMenu`、`useSurfaceTheme`

@@ -5,9 +5,9 @@ import { contrastRatio, minimumContrast, surfaces, textRoles } from '../playgrou
 import * as MrcapUi from '../src/index'
 
 describe('mrcap-ui 资产注册表与样式契约一致性', () => {
-  it('注册表中的全部 54 个组件均在主入口真实导出且 key 唯一', () => {
+  it('注册表中的全部 55 个组件均在主入口真实导出且 key 唯一', () => {
     const keys = new Set<string>()
-    expect(MrcapUi.MRCAP_UI_COMPONENTS.length).toBe(54)
+    expect(MrcapUi.MRCAP_UI_COMPONENTS.length).toBe(55)
     for (const item of MrcapUi.MRCAP_UI_COMPONENTS) {
       expect(keys.has(item.key), `重复 key: ${item.key}`).toBe(false)
       keys.add(item.key)

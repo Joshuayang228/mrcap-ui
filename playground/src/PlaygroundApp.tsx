@@ -70,6 +70,7 @@ import {
   Spinner,
   Switch,
   TabStrip,
+  ThemePicker,
   Tag,
   TextField,
   TimeSelect,
@@ -362,6 +363,7 @@ export function PlaygroundApp() {
     ),
     tabs: () => (
       <div className="flex flex-wrap items-center justify-between gap-4">
+        <ThemePicker value={theme} onChange={next => handleThemeChange(next)} />
         <TabStrip
           activeId={tabVal}
           onSelect={setTabVal}

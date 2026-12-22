@@ -2990,6 +2990,88 @@ function SegmentedControl({ items, value, onChange, ariaLabel, className = "" })
     }
   );
 }
+
+// src/shared/design-asset-registry.ts
+var TOKEN_GROUPS = ["structure", "text", "accent", "semantic", "motion", "radius"];
+var theme = (id, labelZh, descriptionZh, material, isDark, colors) => ({ id, labelZh, descriptionZh, material, isDark, representativeColor: colors.accent, colors, tokenGroups: TOKEN_GROUPS });
+var DESIGN_THEME_ASSETS = [
+  theme("porcelain-blue", "\u74F7\u9752", "\u51B7\u767D\u3001\u9752\u74F7\u3001\u975B\u84DD", "\u6E05\u4EAE\u7684\u74F7\u9762", false, { app: "#edf3f6", panel: "#dfe9ee", card: "#fbfcfd", text: "#182a33", muted: "#586a73", accent: "#216f8b", accentFg: "#216f8b", accentHover: "#17586f", border: "#c7d8df", success: "#2b806f", warning: "#9a6b2e", danger: "#b34e58" }),
+  theme("yao-stone", "\u66DC\u77F3", "\u6DF1\u58A8\u3001\u7070\u84DD\u3001\u4F4E\u9971\u548C\u91D1", "\u5B89\u9759\u7684\u54D1\u5149\u77F3\u9762", true, { app: "#111318", panel: "#1a1d24", card: "#222631", text: "#f1eee8", muted: "#9b9da5", accent: "#c6a878", accentFg: "#c6a878", accentHover: "#dfc18a", border: "#343946", success: "#67b58a", warning: "#d39a57", danger: "#e27d76" }),
+  theme("song-smoke", "\u677E\u70DF", "\u7070\u7EFF\u3001\u9752\u7070\u3001\u81EA\u7136\u611F", "\u6709\u547C\u5438\u7684\u7EA4\u7EF4\u7EB8\u9762", false, { app: "#f2f5f1", panel: "#e5ece6", card: "#fafcf9", text: "#24332d", muted: "#5c6c63", accent: "#317b66", accentFg: "#2b745e", accentHover: "#256653", border: "#cbd9cf", success: "#2e8061", warning: "#a87539", danger: "#b94e48" }),
+  theme("deep-plum", "\u7EDB\u7D2B", "\u6DF1\u8393\u3001\u70DF\u7D2B\u3001\u73AB\u7470\u94DC", "\u67D4\u8F6F\u7684\u591C\u8272\u7ED2\u9762", true, { app: "#201922", panel: "#2b2130", card: "#382839", text: "#f4edf4", muted: "#bca8bc", accent: "#c26b8e", accentFg: "#d67c9e", accentHover: "#dc7fa4", border: "#50384f", success: "#79b89d", warning: "#d3a163", danger: "#e4888d" })
+];
+var FONT_SCALE_ASSETS = [
+  { id: "sm", labelZh: "\u504F\u5C0F", descriptionZh: "14px \u57FA\u51C6" },
+  { id: "md", labelZh: "\u6807\u51C6", descriptionZh: "15px \u57FA\u51C6" },
+  { id: "lg", labelZh: "\u504F\u5927", descriptionZh: "16px \u57FA\u51C6" }
+];
+var DESIGN_THEME_REGISTRY = Object.fromEntries(
+  DESIGN_THEME_ASSETS.map((asset) => [asset.id, asset])
+);
+var FONT_SCALE_REGISTRY = Object.fromEntries(
+  FONT_SCALE_ASSETS.map((asset) => [asset.id, asset])
+);
+function isLightTheme(themeId) {
+  return DESIGN_THEME_REGISTRY[themeId]?.isDark === false;
+}
+function normalizeThemeId(themeId) {
+  return DESIGN_THEME_REGISTRY[themeId] ? themeId : "porcelain-blue";
+}
+function ThemePicker({ value, onChange, compact, ariaLabel = "\u754C\u9762\u4E3B\u9898", className = "" }) {
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      role: "group",
+      "aria-label": ariaLabel,
+      "data-foundation": "theme-picker",
+      "data-compact": compact || void 0,
+      className,
+      children: /* @__PURE__ */ jsx("div", { children: DESIGN_THEME_ASSETS.map((theme2) => /* @__PURE__ */ jsxs(
+        "button",
+        {
+          type: "button",
+          "aria-pressed": value === theme2.id,
+          onClick: () => onChange(theme2.id),
+          children: [
+            /* @__PURE__ */ jsxs("span", { className: "flex items-center gap-2", children: [
+              /* @__PURE__ */ jsxs(
+                "span",
+                {
+                  "aria-hidden": "true",
+                  className: "flex h-5 w-5 shrink-0 overflow-hidden rounded-full border",
+                  style: { borderColor: "var(--border-color)" },
+                  children: [
+                    /* @__PURE__ */ jsx("span", { className: "w-1/2", style: { background: theme2.colors.app } }),
+                    /* @__PURE__ */ jsx("span", { className: "w-1/2", style: { background: theme2.colors.accent } })
+                  ]
+                }
+              ),
+              /* @__PURE__ */ jsx("span", { className: "whitespace-nowrap font-medium", children: theme2.labelZh }),
+              /* @__PURE__ */ jsx(
+                Check,
+                {
+                  "aria-hidden": "true",
+                  size: 14,
+                  className: "ml-auto shrink-0",
+                  style: { visibility: value === theme2.id ? "visible" : "hidden", color: "var(--accent-fg)" }
+                }
+              )
+            ] }),
+            !compact && /* @__PURE__ */ jsx(
+              "span",
+              {
+                className: "mt-1.5 block text-[length:var(--type-label)]",
+                style: { color: "var(--text-muted)" },
+                children: theme2.descriptionZh
+              }
+            )
+          ]
+        },
+        theme2.id
+      )) })
+    }
+  );
+}
 var SelectField = forwardRef(
   function SelectField2({
     className = "",
@@ -4160,35 +4242,6 @@ function WorkspaceToolMenu({ items, onSelect, testId }) {
     }
   );
 }
-
-// src/shared/design-asset-registry.ts
-var TOKEN_GROUPS = ["structure", "text", "accent", "semantic", "motion", "radius"];
-var theme = (id, labelZh, descriptionZh, material, isDark, colors) => ({ id, labelZh, descriptionZh, material, isDark, representativeColor: colors.accent, colors, tokenGroups: TOKEN_GROUPS });
-var DESIGN_THEME_ASSETS = [
-  theme("porcelain-blue", "\u74F7\u9752", "\u51B7\u767D\u3001\u9752\u74F7\u3001\u975B\u84DD", "\u6E05\u4EAE\u7684\u74F7\u9762", false, { app: "#edf3f6", panel: "#dfe9ee", card: "#fbfcfd", text: "#182a33", muted: "#586a73", accent: "#216f8b", accentFg: "#216f8b", accentHover: "#17586f", border: "#c7d8df", success: "#2b806f", warning: "#9a6b2e", danger: "#b34e58" }),
-  theme("yao-stone", "\u66DC\u77F3", "\u6DF1\u58A8\u3001\u7070\u84DD\u3001\u4F4E\u9971\u548C\u91D1", "\u5B89\u9759\u7684\u54D1\u5149\u77F3\u9762", true, { app: "#111318", panel: "#1a1d24", card: "#222631", text: "#f1eee8", muted: "#9b9da5", accent: "#c6a878", accentFg: "#c6a878", accentHover: "#dfc18a", border: "#343946", success: "#67b58a", warning: "#d39a57", danger: "#e27d76" }),
-  theme("song-smoke", "\u677E\u70DF", "\u7070\u7EFF\u3001\u9752\u7070\u3001\u81EA\u7136\u611F", "\u6709\u547C\u5438\u7684\u7EA4\u7EF4\u7EB8\u9762", false, { app: "#f2f5f1", panel: "#e5ece6", card: "#fafcf9", text: "#24332d", muted: "#5c6c63", accent: "#317b66", accentFg: "#2b745e", accentHover: "#256653", border: "#cbd9cf", success: "#2e8061", warning: "#a87539", danger: "#b94e48" }),
-  theme("deep-plum", "\u7EDB\u7D2B", "\u6DF1\u8393\u3001\u70DF\u7D2B\u3001\u73AB\u7470\u94DC", "\u67D4\u8F6F\u7684\u591C\u8272\u7ED2\u9762", true, { app: "#201922", panel: "#2b2130", card: "#382839", text: "#f4edf4", muted: "#bca8bc", accent: "#c26b8e", accentFg: "#d67c9e", accentHover: "#dc7fa4", border: "#50384f", success: "#79b89d", warning: "#d3a163", danger: "#e4888d" })
-];
-var FONT_SCALE_ASSETS = [
-  { id: "sm", labelZh: "\u504F\u5C0F", descriptionZh: "14px \u57FA\u51C6" },
-  { id: "md", labelZh: "\u6807\u51C6", descriptionZh: "15px \u57FA\u51C6" },
-  { id: "lg", labelZh: "\u504F\u5927", descriptionZh: "16px \u57FA\u51C6" }
-];
-var DESIGN_THEME_REGISTRY = Object.fromEntries(
-  DESIGN_THEME_ASSETS.map((asset) => [asset.id, asset])
-);
-var FONT_SCALE_REGISTRY = Object.fromEntries(
-  FONT_SCALE_ASSETS.map((asset) => [asset.id, asset])
-);
-function isLightTheme(themeId) {
-  return DESIGN_THEME_REGISTRY[themeId]?.isDark === false;
-}
-function normalizeThemeId(themeId) {
-  return DESIGN_THEME_REGISTRY[themeId] ? themeId : "porcelain-blue";
-}
-
-// src/components/useSurfaceTheme.ts
 function useSurfaceTheme(ref) {
   const [theme2, setTheme] = useState(null);
   useLayoutEffect(() => {
@@ -4423,6 +4476,7 @@ var assets = [
   { key: "time-select", exportName: "TimeSelect", labelZh: "\u6574\u70B9\u65F6\u95F4", labelEn: "TimeSelect", group: "selection", descriptionZh: "\u6309\u6574\u70B9/\u65F6\u95F4\u69FD\u9009\u62E9\u7684\u8F7B\u91CF\u65F6\u95F4\u9009\u62E9\u5668\u3002" },
   { key: "tab-strip", exportName: "TabStrip", labelZh: "\u6807\u7B7E\u5207\u6362", labelEn: "TabStrip", group: "selection", descriptionZh: "\u652F\u6301\u4E0B\u5212\u7EBF\u4E0E surface \u4E24\u79CD\u89C6\u89C9\u5F62\u6001\u7684\u6807\u7B7E\u5207\u6362\u6761\u3002" },
   { key: "segmented-control", exportName: "SegmentedControl", labelZh: "\u5206\u6BB5\u9009\u62E9", labelEn: "SegmentedControl", group: "selection", descriptionZh: "\u80F6\u56CA\u5F0F\u5206\u6BB5\u9009\u62E9\u5668\uFF0C\u517C\u987E\u684C\u9762\u7D27\u51D1\u6001\u4E0E\u79FB\u52A8\u7AEF\u89E6\u63A7\u70ED\u533A\u3002" },
+  { key: "theme-picker", exportName: "ThemePicker", labelZh: "\u4E3B\u9898\u9009\u62E9", labelEn: "ThemePicker", group: "selection", descriptionZh: "\u6309\u5BB9\u5668\u5BBD\u5EA6\u6362\u5217\u7684\u4E3B\u9898\u5361\uFF0C\u652F\u6301\u7D27\u51D1\u6A21\u5F0F\u548C\u9009\u4E2D\u6807\u8BB0\u3002" },
   // 浮层与确认
   { key: "modal-shell", exportName: "ModalShell", labelZh: "\u5BF9\u8BDD\u6846", labelEn: "ModalShell", group: "overlay", descriptionZh: "Portal \u6A21\u6001\u5BB9\u5668\uFF08\u542B ConfirmDialog\uFF09\uFF0C\u652F\u6301 Esc\u3001\u906E\u7F69\u5173\u95ED\u63A7\u5236\u4E0E\u79FB\u52A8\u7AEF\u5B89\u5168\u533A\u3002" },
   { key: "drawer", exportName: "Drawer", labelZh: "\u62BD\u5C49\u4E0E\u5E95\u90E8\u5F39\u5C42", labelEn: "Drawer", group: "overlay", descriptionZh: "\u652F\u6301\u53F3\u4FA7/\u5DE6\u4FA7\u62BD\u5C49\u4E0E\u79FB\u52A8\u7AEF\u5E95\u90E8 BottomSheet\uFF0C\u81EA\u52A8\u907F\u8BA9\u5B89\u5168\u533A\u3002" },
@@ -4471,6 +4525,7 @@ var assets = [
   { key: "fab", exportName: "FloatingActionButton", labelZh: "\u60AC\u6D6E\u4E3B\u6309\u94AE", labelEn: "FloatingActionButton", group: "mobile", descriptionZh: "52px \u62C7\u6307\u70ED\u533A\u60AC\u6D6E\u64CD\u4F5C\u6309\u94AE\uFF0C\u652F\u6301\u7EAF\u56FE\u6807\u4E0E\u6269\u5C55\u80F6\u56CA\u5F62\u6001\u5E76\u81EA\u52A8\u907F\u8BA9\u5E95\u680F\u3002" }
 ];
 var unitCoverage = /* @__PURE__ */ new Set([
+  "ThemePicker",
   "ActionButton",
   "Switch",
   "SelectField",
@@ -4523,6 +4578,7 @@ var fixtureCoverage = /* @__PURE__ */ new Set([
 ]);
 var settingsReview = "SceneSpeak 64ee6e7 \u8BBE\u7F6E\u9875";
 var reviews = {
+  ThemePicker: { browser: "\u6309\u5BB9\u5668\u5BBD\u5EA6\u6362\u5217\u3001\u6807\u9898\u9876\u5BF9\u9F50\u4E0E\u56DE\u8F66\u9009\u4E2D" },
   ResizeHandle: { browser: "\u5DE6\u53F3\u952E\u8C03\u6574\u3001Shift \u5FAE\u8C03\u4E0E\u6700\u5C0F\u5BBD\u5EA6" },
   ToastProvider: { browser: "\u952E\u76D8\u6FC0\u6D3B\u901A\u77E5\u64CD\u4F5C\u5E76\u6253\u5F00\u5BF9\u5E94\u4E66\u76EE" },
   DataTable: { browser: "\u56DE\u8F66\u89E6\u53D1\u884C\u64CD\u4F5C\uFF0C\u884C\u5185\u7F16\u8F91\u4FDD\u7559\u5F53\u524D\u9009\u62E9" },
@@ -4567,7 +4623,7 @@ var FOUNDATION_STORIES = [
   { key: "fields", group: "input-form", title: "\u8868\u5355\u5B57\u6BB5\u4E0E\u8F93\u5165\u6846", exports: ["FormField", "TextField"] },
   { key: "choices", group: "input-form", title: "\u590D\u9009\u6846\u3001\u5F00\u5173\u3001\u5355\u9009\u7EC4\u4E0E\u6ED1\u5757", exports: ["CheckboxField", "Switch", "RadioGroup", "Slider"] },
   { key: "selectors", group: "selection", title: "\u4E0B\u62C9\u3001\u53EF\u641C\u7D22\u9009\u62E9\u3001\u65E5\u671F\u4E0E\u6574\u70B9\u65F6\u95F4", exports: ["SelectField", "Combobox", "DateField", "TimeSelect"] },
-  { key: "tabs", group: "selection", title: "\u6807\u7B7E\u5207\u6362\u4E0E\u5206\u6BB5\u9009\u62E9", exports: ["TabStrip", "SegmentedControl"] },
+  { key: "tabs", group: "selection", title: "\u6807\u7B7E\u5207\u6362\u4E0E\u5206\u6BB5\u9009\u62E9", exports: ["TabStrip", "SegmentedControl", "ThemePicker"] },
   { key: "dialogs", group: "overlay", title: "\u6A21\u6001\u6846\u3001\u62BD\u5C49\u4E0E\u547D\u4EE4\u9762\u677F", exports: ["ModalShell", "ConfirmDialog", "Drawer", "CommandPalette", "Tooltip", "PopoverSurface"] },
   { key: "menus", group: "overlay", title: "\u4E0B\u62C9\u83DC\u5355\u4E0E\u53F3\u952E\u83DC\u5355", exports: ["DropdownMenu", "ContextMenu"] },
   { key: "confirmation", group: "overlay", title: "\u6298\u53E0\u62AB\u9732\u4E0E\u5E94\u7528\u5185\u786E\u8BA4", exports: ["Disclosure", "ConfirmPanel"] },
@@ -4584,6 +4640,6 @@ var FOUNDATION_STORIES = [
   { key: "mobile", group: "mobile", title: "\u79FB\u52A8\u7AEF\u8BBE\u8BA1\u89C4\u8303", exports: ["MobileTopBar", "BottomTabBar", "ListGroup", "ListCell", "ActionSheet", "FloatingActionButton"] }
 ];
 
-export { ActionButton, ActionSheet, Avatar, Badge, BottomTabBar, Button, CONTENT_LAYOUT, CheckboxField, Combobox, CommandPalette, ConfirmDialog, ConfirmPanel, ContextMenu, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, DateField, DetailHeader, Disclosure, Divider, Drawer, DropdownMenu, EmptyState, ErrorBoundary, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FOUNDATION_STORIES, FloatingActionButton, FloatingMenuItem, FormField, IconButton, ImagePreviewImage, ImageViewer, InlineNotice, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, ListCell, ListGroup, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, MediaGalleryCard, MediaSceneBanner, MetricStrip, MobileTopBar, ModalShell, PageHeader, PopoverSurface, Progress, RadioGroup, ResizeHandle, RootErrorBoundary, SPACING, ScrollArea, SegmentedControl, SelectField, Skeleton, Slider, Spinner, SurfaceCard, Switch, SwitchTrack, TabStrip, Tag, TextField, TimeSelect, ToastBubble, ToastPreview, ToastProvider, Tooltip, WorkspaceSubtoolbar, WorkspaceToolMenu, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, getThemeTransitionOrigin, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, transitionMrcapTheme, useSurfaceTheme, useToast };
+export { ActionButton, ActionSheet, Avatar, Badge, BottomTabBar, Button, CONTENT_LAYOUT, CheckboxField, Combobox, CommandPalette, ConfirmDialog, ConfirmPanel, ContextMenu, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, DateField, DetailHeader, Disclosure, Divider, Drawer, DropdownMenu, EmptyState, ErrorBoundary, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FOUNDATION_STORIES, FloatingActionButton, FloatingMenuItem, FormField, IconButton, ImagePreviewImage, ImageViewer, InlineNotice, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, ListCell, ListGroup, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, MediaGalleryCard, MediaSceneBanner, MetricStrip, MobileTopBar, ModalShell, PageHeader, PopoverSurface, Progress, RadioGroup, ResizeHandle, RootErrorBoundary, SPACING, ScrollArea, SegmentedControl, SelectField, Skeleton, Slider, Spinner, SurfaceCard, Switch, SwitchTrack, TabStrip, Tag, TextField, ThemePicker, TimeSelect, ToastBubble, ToastPreview, ToastProvider, Tooltip, WorkspaceSubtoolbar, WorkspaceToolMenu, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, getThemeTransitionOrigin, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, transitionMrcapTheme, useSurfaceTheme, useToast };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

@@ -67,6 +67,7 @@ const assets = [
   { key: 'time-select', exportName: 'TimeSelect', labelZh: '整点时间', labelEn: 'TimeSelect', group: 'selection', descriptionZh: '按整点/时间槽选择的轻量时间选择器。' },
   { key: 'tab-strip', exportName: 'TabStrip', labelZh: '标签切换', labelEn: 'TabStrip', group: 'selection', descriptionZh: '支持下划线与 surface 两种视觉形态的标签切换条。' },
   { key: 'segmented-control', exportName: 'SegmentedControl', labelZh: '分段选择', labelEn: 'SegmentedControl', group: 'selection', descriptionZh: '胶囊式分段选择器，兼顾桌面紧凑态与移动端触控热区。' },
+  { key: 'theme-picker', exportName: 'ThemePicker', labelZh: '主题选择', labelEn: 'ThemePicker', group: 'selection', descriptionZh: '按容器宽度换列的主题卡，支持紧凑模式和选中标记。' },
 
   // 浮层与确认
   { key: 'modal-shell', exportName: 'ModalShell', labelZh: '对话框', labelEn: 'ModalShell', group: 'overlay', descriptionZh: 'Portal 模态容器（含 ConfirmDialog），支持 Esc、遮罩关闭控制与移动端安全区。' },
@@ -135,6 +136,7 @@ type AssetName = typeof assets[number]['exportName']
 
 // 仅登记有可追溯证据的检查。单项测试通过不自动晋级，稳定版还需要消费项目记录。
 const unitCoverage: ReadonlySet<AssetName> = new Set([
+  'ThemePicker',
   'ActionButton', 'Switch', 'SelectField', 'FormField', 'ToastProvider', 'ModalShell', 'Spinner', 'Skeleton',
   'Progress', 'Tag', 'Divider', 'ScrollArea', 'PageHeader', 'ErrorBoundary', 'TextField',
   'CheckboxField', 'Badge', 'DropdownMenu', 'Combobox', 'RadioGroup', 'Drawer', 'ActionSheet',
@@ -149,6 +151,7 @@ const fixtureCoverage: ReadonlySet<AssetName> = new Set([
 // 对应 docs/quality.md 中的独立产品源码与安装包快照。逐项人工晋级，不从使用次数推断稳定性。
 const settingsReview = 'SceneSpeak 64ee6e7 设置页'
 const reviews: Partial<Record<AssetName, Partial<Omit<ComponentReview, 'unit'>>>> = {
+  ThemePicker: { browser: '按容器宽度换列、标题顶对齐与回车选中' },
   ResizeHandle: { browser: '左右键调整、Shift 微调与最小宽度' },
   ToastProvider: { browser: '键盘激活通知操作并打开对应书目' },
   DataTable: { browser: '回车触发行操作，行内编辑保留当前选择' },

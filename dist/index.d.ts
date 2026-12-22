@@ -874,6 +874,65 @@ declare function SegmentedControl({ items, value, onChange, ariaLabel, className
     className?: string;
 }): react.JSX.Element;
 
+/**
+ * 正式界面的设计资产注册表。
+ *
+ * 背景：主题、字体比例和 token 分组同时被 Settings、Playground 与 Markdown 渲染器消费，
+ *       分散维护会让开发者看到的主题清单与真实产品行为发生漂移。
+ * 设计意图：只登记生产设计事实，不把 Playground 故事格或用户当前设置复制成第二套资产源；
+ *       各消费方按稳定 theme id 派生自己的展示结构。
+ * 关键约束：主题 id 是持久化与 DOM data-theme 的稳定接口；新增主题必须先在这里登记，
+ *       不在组件内重新维护主题集合。
+ */
+type ThemeId = 'porcelain-blue' | 'yao-stone' | 'song-smoke' | 'deep-plum';
+type FontScaleId = 'sm' | 'md' | 'lg';
+type DesignTokenGroup = 'structure' | 'text' | 'accent' | 'semantic' | 'motion' | 'radius';
+interface DesignThemeAsset {
+    id: ThemeId;
+    labelZh: string;
+    descriptionZh: string;
+    representativeColor: string;
+    isDark: boolean;
+    tokenGroups: readonly DesignTokenGroup[];
+    material: string;
+    colors: {
+        app: string;
+        panel: string;
+        card: string;
+        text: string;
+        muted: string;
+        accent: string;
+        accentFg: string;
+        accentHover: string;
+        border: string;
+        success: string;
+        warning: string;
+        danger: string;
+    };
+}
+interface FontScaleAsset {
+    id: FontScaleId;
+    labelZh: string;
+    descriptionZh: string;
+}
+declare const DESIGN_THEME_ASSETS: readonly DesignThemeAsset[];
+declare const FONT_SCALE_ASSETS: readonly FontScaleAsset[];
+declare const DESIGN_THEME_REGISTRY: Readonly<Record<ThemeId, DesignThemeAsset>>;
+declare const FONT_SCALE_REGISTRY: Readonly<Record<FontScaleId, FontScaleAsset>>;
+declare function isLightTheme(themeId: string): boolean;
+/** 将持久化值校验为当前四主题；未知值回退到瓷青浅色主题，与启动底色保持一致且确保根节点有语义 token。 */
+declare function normalizeThemeId(themeId: string | null | undefined): ThemeId;
+
+interface ThemePickerProps {
+    value: ThemeId;
+    onChange: (theme: ThemeId) => void;
+    compact?: boolean;
+    ariaLabel?: string;
+    className?: string;
+}
+/** 选中态由宿主管理，预览、取消和持久化沿用各应用原有流程。 */
+declare function ThemePicker({ value, onChange, compact, ariaLabel, className }: ThemePickerProps): react.JSX.Element;
+
 declare const SelectField: react.ForwardRefExoticComponent<SelectHTMLAttributes<HTMLSelectElement> & react.RefAttributes<HTMLSelectElement>>;
 
 type SkeletonVariant = 'text' | 'block' | 'circle';
@@ -1186,55 +1245,6 @@ interface SurfaceTheme {
 declare function useSurfaceTheme(ref: RefObject<HTMLElement | null>): SurfaceTheme | null;
 
 /**
- * 正式界面的设计资产注册表。
- *
- * 背景：主题、字体比例和 token 分组同时被 Settings、Playground 与 Markdown 渲染器消费，
- *       分散维护会让开发者看到的主题清单与真实产品行为发生漂移。
- * 设计意图：只登记生产设计事实，不把 Playground 故事格或用户当前设置复制成第二套资产源；
- *       各消费方按稳定 theme id 派生自己的展示结构。
- * 关键约束：主题 id 是持久化与 DOM data-theme 的稳定接口；新增主题必须先在这里登记，
- *       不在组件内重新维护主题集合。
- */
-type ThemeId = 'porcelain-blue' | 'yao-stone' | 'song-smoke' | 'deep-plum';
-type FontScaleId = 'sm' | 'md' | 'lg';
-type DesignTokenGroup = 'structure' | 'text' | 'accent' | 'semantic' | 'motion' | 'radius';
-interface DesignThemeAsset {
-    id: ThemeId;
-    labelZh: string;
-    descriptionZh: string;
-    representativeColor: string;
-    isDark: boolean;
-    tokenGroups: readonly DesignTokenGroup[];
-    material: string;
-    colors: {
-        app: string;
-        panel: string;
-        card: string;
-        text: string;
-        muted: string;
-        accent: string;
-        accentFg: string;
-        accentHover: string;
-        border: string;
-        success: string;
-        warning: string;
-        danger: string;
-    };
-}
-interface FontScaleAsset {
-    id: FontScaleId;
-    labelZh: string;
-    descriptionZh: string;
-}
-declare const DESIGN_THEME_ASSETS: readonly DesignThemeAsset[];
-declare const FONT_SCALE_ASSETS: readonly FontScaleAsset[];
-declare const DESIGN_THEME_REGISTRY: Readonly<Record<ThemeId, DesignThemeAsset>>;
-declare const FONT_SCALE_REGISTRY: Readonly<Record<FontScaleId, FontScaleAsset>>;
-declare function isLightTheme(themeId: string): boolean;
-/** 将持久化值校验为当前四主题；未知值回退到瓷青浅色主题，与启动底色保持一致且确保根节点有语义 token。 */
-declare function normalizeThemeId(themeId: string | null | undefined): ThemeId;
-
-/**
  * 背景：列表和详情分别声明 padding / mx-auto 导致返回与正文错位。
  * 设计意图：共享数值和样式工厂，展厅读同一来源而非复制尺寸。
  * 关键约束：仅调用方显式使用时生效，不改变现有正式页面默认布局。
@@ -1519,7 +1529,7 @@ declare const FOUNDATION_STORIES: readonly [{
     readonly key: "tabs";
     readonly group: "selection";
     readonly title: "标签切换与分段选择";
-    readonly exports: readonly ["TabStrip", "SegmentedControl"];
+    readonly exports: readonly ["TabStrip", "SegmentedControl", "ThemePicker"];
 }, {
     readonly key: "dialogs";
     readonly group: "overlay";
@@ -1593,4 +1603,4 @@ declare const FOUNDATION_STORIES: readonly [{
 }];
 type FoundationStory = typeof FOUNDATION_STORIES[number];
 
-export { ActionButton, type ActionButtonProps, type ActionButtonSize, type ActionButtonTone, type ActionButtonVariant, ActionSheet, type ActionSheetAction, type ActionSheetProps, type AnchorRectLike, Avatar, type AvatarProps, type AvatarSize, type AvatarStatus, Badge, type BadgeProps, type BadgeTone, BottomTabBar, type BottomTabBarProps, type BottomTabItem, Button, type ButtonProps, type ButtonTone, CONTENT_LAYOUT, type CalendarCell, CheckboxField, type CheckboxFieldProps, Combobox, type ComboboxOption, type ComboboxProps, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, type ComponentMaturity, type ComponentReview, ConfirmDialog, type ConfirmDialogProps, type ConfirmDialogTone, ConfirmPanel, ContextMenu, type ContextMenuProps, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, type DataTableColumn, type DataTableProps, DateField, type DateFieldProps, type DesignThemeAsset, type DesignTokenGroup, DetailHeader, type DetailHeaderProps, Disclosure, type DisclosureProps, Divider, type DividerProps, Drawer, type DrawerDetent, type DrawerProps, type DrawerSide, DropdownMenu, type DropdownMenuItem, type DropdownMenuProps, EmptyState, ErrorBoundary, type ErrorBoundaryProps, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FOUNDATION_STORIES, FloatingActionButton, type FloatingActionButtonProps, FloatingMenuItem, type FontScaleAsset, type FontScaleId, FormField, type FormFieldProps, type FoundationComponentRecord, type FoundationGroupDefinition, type FoundationGroupId, type FoundationStory, IconButton, ImagePreviewImage, ImageViewer, type ImageViewerItem, InlineNotice, type InlineNoticeTone, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, type LayoutDensityId, type LayoutProfileId, ListCell, type ListCellProps, ListGroup, type ListGroupProps, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, type MediaFramePreset, MediaGalleryCard, type MediaGalleryCardProps, MediaSceneBanner, type MediaSceneBannerProps, MetricStrip, type MetricStripItem, type MetricStripProps, type MetricStripTone, type MetricStripVariant, MobileTopBar, type MobileTopBarProps, ModalShell, PageHeader, type PageHeaderProps, type ParsedIsoDate, type PopoverPlacement, PopoverSurface, Progress, type ProgressProps, type ProgressTone, RadioGroup, type RadioGroupOption, type RadioGroupProps, ResizeHandle, type ResizeHandleProps, RootErrorBoundary, SPACING, ScrollArea, type ScrollAreaProps, SegmentedControl, type SegmentedControlItem, SelectField, Skeleton, type SkeletonProps, type SkeletonVariant, Slider, type SliderProps, Spinner, type SpinnerProps, type SpinnerSize, SurfaceCard, type SurfaceCardPadding, type SurfaceCardProps, type SurfaceTheme, Switch, SwitchTrack, TabStrip, type TabStripItem, Tag, type TagProps, type TagTone, TextField, type TextFieldAppearance, type TextFieldProps, type ThemeId, type ThemeTransitionOrigin, TimeSelect, type TimeSelectProps, ToastBubble, type ToastItem, type ToastOptions, ToastPreview, type ToastPreviewItem, ToastProvider, type ToastType, Tooltip, type TransitionMrcapThemeOptions, type ViewportPreferredSide, type ViewportSafePositionOptions, WorkspaceSubtoolbar, type WorkspaceSubtoolbarAnnotateAction, type WorkspaceSubtoolbarCopyAction, type WorkspaceSubtoolbarProps, type WorkspaceSubtoolbarSaveAction, WorkspaceToolMenu, type WorkspaceToolMenuItem, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, getThemeTransitionOrigin, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, transitionMrcapTheme, useSurfaceTheme, useToast };
+export { ActionButton, type ActionButtonProps, type ActionButtonSize, type ActionButtonTone, type ActionButtonVariant, ActionSheet, type ActionSheetAction, type ActionSheetProps, type AnchorRectLike, Avatar, type AvatarProps, type AvatarSize, type AvatarStatus, Badge, type BadgeProps, type BadgeTone, BottomTabBar, type BottomTabBarProps, type BottomTabItem, Button, type ButtonProps, type ButtonTone, CONTENT_LAYOUT, type CalendarCell, CheckboxField, type CheckboxFieldProps, Combobox, type ComboboxOption, type ComboboxProps, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, type ComponentMaturity, type ComponentReview, ConfirmDialog, type ConfirmDialogProps, type ConfirmDialogTone, ConfirmPanel, ContextMenu, type ContextMenuProps, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, type DataTableColumn, type DataTableProps, DateField, type DateFieldProps, type DesignThemeAsset, type DesignTokenGroup, DetailHeader, type DetailHeaderProps, Disclosure, type DisclosureProps, Divider, type DividerProps, Drawer, type DrawerDetent, type DrawerProps, type DrawerSide, DropdownMenu, type DropdownMenuItem, type DropdownMenuProps, EmptyState, ErrorBoundary, type ErrorBoundaryProps, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FOUNDATION_STORIES, FloatingActionButton, type FloatingActionButtonProps, FloatingMenuItem, type FontScaleAsset, type FontScaleId, FormField, type FormFieldProps, type FoundationComponentRecord, type FoundationGroupDefinition, type FoundationGroupId, type FoundationStory, IconButton, ImagePreviewImage, ImageViewer, type ImageViewerItem, InlineNotice, type InlineNoticeTone, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, type LayoutDensityId, type LayoutProfileId, ListCell, type ListCellProps, ListGroup, type ListGroupProps, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, type MediaFramePreset, MediaGalleryCard, type MediaGalleryCardProps, MediaSceneBanner, type MediaSceneBannerProps, MetricStrip, type MetricStripItem, type MetricStripProps, type MetricStripTone, type MetricStripVariant, MobileTopBar, type MobileTopBarProps, ModalShell, PageHeader, type PageHeaderProps, type ParsedIsoDate, type PopoverPlacement, PopoverSurface, Progress, type ProgressProps, type ProgressTone, RadioGroup, type RadioGroupOption, type RadioGroupProps, ResizeHandle, type ResizeHandleProps, RootErrorBoundary, SPACING, ScrollArea, type ScrollAreaProps, SegmentedControl, type SegmentedControlItem, SelectField, Skeleton, type SkeletonProps, type SkeletonVariant, Slider, type SliderProps, Spinner, type SpinnerProps, type SpinnerSize, SurfaceCard, type SurfaceCardPadding, type SurfaceCardProps, type SurfaceTheme, Switch, SwitchTrack, TabStrip, type TabStripItem, Tag, type TagProps, type TagTone, TextField, type TextFieldAppearance, type TextFieldProps, type ThemeId, ThemePicker, type ThemePickerProps, type ThemeTransitionOrigin, TimeSelect, type TimeSelectProps, ToastBubble, type ToastItem, type ToastOptions, ToastPreview, type ToastPreviewItem, ToastProvider, type ToastType, Tooltip, type TransitionMrcapThemeOptions, type ViewportPreferredSide, type ViewportSafePositionOptions, WorkspaceSubtoolbar, type WorkspaceSubtoolbarAnnotateAction, type WorkspaceSubtoolbarCopyAction, type WorkspaceSubtoolbarProps, type WorkspaceSubtoolbarSaveAction, WorkspaceToolMenu, type WorkspaceToolMenuItem, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, getThemeTransitionOrigin, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, transitionMrcapTheme, useSurfaceTheme, useToast };

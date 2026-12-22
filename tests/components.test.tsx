@@ -4,6 +4,7 @@ import {
   initMrcapRuntime,
   applyMrcapTheme,
   ActionButton,
+  ThemePicker,
   ActionSheet,
   Avatar,
   Badge,
@@ -39,6 +40,19 @@ import {
 } from '../src/index'
 
 afterEach(cleanup)
+
+it('主题选择由宿主控制，切换只发出一次请求，不提交父表单', () => {
+  const change = vi.fn()
+  const submit = vi.fn()
+  const { rerender } = render(<form onSubmit={submit}><ThemePicker compact value="porcelain-blue" onChange={change} /></form>)
+  const dark = screen.getByRole('button', { name: '曜石' })
+  fireEvent.click(dark)
+  expect(change).toHaveBeenCalledExactlyOnceWith('yao-stone')
+  expect(submit).not.toHaveBeenCalled()
+  expect(dark.getAttribute('aria-pressed')).toBe('false')
+  rerender(<ThemePicker value="yao-stone" onChange={change} />)
+  expect(screen.getByRole('button', { pressed: true }).textContent).toContain('曜石')
+})
 
 it('叠加弹层只在最后一个全局弹窗关闭后恢复宿主滚动', () => {
   const original = document.body.style.overflow

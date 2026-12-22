@@ -35,6 +35,24 @@ test('显示设置里紧凑操作、输入和触区各自保持尺寸', async ({
   }
 })
 
+test('主题选择器按容器换列，说明折行时标题仍对齐', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('navigation', { name: '一级视图' }).getByRole('button', { name: '基础组件' }).click()
+  await page.getByRole('tab', { name: '选择与切换' }).click()
+  const picker = page.getByRole('group', { name: '界面主题' })
+  const choices = picker.getByRole('button')
+  await expect(choices).toHaveCount(4)
+  await picker.evaluate(el => { el.style.width = '18rem' })
+  const tops = await choices.evaluateAll(items => items.map(el => el.firstElementChild!.getBoundingClientRect().top))
+  expect(tops[0]).toBe(tops[1])
+  expect(tops[2]).toBeGreaterThan(tops[0])
+  await picker.evaluate(el => { el.style.width = '13rem' })
+  const rows = await choices.evaluateAll(items => items.map(el => el.getBoundingClientRect().top))
+  expect(new Set(rows).size).toBe(4)
+  await picker.getByRole('button', { name: /曜石/ }).press('Enter')
+  await expect(picker.getByRole('button', { pressed: true })).toContainText('曜石')
+})
+
 test('展厅导航、样张与偏好设置', async ({ page }, { project }) => {
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: '一级视图' })

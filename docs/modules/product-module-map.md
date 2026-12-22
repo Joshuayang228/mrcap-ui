@@ -4,17 +4,17 @@
 
 ## 六维覆盖
 
-[注册表](../../src/registry/ui-component-registry.ts)的 54 项资产均有[展厅故事](../../src/registry/foundation-story-registry.ts)，其中 5 项稳定、49 项预览。每项只计入一个主要任务。按钮归表单，浮层归反馈，主题 Hook 归布局。这里统计注册资产，未单独登记的辅助导出、布局函数和 Token 不计入分母。
+[注册表](../../src/registry/ui-component-registry.ts)的 55 项资产均有[展厅故事](../../src/registry/foundation-story-registry.ts)，其中 5 项稳定、50 项预览。每项只计入一个主要任务。按钮归表单，浮层归反馈，主题 Hook 归布局。这里统计注册资产，未单独登记的辅助导出、布局函数和 Token 不计入分母。
 
 | 维度 | 资产 | 单测 | 浏览器 | 安装样张 | 真实产品 | 四项均未登记 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 导航 | 6 | 2 | 3 | 2 | 0 | 2 |
 | 布局 | 9 | 4 | 1 | 1 | 0 | 5 |
 | 数据展示 | 8 | 3 | 4 | 1 | 0 | 2 |
-| 表单 | 13 | 8 | 6 | 5 | 4 | 4 |
+| 表单 | 14 | 9 | 7 | 5 | 4 | 4 |
 | 反馈 | 13 | 7 | 4 | 6 | 1 | 2 |
 | 移动端 | 5 | 5 | 5 | 3 | 0 | 0 |
-| 合计 | 54 | 29 | 23 | 18 | 5 | 15 |
+| 合计 | 55 | 30 | 24 | 18 | 5 | 15 |
 
 证据列可重叠，表示注册表中已登记的项目数。未登记不能推断为未实现或完全没有测试。例如 Slider 在组合测试中挂载，但未断言数值变化。浏览器测过高度也不能证明键盘交互通过。真实产品列只认逐项记录，OpenMigo 自有实现、英语学习项目整包接入和本地安装样张均不能代替。按[成熟度规则](../architecture.md)人工晋级，首批证据见[SceneSpeak 设置页验收](../quality.md#scenespeak-设置页验收)。
 
@@ -57,6 +57,6 @@
 - 导航 TabStrip SegmentedControl WorkspaceToolMenu CommandPalette DropdownMenu ContextMenu
 - 布局 PageHeader DetailHeader ScrollArea Divider ResizeHandle WorkspaceSubtoolbar useSurfaceTheme SurfaceCard Disclosure
 - 数据展示 Badge Tag Avatar DataTable MediaGalleryCard MetricStrip ImageViewer ImagePreviewImage
-- 表单 ActionButton Button IconButton TextField FormField CheckboxField Switch RadioGroup Slider SelectField Combobox DateField TimeSelect
+- 表单 ThemePicker ActionButton Button IconButton TextField FormField CheckboxField Switch RadioGroup Slider SelectField Combobox DateField TimeSelect
 - 反馈 EmptyState ErrorState InlineNotice ToastProvider ErrorBoundary Spinner Skeleton Progress ModalShell Drawer ConfirmPanel PopoverSurface Tooltip
 - 移动端 MobileTopBar BottomTabBar ActionSheet ListCell FloatingActionButton

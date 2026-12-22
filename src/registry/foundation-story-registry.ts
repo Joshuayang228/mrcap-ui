@@ -7,7 +7,7 @@ export const FOUNDATION_STORIES = [
   { key: 'fields', group: 'input-form', title: '表单字段与输入框', exports: ['FormField', 'TextField'] },
   { key: 'choices', group: 'input-form', title: '复选框、开关、单选组与滑块', exports: ['CheckboxField', 'Switch', 'RadioGroup', 'Slider'] },
   { key: 'selectors', group: 'selection', title: '下拉、可搜索选择、日期与整点时间', exports: ['SelectField', 'Combobox', 'DateField', 'TimeSelect'] },
-  { key: 'tabs', group: 'selection', title: '标签切换与分段选择', exports: ['TabStrip', 'SegmentedControl'] },
+  { key: 'tabs', group: 'selection', title: '标签切换与分段选择', exports: ['TabStrip', 'SegmentedControl', 'ThemePicker'] },
   { key: 'dialogs', group: 'overlay', title: '模态框、抽屉与命令面板', exports: ['ModalShell', 'ConfirmDialog', 'Drawer', 'CommandPalette', 'Tooltip', 'PopoverSurface'] },
   { key: 'menus', group: 'overlay', title: '下拉菜单与右键菜单', exports: ['DropdownMenu', 'ContextMenu'] },
   { key: 'confirmation', group: 'overlay', title: '折叠披露与应用内确认', exports: ['Disclosure', 'ConfirmPanel'] },

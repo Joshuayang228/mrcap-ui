@@ -1,6 +1,44 @@
 @import "tailwindcss";
 @source "./dist";
 
+/* 以表单可用宽度决定列数。四列不足时退为两列，选中标记始终占位。 */
+[data-foundation="theme-picker"] {
+  container: theme-picker / inline-size;
+  contain-intrinsic-inline-size: 29rem;
+  width: 100%;
+  min-width: 0;
+  & > div { display: grid; gap: .625rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  & button {
+    cursor: pointer;
+    padding: 12px 14px;
+    text-align: left;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--card-bg);
+    color: var(--text-primary);
+    font-size: var(--type-control);
+  }
+  /* 同行说明可能跨行，详版标题始终从顶部对齐。 */
+  &:not([data-compact]) button { display: flex; flex-direction: column; }
+  & button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-subtle); }
+  & button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  &[data-compact] > div { gap: .5rem; }
+  &[data-compact] button {
+    padding: .375rem .625rem;
+    border-radius: var(--radius-control);
+    font-size: var(--type-caption);
+  }
+}
+@container theme-picker (min-width: 29rem) {
+  [data-foundation="theme-picker"][data-compact] > div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container theme-picker (max-width: 14.5rem) {
+  [data-foundation="theme-picker"] > div { grid-template-columns: minmax(0, 1fr); }
+}
+@media (pointer: coarse) {
+  [data-foundation="theme-picker"] button { min-height: var(--mobile-touch); }
+}
+
 :root {
   /* 根字号会随用户偏好变化，热区用 CSS px 保底，文字允许撑高容器。 */
   --mobile-touch: 44px;
