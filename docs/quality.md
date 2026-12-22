@@ -45,3 +45,18 @@
 ### 后续晋级
 
 对照注册表逐项复核交互单测、浏览器行为和真实产品操作。记录产品版本、包来源、入口、动作与可观察结果。在注册表中显式设置 stable，并同步本页证据和能力矩阵。注册表测试校验稳定项的证据和统计，不能替代人工判断。
+
+## 页面视觉回归
+
+修改组件、字号、间距、主题或布局后，在 Windows 上运行以下独立检查。使用锁定版本的 Playwright Chromium 和系统中文字体，其他系统的字体栅格化可能不同。
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:visual
+```
+
+覆盖展厅四个一级视图及深色大字号，共 15 张。版本徽标单独比对 package.json，截图中的粉色遮罩用于排除版本文字。另查导航高度、内容横向溢出和偏好按钮尺寸。
+
+基准位于 `tests/visual/baseline`，三组视口为 desktop 1080×820、narrow 340×820、touch 390×820，DPR 均为 1。常规检查只读基准，差异图见 `test-results/`。先核对原图、实际图与差异图。确认设计改动后，在刚构建的产物上运行 `npx playwright test --project=narrow --update-snapshots=changed`，按需替换项目名。新增截图使用 `--update-snapshots=missing`。逐张检查 Git 变更并重跑常规检查，避免把无关变化写入基准。
+截图记录指定视口内的状态。新增长页面或内部滚动容器时，需显式滚到目标内容再截图，首屏通过无法证明下方布局正确。
