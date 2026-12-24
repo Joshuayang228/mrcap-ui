@@ -41,17 +41,35 @@ import {
 
 afterEach(cleanup)
 
-it('主题选择由宿主控制，切换只发出一次请求，不提交父表单', () => {
+it('主题选择由宿主控制，切换只发出一次请求，不提交父表单，并保持唯一按下态与标题不折行', () => {
   const change = vi.fn()
   const submit = vi.fn()
   const { rerender } = render(<form onSubmit={submit}><ThemePicker compact value="porcelain-blue" onChange={change} /></form>)
+  const group = screen.getByRole('group', { name: '界面主题' })
+  expect(group.hasAttribute('data-compact')).toBe(true)
+  expect(screen.getAllByRole('button')).toHaveLength(4)
+  expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1)
+  expect(screen.getByRole('button', { pressed: true }).textContent).toContain('瓷青')
+
   const dark = screen.getByRole('button', { name: '曜石' })
   fireEvent.click(dark)
   expect(change).toHaveBeenCalledExactlyOnceWith('yao-stone')
   expect(submit).not.toHaveBeenCalled()
   expect(dark.getAttribute('aria-pressed')).toBe('false')
-  rerender(<ThemePicker value="yao-stone" onChange={change} />)
-  expect(screen.getByRole('button', { pressed: true }).textContent).toContain('曜石')
+
+  rerender(<ThemePicker value="yao-stone" ariaLabel="外观主题" onChange={change} />)
+  const detailedGroup = screen.getByRole('group', { name: '外观主题' })
+  expect(detailedGroup.hasAttribute('data-compact')).toBe(false)
+  const pressed = screen.getAllByRole('button', { pressed: true })
+  expect(pressed).toHaveLength(1)
+  expect(pressed[0].textContent).toContain('曜石')
+  for (const label of ['瓷青', '曜石', '松烟', '绛紫']) {
+    expect(screen.getByText(label).className).toContain('whitespace-nowrap')
+  }
+
+  fireEvent.click(screen.getByRole('button', { name: /瓷青/ }))
+  expect(change).toHaveBeenLastCalledWith('porcelain-blue')
+  expect(change).toHaveBeenCalledTimes(2)
 })
 
 it('叠加弹层只在最后一个全局弹窗关闭后恢复宿主滚动', () => {

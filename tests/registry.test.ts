@@ -132,7 +132,57 @@ it('六维矩阵逐项覆盖注册资产，验收证据与注册表一致', () =
   const preview = assets.filter(item => item.review.maturity === 'preview')
   expect(lines.some(line => line.includes(`${stable.length} 项稳定、${preview.length} 项预览`))).toBe(true)
   const evidence = readFileSync(resolve('docs/quality.md'), 'utf8')
+  const readme = readFileSync(resolve('README.md'), 'utf8')
+  expect(readme).toContain(`${stable.length} 项稳定组件`)
   for (const asset of stable) {
     expect(evidence).toContain(`| ${asset.exportName} | ${asset.review.consumer} |`)
+    expect(readme, `README 缺少稳定组件 ${asset.exportName}`).toContain(asset.exportName)
+  }
+
+  const summary = MrcapUi.getComponentRegistrySummary()
+  expect(summary.total).toBe(assets.length)
+  expect(summary.byMaturity.stable).toBe(stable.length)
+  expect(summary.byMaturity.preview).toBe(preview.length)
+  expect(
+    summary.byTier.stable + summary.byTier['needs-consumer'] + summary.byTier['needs-local'] + summary.byTier.unverified,
+  ).toBe(assets.length)
+  expect(summary.byTier.unverified).toBe(summary.byEvidence.none)
+  expect(summary.tiers.stable).toContain('ThemePicker')
+
+  // 缺证分层必须严格遵守晋级门槛，避免把局部本地证据误算为稳定
+  for (const item of assets) {
+    const tier = MrcapUi.getComponentEvidenceTier(item.review)
+    if (tier === 'stable') {
+      expect(item.review.maturity, item.exportName).toBe('stable')
+      expect(item.review.unit && Boolean(item.review.browser?.trim()) && Boolean(item.review.consumer?.trim()), item.exportName).toBe(true)
+    } else if (tier === 'needs-consumer') {
+      expect(item.review.maturity, item.exportName).not.toBe('stable')
+      expect(item.review.unit && Boolean(item.review.browser?.trim()), item.exportName).toBe(true)
+    } else if (tier === 'needs-local') {
+      expect(item.review.maturity, item.exportName).not.toBe('stable')
+      expect(item.review.unit && Boolean(item.review.browser?.trim()), item.exportName).toBe(false)
+      expect(
+        item.review.unit || Boolean(item.review.browser?.trim()) || Boolean(item.review.fixture?.trim()) || Boolean(item.review.consumer?.trim()),
+        item.exportName,
+      ).toBe(true)
+    } else {
+      expect(item.review.unit, item.exportName).toBe(false)
+      expect(item.review.browser, item.exportName).toBeUndefined()
+      expect(item.review.fixture, item.exportName).toBeUndefined()
+      expect(item.review.consumer, item.exportName).toBeUndefined()
+    }
+  }
+
+  const tierTable = lines.filter(line => line.startsWith('|')).map(line => line.split('|').slice(1, -1).map(cell => cell.trim()))
+    .filter(cells => cells.length === 4)
+  for (const [label, expected] of [
+    ['已稳定（stable）', summary.byTier.stable],
+    ['待补真实产品（needs-consumer）', summary.byTier['needs-consumer']],
+    ['待补本地证据（needs-local）', summary.byTier['needs-local']],
+    ['四项均未登记（unverified）', summary.byTier.unverified],
+  ] as const) {
+    const matched = tierTable.filter(([name]) => name === label)
+    expect(matched, label).toHaveLength(1)
+    expect(matched[0][1], label).toBe(String(expected))
   }
 })

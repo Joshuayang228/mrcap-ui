@@ -124,12 +124,27 @@ const assets = [
 ] as const satisfies readonly FoundationComponentRecord[]
 
 export type ComponentMaturity = 'experimental' | 'preview' | 'stable' | 'deprecated'
+export type ComponentEvidenceTier = 'stable' | 'needs-consumer' | 'needs-local' | 'unverified'
 export interface ComponentReview {
   maturity: ComponentMaturity
   unit: boolean
   browser?: string
   fixture?: string
   consumer?: string
+}
+
+export interface ComponentRegistrySummary {
+  total: number
+  byMaturity: Record<ComponentMaturity, number>
+  byEvidence: {
+    unit: number
+    browser: number
+    fixture: number
+    consumer: number
+    none: number
+  }
+  byTier: Record<ComponentEvidenceTier, number>
+  tiers: Record<ComponentEvidenceTier, string[]>
 }
 
 type AssetName = typeof assets[number]['exportName']
@@ -150,8 +165,13 @@ const fixtureCoverage: ReadonlySet<AssetName> = new Set([
 ])
 // 对应 docs/quality.md 中的独立产品源码与安装包快照。逐项人工晋级，不从使用次数推断稳定性。
 const settingsReview = 'SceneSpeak 64ee6e7 设置页'
+const settingsThemeReview = 'SceneSpeak 32397da 设置页'
 const reviews: Partial<Record<AssetName, Partial<Omit<ComponentReview, 'unit'>>>> = {
-  ThemePicker: { browser: '按容器宽度换列、标题顶对齐与回车选中' },
+  ThemePicker: {
+    maturity: 'stable',
+    browser: '按容器宽度换列、标题顶对齐、回车与点击切换、触屏高度',
+    consumer: settingsThemeReview + ' · Enter 选曜石、点击瓷青、唯一按下态与触屏高度',
+  },
   ResizeHandle: { browser: '左右键调整、Shift 微调与最小宽度' },
   ToastProvider: { browser: '键盘激活通知操作并打开对应书目' },
   DataTable: { browser: '回车触发行操作，行内编辑保留当前选择' },
@@ -190,4 +210,75 @@ export const MRCAP_UI_COMPONENTS: readonly (FoundationComponentRecord & { review
 
 export function getComponentsByGroup(groupId: FoundationGroupId) {
   return MRCAP_UI_COMPONENTS.filter((item) => item.group === groupId)
+}
+
+/**
+ * 计算单个组件的证据缺口分层。
+ *
+ * 背景：55 项注册资产处于不同验收阶段，仅看 stable/preview 二分无法直接指导下一轮补证优先级。
+ * 设计意图：按 docs/quality.md 晋级门槛拆为四层——已稳定、待补真实产品（单测+浏览器已齐）、待补本地证据、四项均未登记。
+ * 关键约束：不自动晋级 maturity；即使已补齐全部证据，未显式标为 stable 也不会归入 stable 层。
+ */
+export function getComponentEvidenceTier(review: ComponentReview): ComponentEvidenceTier {
+  if (review.maturity === 'stable') return 'stable'
+  const hasBrowser = Boolean(review.browser?.trim())
+  const hasFixture = Boolean(review.fixture?.trim())
+  const hasConsumer = Boolean(review.consumer?.trim())
+  if (review.unit && hasBrowser) return 'needs-consumer'
+  if (review.unit || hasBrowser || hasFixture || hasConsumer) return 'needs-local'
+  return 'unverified'
+}
+
+/**
+ * 汇总组件注册表的成熟度、四类证据覆盖与缺证分层统计。
+ *
+ * 背景：产品能力矩阵、质量文档与回归测试需要共享同一份统计口令，避免手工计数漂移。
+ * 设计意图：纯函数实时派生统计和每层组件列表，保持注册表作为单一事实源。
+ * 关键约束：仅统计传入注册表条目，不推断未登记测试或未验证的外部导入为稳定。
+ */
+export function getComponentRegistrySummary(
+  components: readonly (FoundationComponentRecord & { review: ComponentReview })[] = MRCAP_UI_COMPONENTS,
+): ComponentRegistrySummary {
+  const byMaturity: Record<ComponentMaturity, number> = {
+    experimental: 0,
+    preview: 0,
+    stable: 0,
+    deprecated: 0,
+  }
+  const byEvidence = { unit: 0, browser: 0, fixture: 0, consumer: 0, none: 0 }
+  const tiers: Record<ComponentEvidenceTier, string[]> = {
+    stable: [],
+    'needs-consumer': [],
+    'needs-local': [],
+    unverified: [],
+  }
+
+  for (const item of components) {
+    const { review } = item
+    byMaturity[review.maturity] += 1
+    const hasBrowser = Boolean(review.browser?.trim())
+    const hasFixture = Boolean(review.fixture?.trim())
+    const hasConsumer = Boolean(review.consumer?.trim())
+    if (review.unit) byEvidence.unit += 1
+    if (hasBrowser) byEvidence.browser += 1
+    if (hasFixture) byEvidence.fixture += 1
+    if (hasConsumer) byEvidence.consumer += 1
+    if (!review.unit && !hasBrowser && !hasFixture && !hasConsumer) byEvidence.none += 1
+
+    const tier = getComponentEvidenceTier(review)
+    tiers[tier].push(item.exportName)
+  }
+
+  return {
+    total: components.length,
+    byMaturity,
+    byEvidence,
+    byTier: {
+      stable: tiers.stable.length,
+      'needs-consumer': tiers['needs-consumer'].length,
+      'needs-local': tiers['needs-local'].length,
+      unverified: tiers.unverified.length,
+    },
+    tiers,
+  }
 }

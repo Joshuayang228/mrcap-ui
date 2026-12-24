@@ -35,7 +35,7 @@ test('显示设置里紧凑操作、输入和触区各自保持尺寸', async ({
   }
 })
 
-test('主题选择器按容器换列，说明折行时标题仍对齐', async ({ page }) => {
+test('主题选择器按容器换列，说明折行时标题仍对齐', async ({ page }, { project }) => {
   await page.goto('/')
   await page.getByRole('navigation', { name: '一级视图' }).getByRole('button', { name: '基础组件' }).click()
   await page.getByRole('tab', { name: '选择与切换' }).click()
@@ -46,11 +46,34 @@ test('主题选择器按容器换列，说明折行时标题仍对齐', async ({
   const tops = await choices.evaluateAll(items => items.map(el => el.firstElementChild!.getBoundingClientRect().top))
   expect(tops[0]).toBe(tops[1])
   expect(tops[2]).toBeGreaterThan(tops[0])
+  const singleLineTitles = await choices.evaluateAll(items => items.every(el => {
+    const header = el.firstElementChild
+    if (!header) return false
+    const walker = document.createTreeWalker(header, NodeFilter.SHOW_TEXT)
+    const textNodes: Text[] = []
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.textContent?.trim()) textNodes.push(node as Text)
+    }
+    if (textNodes.length !== 1) return false
+    const range = document.createRange()
+    range.selectNodeContents(textNodes[0])
+    const rects = Array.from(range.getClientRects()).filter(r => r.width > 0 && r.height > 0)
+    return rects.length > 0 && rects.every(r => Math.abs(r.top - rects[0].top) <= 1)
+  }))
+  expect(singleLineTitles).toBe(true)
+  if (project.name === 'touch') {
+    const touchReady = await choices.evaluateAll(items => items.every(el => el.getBoundingClientRect().height >= 44))
+    expect(touchReady).toBe(true)
+  }
   await picker.evaluate(el => { el.style.width = '13rem' })
   const rows = await choices.evaluateAll(items => items.map(el => el.getBoundingClientRect().top))
   expect(new Set(rows).size).toBe(4)
   await picker.getByRole('button', { name: /曜石/ }).press('Enter')
+  await expect(picker.getByRole('button', { pressed: true })).toHaveCount(1)
   await expect(picker.getByRole('button', { pressed: true })).toContainText('曜石')
+  await picker.getByRole('button', { name: /瓷青/ }).click()
+  await expect(picker.getByRole('button', { pressed: true })).toHaveCount(1)
+  await expect(picker.getByRole('button', { pressed: true })).toContainText('瓷青')
 })
 
 test('展厅导航、样张与偏好设置', async ({ page }, { project }) => {

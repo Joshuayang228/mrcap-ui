@@ -45,6 +45,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:consumer": "node tests/consumer/verify.mjs",
+    "audit:parity": "node scripts/openmigo-parity.mjs",
     "verify": "npm run typecheck && npm run test && npm run build && npm run build:playground && npm run test:consumer",
     "test:visual": "npm run build:playground && playwright test"
   },

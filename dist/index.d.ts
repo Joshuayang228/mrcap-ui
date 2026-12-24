@@ -1486,6 +1486,7 @@ interface FoundationComponentRecord {
 }
 declare const FOUNDATION_GROUPS: readonly FoundationGroupDefinition[];
 type ComponentMaturity = 'experimental' | 'preview' | 'stable' | 'deprecated';
+type ComponentEvidenceTier = 'stable' | 'needs-consumer' | 'needs-local' | 'unverified';
 interface ComponentReview {
     maturity: ComponentMaturity;
     unit: boolean;
@@ -1493,12 +1494,43 @@ interface ComponentReview {
     fixture?: string;
     consumer?: string;
 }
+interface ComponentRegistrySummary {
+    total: number;
+    byMaturity: Record<ComponentMaturity, number>;
+    byEvidence: {
+        unit: number;
+        browser: number;
+        fixture: number;
+        consumer: number;
+        none: number;
+    };
+    byTier: Record<ComponentEvidenceTier, number>;
+    tiers: Record<ComponentEvidenceTier, string[]>;
+}
 declare const MRCAP_UI_COMPONENTS: readonly (FoundationComponentRecord & {
     review: ComponentReview;
 })[];
 declare function getComponentsByGroup(groupId: FoundationGroupId): (FoundationComponentRecord & {
     review: ComponentReview;
 })[];
+/**
+ * 计算单个组件的证据缺口分层。
+ *
+ * 背景：55 项注册资产处于不同验收阶段，仅看 stable/preview 二分无法直接指导下一轮补证优先级。
+ * 设计意图：按 docs/quality.md 晋级门槛拆为四层——已稳定、待补真实产品（单测+浏览器已齐）、待补本地证据、四项均未登记。
+ * 关键约束：不自动晋级 maturity；即使已补齐全部证据，未显式标为 stable 也不会归入 stable 层。
+ */
+declare function getComponentEvidenceTier(review: ComponentReview): ComponentEvidenceTier;
+/**
+ * 汇总组件注册表的成熟度、四类证据覆盖与缺证分层统计。
+ *
+ * 背景：产品能力矩阵、质量文档与回归测试需要共享同一份统计口令，避免手工计数漂移。
+ * 设计意图：纯函数实时派生统计和每层组件列表，保持注册表作为单一事实源。
+ * 关键约束：仅统计传入注册表条目，不推断未登记测试或未验证的外部导入为稳定。
+ */
+declare function getComponentRegistrySummary(components?: readonly (FoundationComponentRecord & {
+    review: ComponentReview;
+})[]): ComponentRegistrySummary;
 
 declare const FOUNDATION_STORIES: readonly [{
     readonly key: "actions";
@@ -1603,4 +1635,4 @@ declare const FOUNDATION_STORIES: readonly [{
 }];
 type FoundationStory = typeof FOUNDATION_STORIES[number];
 
-export { ActionButton, type ActionButtonProps, type ActionButtonSize, type ActionButtonTone, type ActionButtonVariant, ActionSheet, type ActionSheetAction, type ActionSheetProps, type AnchorRectLike, Avatar, type AvatarProps, type AvatarSize, type AvatarStatus, Badge, type BadgeProps, type BadgeTone, BottomTabBar, type BottomTabBarProps, type BottomTabItem, Button, type ButtonProps, type ButtonTone, CONTENT_LAYOUT, type CalendarCell, CheckboxField, type CheckboxFieldProps, Combobox, type ComboboxOption, type ComboboxProps, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, type ComponentMaturity, type ComponentReview, ConfirmDialog, type ConfirmDialogProps, type ConfirmDialogTone, ConfirmPanel, ContextMenu, type ContextMenuProps, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, type DataTableColumn, type DataTableProps, DateField, type DateFieldProps, type DesignThemeAsset, type DesignTokenGroup, DetailHeader, type DetailHeaderProps, Disclosure, type DisclosureProps, Divider, type DividerProps, Drawer, type DrawerDetent, type DrawerProps, type DrawerSide, DropdownMenu, type DropdownMenuItem, type DropdownMenuProps, EmptyState, ErrorBoundary, type ErrorBoundaryProps, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FOUNDATION_STORIES, FloatingActionButton, type FloatingActionButtonProps, FloatingMenuItem, type FontScaleAsset, type FontScaleId, FormField, type FormFieldProps, type FoundationComponentRecord, type FoundationGroupDefinition, type FoundationGroupId, type FoundationStory, IconButton, ImagePreviewImage, ImageViewer, type ImageViewerItem, InlineNotice, type InlineNoticeTone, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, type LayoutDensityId, type LayoutProfileId, ListCell, type ListCellProps, ListGroup, type ListGroupProps, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, type MediaFramePreset, MediaGalleryCard, type MediaGalleryCardProps, MediaSceneBanner, type MediaSceneBannerProps, MetricStrip, type MetricStripItem, type MetricStripProps, type MetricStripTone, type MetricStripVariant, MobileTopBar, type MobileTopBarProps, ModalShell, PageHeader, type PageHeaderProps, type ParsedIsoDate, type PopoverPlacement, PopoverSurface, Progress, type ProgressProps, type ProgressTone, RadioGroup, type RadioGroupOption, type RadioGroupProps, ResizeHandle, type ResizeHandleProps, RootErrorBoundary, SPACING, ScrollArea, type ScrollAreaProps, SegmentedControl, type SegmentedControlItem, SelectField, Skeleton, type SkeletonProps, type SkeletonVariant, Slider, type SliderProps, Spinner, type SpinnerProps, type SpinnerSize, SurfaceCard, type SurfaceCardPadding, type SurfaceCardProps, type SurfaceTheme, Switch, SwitchTrack, TabStrip, type TabStripItem, Tag, type TagProps, type TagTone, TextField, type TextFieldAppearance, type TextFieldProps, type ThemeId, ThemePicker, type ThemePickerProps, type ThemeTransitionOrigin, TimeSelect, type TimeSelectProps, ToastBubble, type ToastItem, type ToastOptions, ToastPreview, type ToastPreviewItem, ToastProvider, type ToastType, Tooltip, type TransitionMrcapThemeOptions, type ViewportPreferredSide, type ViewportSafePositionOptions, WorkspaceSubtoolbar, type WorkspaceSubtoolbarAnnotateAction, type WorkspaceSubtoolbarCopyAction, type WorkspaceSubtoolbarProps, type WorkspaceSubtoolbarSaveAction, WorkspaceToolMenu, type WorkspaceToolMenuItem, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, getThemeTransitionOrigin, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, transitionMrcapTheme, useSurfaceTheme, useToast };
+export { ActionButton, type ActionButtonProps, type ActionButtonSize, type ActionButtonTone, type ActionButtonVariant, ActionSheet, type ActionSheetAction, type ActionSheetProps, type AnchorRectLike, Avatar, type AvatarProps, type AvatarSize, type AvatarStatus, Badge, type BadgeProps, type BadgeTone, BottomTabBar, type BottomTabBarProps, type BottomTabItem, Button, type ButtonProps, type ButtonTone, CONTENT_LAYOUT, type CalendarCell, CheckboxField, type CheckboxFieldProps, Combobox, type ComboboxOption, type ComboboxProps, CommandPalette, type CommandPaletteItem, type CommandPaletteProps, type ComponentEvidenceTier, type ComponentMaturity, type ComponentRegistrySummary, type ComponentReview, ConfirmDialog, type ConfirmDialogProps, type ConfirmDialogTone, ConfirmPanel, ContextMenu, type ContextMenuProps, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, type DataTableColumn, type DataTableProps, DateField, type DateFieldProps, type DesignThemeAsset, type DesignTokenGroup, DetailHeader, type DetailHeaderProps, Disclosure, type DisclosureProps, Divider, type DividerProps, Drawer, type DrawerDetent, type DrawerProps, type DrawerSide, DropdownMenu, type DropdownMenuItem, type DropdownMenuProps, EmptyState, ErrorBoundary, type ErrorBoundaryProps, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FOUNDATION_STORIES, FloatingActionButton, type FloatingActionButtonProps, FloatingMenuItem, type FontScaleAsset, type FontScaleId, FormField, type FormFieldProps, type FoundationComponentRecord, type FoundationGroupDefinition, type FoundationGroupId, type FoundationStory, IconButton, ImagePreviewImage, ImageViewer, type ImageViewerItem, InlineNotice, type InlineNoticeTone, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, type LayoutDensityId, type LayoutProfileId, ListCell, type ListCellProps, ListGroup, type ListGroupProps, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, type MediaFramePreset, MediaGalleryCard, type MediaGalleryCardProps, MediaSceneBanner, type MediaSceneBannerProps, MetricStrip, type MetricStripItem, type MetricStripProps, type MetricStripTone, type MetricStripVariant, MobileTopBar, type MobileTopBarProps, ModalShell, PageHeader, type PageHeaderProps, type ParsedIsoDate, type PopoverPlacement, PopoverSurface, Progress, type ProgressProps, type ProgressTone, RadioGroup, type RadioGroupOption, type RadioGroupProps, ResizeHandle, type ResizeHandleProps, RootErrorBoundary, SPACING, ScrollArea, type ScrollAreaProps, SegmentedControl, type SegmentedControlItem, SelectField, Skeleton, type SkeletonProps, type SkeletonVariant, Slider, type SliderProps, Spinner, type SpinnerProps, type SpinnerSize, SurfaceCard, type SurfaceCardPadding, type SurfaceCardProps, type SurfaceTheme, Switch, SwitchTrack, TabStrip, type TabStripItem, Tag, type TagProps, type TagTone, TextField, type TextFieldAppearance, type TextFieldProps, type ThemeId, ThemePicker, type ThemePickerProps, type ThemeTransitionOrigin, TimeSelect, type TimeSelectProps, ToastBubble, type ToastItem, type ToastOptions, ToastPreview, type ToastPreviewItem, ToastProvider, type ToastType, Tooltip, type TransitionMrcapThemeOptions, type ViewportPreferredSide, type ViewportSafePositionOptions, WorkspaceSubtoolbar, type WorkspaceSubtoolbarAnnotateAction, type WorkspaceSubtoolbarCopyAction, type WorkspaceSubtoolbarProps, type WorkspaceSubtoolbarSaveAction, WorkspaceToolMenu, type WorkspaceToolMenuItem, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentEvidenceTier, getComponentRegistrySummary, getComponentsByGroup, getThemeTransitionOrigin, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, transitionMrcapTheme, useSurfaceTheme, useToast };

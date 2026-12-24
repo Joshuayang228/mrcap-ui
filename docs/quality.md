@@ -28,7 +28,9 @@
 
 ## SceneSpeak 设置页验收
 
-2026-12-19，SceneSpeak `64ee6e7` 的 `src/components/Modals.tsx → SettingsModal`，使用 mrcap-ui `7bc7322` 的本地 npm 包。使用隔离目录、独立数据和产品自带场景地图，复用已安装的宿主依赖，运行 TypeScript、Vite 生产构建与 Express 服务。没有改动产品源码或原工作区依赖。以下证据限定于 Web 设置页，未调用模型服务，未验证 Android 真机。
+2026-12-19，SceneSpeak `64ee6e7` 的 `src/components/Modals.tsx → SettingsModal`，使用 mrcap-ui `7bc7322` 的本地 npm 包。使用隔离目录、独立数据和产品自带场景地图，复用已安装的宿主依赖，运行 TypeScript、Vite 生产构建与 Express 服务。没有改动产品源码或原工作区依赖。以下首批 5 项证据限定于 Web 设置页，未调用模型服务，未验证 Android 真机。
+
+2026-12-24，SceneSpeak `32397da`（依赖 `mrcap-ui v0.9.0`）独立复跑 `npm run test:visual`（4 通过、2 按配置跳过；本仓展厅视觉回归 9/9 通过），完成实际设置页 `ThemePicker` 核验：按 Enter 选曜石、点击瓷青，确认唯一按下态、标题不折与触屏高度。
 
 | 组件 | 产品证据 | 复核动作与预期 |
 | --- | --- | --- |
@@ -37,6 +39,7 @@
 | SelectField | SceneSpeak 64ee6e7 设置页 · 学习语种切换与回读 | 英语起始，Enter 打开、向下选择日语、Enter 确认。窄屏点击选择日语并保存，刷新后仍为日语。 |
 | Switch | SceneSpeak 64ee6e7 设置页 · 推荐理由开关和首页联动 | 空格关闭后取消，重新打开仍勾选。点击关闭并保存，首页隐藏推荐理由，刷新仍关闭。 |
 | ModalShell | SceneSpeak 64ee6e7 设置页 · 逐层退出并恢复入口焦点 | 语种列表打开时第一次 Esc 仅关闭列表，第二次退出设置。桌面焦点回到设置按钮，375px 弹窗内容无横向溢出。 |
+| ThemePicker | SceneSpeak 32397da 设置页 · Enter 选曜石、点击瓷青、唯一按下态与触屏高度 | 实际设置页按 Enter 选曜石，点击瓷青，核验唯一按下态、标题不折和触屏高度，SceneSpeak 视觉回归 4 通过（2 按配置跳过）、本仓视觉回归 9/9 通过。 |
 
 ### 消费版本与限制
 
@@ -44,7 +47,42 @@
 
 ### 后续晋级
 
-对照注册表逐项复核交互单测、浏览器行为和真实产品操作。记录产品版本、包来源、入口、动作与可观察结果。在注册表中显式设置 stable，并同步本页证据和能力矩阵。注册表测试校验稳定项的证据和统计，不能替代人工判断。
+对照注册表逐项复核交互单测、浏览器行为和真实产品操作。记录产品版本、包来源、入口、动作与可观察结果。在注册表中显式设置 stable，并同步本页证据和能力矩阵。注册表测试校验稳定项的证据、缺证分层和统计，不能替代人工判断。
+
+## OpenMigo 双向对照命令（可选只读）
+
+需要核对 OpenMigo 与 `mrcap-ui` 的组件重叠、独有导出及消费导入流向时，在本仓库运行可选只读命令（不纳入 `npm run verify`，不依赖默认私有路径）：
+
+```sh
+npm run audit:parity -- --foundation <OpenMigo的src/components/foundation目录> --app-src <OpenMigo的src目录>
+npm run audit:parity -- --foundation <foundation目录> --app-src <src目录> --json
+```
+
+命令仅通过 TypeScript AST 只读扫描，输出相对路径报告，覆盖四类信息：
+
+1. **导出集合**：双方同名重叠、仅 `mrcap-ui` 导出、仅 OpenMigo `foundation` 导出。
+2. **消费导入分流**：区分直导 `mrcap-ui`、导入本地 `foundation`、混用双源，以及 `foundation` 外同名本地实现（如 `components/shell/ResizeHandle`）。
+3. **同名与行为分歧初筛**：比对 Props 与静态交互信号（Portal、原生 `<select>` 与 `sr-only`、`combobox`/`dialog` 语义、Escape/方向键、焦点控制、滚动锁、触控变量），将重叠组件分为「实现/信号分歧」「Props 差异」「静态签名接近（未验证运行态）」。
+4. **实证边界**：同名或静态签名接近不代表运行态行为一致；**直接导入 `mrcap-ui` 不代表组件稳定**，仍须按上文流程完成单测、浏览器与真实产品逐项复核后再人工晋级。
+
+### 实测对照基线（2026-12-24）
+
+- **OpenMigo `2f4636a0`**：扫描 `src/components/foundation` 共 35 个导出；对照本仓 `src/components` 65 个候选导出（非全部公开注册，正式注册资产 55 项），双方同名重叠 33 项，仅 OpenMigo 独有 2 项（`DiffViewer`、`DiffViewControls`）。33 项同名重叠中：按优先级互斥计数，7 项存在交互信号差异，另有 4 项存在 Props 差异，22 项静态未见差异。单独的 `data-foundation` 标记差异不计入交互差异。**静态未见差异不代表运行态行为相同**，迁移或复用前仍须做运行态行为核验。
+- **消费端直导快照**：SceneSpeak `32397da` 直导 14 个符号，其中 12 项已注册。Ops 本地快照 `ed93068` 直导 27 个符号，其中 22 项已注册。直接导入仅表示依赖关系，不计为行为一致或 `stable` 证据。
+
+### 桌面尺寸抽查
+
+使用上述 OpenMigo 快照和本仓组件源码，分别加载各项目本地构建的 CSS，在 Chromium 1080 × 820、瓷青、标准字号下隔离渲染。下表为可见控件的高度 / 字号，单位为 CSS px。下拉框测量可见触发器，排除隐藏的表单节点。
+
+| 控件 | OpenMigo | UI 默认区域 | UI 紧凑表单 |
+| --- | --- | --- | --- |
+| ActionButton 默认 | 26.25 / 11 | 30 / 12 | 30 / 11 |
+| ActionButton sm | 26.25 / 11 | 26.25 / 11 | 26.25 / 11 |
+| ActionButton md | 30 / 11 | 30 / 12 | 30 / 11 |
+| TextField outlined + h-8 | 30 / 12 | 30 / 12 | 30 / 12 |
+| SelectField 无额外样式 | 33.75 / 11.25 | 30 / 12 | 30 / 12 |
+
+OpenMigo 按钮默认取 sm，UI 取 md。复用工具栏时显式指定 sm，复用中号设置按钮时使用 md 和 `foundation-compact-form`。下拉框的默认尺寸仍有差异。这里只测量所列样例，不推断各产品页面的最终布局或键盘行为。
 
 ## 页面视觉回归
 

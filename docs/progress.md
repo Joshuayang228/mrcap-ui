@@ -17,6 +17,12 @@
 
 ## 流水记录
 
+### 2026-12-24 组件成熟度实证与 OpenMigo 只读对照
+
+- **【完成】** 复核 55 项注册资产并晋级 `ThemePicker` 为 `stable`（稳定 5 → 6，预览 50 → 49），依据 SceneSpeak `32397da`（依赖 `mrcap-ui v0.9.0`）设置页 `tests/visual/pages.spec.ts` 独立复跑结果（4 通过、2 按配置跳过；本仓展厅视觉回归 9/9 通过），覆盖 Enter 选曜石、点击瓷青、唯一按下态、标题不折与触屏高度，同步更新 README、单测与展厅浏览器回归。
+- **【完成】** 在注册表新增 `getComponentEvidenceTier` / `getComponentRegistrySummary`，将 55 项显式分层为已稳定 6、待补真实产品 11、待补本地证据 23、四项均未登记 15，并纳入 `tests/registry.test.ts` 与[能力覆盖矩阵](modules/product-module-map.md)强校验。
+- **【完成】** 交付可选只读双向对照命令 `scripts/openmigo-parity.mjs`（`npm run audit:parity -- --foundation <dir> --app-src <dir>`，遍历跳过软链与目录连接点防循环）及隔离夹具单测 `tests/openmigo-parity.test.ts`，并补齐 2026-12-24 实测对照基线：OpenMigo `2f4636a0` `foundation` 35 导出、与本仓 `src/components` 65 候选导出（55 注册）同名 33 项（7 信号差异、4 Props 差异、22 静态未见差异）、仅 `DiffViewer` 与 `DiffViewControls` 独有；SceneSpeak `32397da` 直导 12 项、Ops 本地快照 22 项（均不等同于行为相同或稳定）。
+
 ### v0.9.0 主题选择器
 
 - 将 OpenMigo 双色色样、主题名、说明与选中标记收进受控组件 `ThemePicker`。详版标题顶对齐，紧凑版随可用宽度切换列数，粗指针按钮至少 44px。应用继续负责预览、保存与取消。

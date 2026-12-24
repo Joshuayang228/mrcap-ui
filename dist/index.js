@@ -4577,8 +4577,13 @@ var fixtureCoverage = /* @__PURE__ */ new Set([
   "TextField"
 ]);
 var settingsReview = "SceneSpeak 64ee6e7 \u8BBE\u7F6E\u9875";
+var settingsThemeReview = "SceneSpeak 32397da \u8BBE\u7F6E\u9875";
 var reviews = {
-  ThemePicker: { browser: "\u6309\u5BB9\u5668\u5BBD\u5EA6\u6362\u5217\u3001\u6807\u9898\u9876\u5BF9\u9F50\u4E0E\u56DE\u8F66\u9009\u4E2D" },
+  ThemePicker: {
+    maturity: "stable",
+    browser: "\u6309\u5BB9\u5668\u5BBD\u5EA6\u6362\u5217\u3001\u6807\u9898\u9876\u5BF9\u9F50\u3001\u56DE\u8F66\u4E0E\u70B9\u51FB\u5207\u6362\u3001\u89E6\u5C4F\u9AD8\u5EA6",
+    consumer: settingsThemeReview + " \xB7 Enter \u9009\u66DC\u77F3\u3001\u70B9\u51FB\u74F7\u9752\u3001\u552F\u4E00\u6309\u4E0B\u6001\u4E0E\u89E6\u5C4F\u9AD8\u5EA6"
+  },
   ResizeHandle: { browser: "\u5DE6\u53F3\u952E\u8C03\u6574\u3001Shift \u5FAE\u8C03\u4E0E\u6700\u5C0F\u5BBD\u5EA6" },
   ToastProvider: { browser: "\u952E\u76D8\u6FC0\u6D3B\u901A\u77E5\u64CD\u4F5C\u5E76\u6253\u5F00\u5BF9\u5E94\u4E66\u76EE" },
   DataTable: { browser: "\u56DE\u8F66\u89E6\u53D1\u884C\u64CD\u4F5C\uFF0C\u884C\u5185\u7F16\u8F91\u4FDD\u7559\u5F53\u524D\u9009\u62E9" },
@@ -4615,6 +4620,56 @@ var MRCAP_UI_COMPONENTS = assets.map((asset) => ({
 function getComponentsByGroup(groupId) {
   return MRCAP_UI_COMPONENTS.filter((item) => item.group === groupId);
 }
+function getComponentEvidenceTier(review) {
+  if (review.maturity === "stable") return "stable";
+  const hasBrowser = Boolean(review.browser?.trim());
+  const hasFixture = Boolean(review.fixture?.trim());
+  const hasConsumer = Boolean(review.consumer?.trim());
+  if (review.unit && hasBrowser) return "needs-consumer";
+  if (review.unit || hasBrowser || hasFixture || hasConsumer) return "needs-local";
+  return "unverified";
+}
+function getComponentRegistrySummary(components = MRCAP_UI_COMPONENTS) {
+  const byMaturity = {
+    experimental: 0,
+    preview: 0,
+    stable: 0,
+    deprecated: 0
+  };
+  const byEvidence = { unit: 0, browser: 0, fixture: 0, consumer: 0, none: 0 };
+  const tiers = {
+    stable: [],
+    "needs-consumer": [],
+    "needs-local": [],
+    unverified: []
+  };
+  for (const item of components) {
+    const { review } = item;
+    byMaturity[review.maturity] += 1;
+    const hasBrowser = Boolean(review.browser?.trim());
+    const hasFixture = Boolean(review.fixture?.trim());
+    const hasConsumer = Boolean(review.consumer?.trim());
+    if (review.unit) byEvidence.unit += 1;
+    if (hasBrowser) byEvidence.browser += 1;
+    if (hasFixture) byEvidence.fixture += 1;
+    if (hasConsumer) byEvidence.consumer += 1;
+    if (!review.unit && !hasBrowser && !hasFixture && !hasConsumer) byEvidence.none += 1;
+    const tier = getComponentEvidenceTier(review);
+    tiers[tier].push(item.exportName);
+  }
+  return {
+    total: components.length,
+    byMaturity,
+    byEvidence,
+    byTier: {
+      stable: tiers.stable.length,
+      "needs-consumer": tiers["needs-consumer"].length,
+      "needs-local": tiers["needs-local"].length,
+      unverified: tiers.unverified.length
+    },
+    tiers
+  };
+}
 
 // src/registry/foundation-story-registry.ts
 var FOUNDATION_STORIES = [
@@ -4640,6 +4695,6 @@ var FOUNDATION_STORIES = [
   { key: "mobile", group: "mobile", title: "\u79FB\u52A8\u7AEF\u8BBE\u8BA1\u89C4\u8303", exports: ["MobileTopBar", "BottomTabBar", "ListGroup", "ListCell", "ActionSheet", "FloatingActionButton"] }
 ];
 
-export { ActionButton, ActionSheet, Avatar, Badge, BottomTabBar, Button, CONTENT_LAYOUT, CheckboxField, Combobox, CommandPalette, ConfirmDialog, ConfirmPanel, ContextMenu, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, DateField, DetailHeader, Disclosure, Divider, Drawer, DropdownMenu, EmptyState, ErrorBoundary, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FOUNDATION_STORIES, FloatingActionButton, FloatingMenuItem, FormField, IconButton, ImagePreviewImage, ImageViewer, InlineNotice, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, ListCell, ListGroup, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, MediaGalleryCard, MediaSceneBanner, MetricStrip, MobileTopBar, ModalShell, PageHeader, PopoverSurface, Progress, RadioGroup, ResizeHandle, RootErrorBoundary, SPACING, ScrollArea, SegmentedControl, SelectField, Skeleton, Slider, Spinner, SurfaceCard, Switch, SwitchTrack, TabStrip, Tag, TextField, ThemePicker, TimeSelect, ToastBubble, ToastPreview, ToastProvider, Tooltip, WorkspaceSubtoolbar, WorkspaceToolMenu, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentsByGroup, getThemeTransitionOrigin, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, transitionMrcapTheme, useSurfaceTheme, useToast };
+export { ActionButton, ActionSheet, Avatar, Badge, BottomTabBar, Button, CONTENT_LAYOUT, CheckboxField, Combobox, CommandPalette, ConfirmDialog, ConfirmPanel, ContextMenu, DESIGN_THEME_ASSETS, DESIGN_THEME_REGISTRY, DataTable, DateField, DetailHeader, Disclosure, Divider, Drawer, DropdownMenu, EmptyState, ErrorBoundary, ErrorState, FONT_SCALE_ASSETS, FONT_SCALE_REGISTRY, FOUNDATION_GROUPS, FOUNDATION_STORIES, FloatingActionButton, FloatingMenuItem, FormField, IconButton, ImagePreviewImage, ImageViewer, InlineNotice, Kbd, LAYOUT_CLASSES, LAYOUT_DENSITIES, LAYOUT_EXCEPTIONS, LAYOUT_PROFILES, ListCell, ListGroup, MEDIA_FRAME_PRESETS, MRCAP_UI_COMPONENTS, MediaGalleryCard, MediaSceneBanner, MetricStrip, MobileTopBar, ModalShell, PageHeader, PopoverSurface, Progress, RadioGroup, ResizeHandle, RootErrorBoundary, SPACING, ScrollArea, SegmentedControl, SelectField, Skeleton, Slider, Spinner, SurfaceCard, Switch, SwitchTrack, TabStrip, Tag, TextField, ThemePicker, TimeSelect, ToastBubble, ToastPreview, ToastProvider, Tooltip, WorkspaceSubtoolbar, WorkspaceToolMenu, Z_INDEX, applyMrcapFontScale, applyMrcapTheme, buildCalendarGrid, computeViewportSafePosition, contentGutterStyle, formatIsoDate, getComponentEvidenceTier, getComponentRegistrySummary, getComponentsByGroup, getThemeTransitionOrigin, initMrcapRuntime, installScrollbarAutoHide, isLightTheme, layoutDensityStyle, layoutProfileStyle, mediaFrameStyle, normalizeThemeId, parseIsoDate, readingContentStyle, transitionMrcapTheme, useSurfaceTheme, useToast };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

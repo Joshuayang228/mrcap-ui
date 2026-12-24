@@ -4,19 +4,30 @@
 
 ## 六维覆盖
 
-[注册表](../../src/registry/ui-component-registry.ts)的 55 项资产均有[展厅故事](../../src/registry/foundation-story-registry.ts)，其中 5 项稳定、50 项预览。每项只计入一个主要任务。按钮归表单，浮层归反馈，主题 Hook 归布局。这里统计注册资产，未单独登记的辅助导出、布局函数和 Token 不计入分母。
+[注册表](../../src/registry/ui-component-registry.ts)的 55 项资产均有[展厅故事](../../src/registry/foundation-story-registry.ts)，其中 6 项稳定、49 项预览。每项只计入一个主要任务。按钮归表单，浮层归反馈，主题 Hook 归布局。这里统计注册资产，未单独登记的辅助导出、布局函数和 Token 不计入分母。
 
 | 维度 | 资产 | 单测 | 浏览器 | 安装样张 | 真实产品 | 四项均未登记 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 导航 | 6 | 2 | 3 | 2 | 0 | 2 |
 | 布局 | 9 | 4 | 1 | 1 | 0 | 5 |
 | 数据展示 | 8 | 3 | 4 | 1 | 0 | 2 |
-| 表单 | 14 | 9 | 7 | 5 | 4 | 4 |
+| 表单 | 14 | 9 | 7 | 5 | 5 | 4 |
 | 反馈 | 13 | 7 | 4 | 6 | 1 | 2 |
 | 移动端 | 5 | 5 | 5 | 3 | 0 | 0 |
-| 合计 | 55 | 30 | 24 | 18 | 5 | 15 |
+| 合计 | 55 | 30 | 24 | 18 | 6 | 15 |
 
-证据列可重叠，表示注册表中已登记的项目数。未登记不能推断为未实现或完全没有测试。例如 Slider 在组合测试中挂载，但未断言数值变化。浏览器测过高度也不能证明键盘交互通过。真实产品列只认逐项记录，OpenMigo 自有实现、英语学习项目整包接入和本地安装样张均不能代替。按[成熟度规则](../architecture.md)人工晋级，首批证据见[SceneSpeak 设置页验收](../quality.md#scenespeak-设置页验收)。
+证据列可重叠，表示注册表中已登记的项目数。未登记不能推断为未实现或完全没有测试。例如 Slider 在组合测试中挂载，但未断言数值变化。浏览器测过高度也不能证明键盘交互通过。真实产品列只认逐项记录，OpenMigo 自有实现、英语学习项目整包接入和本地安装样张均不能代替。按[成熟度规则](../architecture.md)人工晋级，当前 6 项稳定证据见[SceneSpeak 设置页验收](../quality.md#scenespeak-设置页验收)。
+
+## 成熟度与缺证分层
+
+由[注册表统计函数](../../src/registry/ui-component-registry.ts)派生并在[注册表测试](../../tests/registry.test.ts)强制对齐，按晋级缺口分为四层，不把“已有导入”或“静态同名”等同于稳定：
+
+| 分层 | 数量 | 判定口径 | 当前名单 / 下一优先动作 |
+| --- | ---: | --- | --- |
+| 已稳定（stable） | 6 | 单测、浏览器、真实产品三证齐全并已人工晋级 | ActionButton、ModalShell、SelectField、Switch、TextField、ThemePicker |
+| 待补真实产品（needs-consumer） | 11 | 单测与浏览器已齐，仅缺真实产品逐项复核 | ActionSheet、BottomTabBar、Combobox、CommandPalette、DataTable、Drawer、FloatingActionButton、ListCell、MobileTopBar、ResizeHandle、ToastProvider |
+| 待补本地证据（needs-local） | 23 | 已有单测、浏览器或安装样张中的部分记录，尚缺另一侧本地证据 | 优先补齐 FormField、SegmentedControl、DateField、DropdownMenu、PopoverSurface 等单测或浏览器缺口 |
+| 四项均未登记（unverified） | 15 | 单测、浏览器、安装样张与真实产品均未登记 | 优先补齐 Button、IconButton、TimeSelect、TabStrip、ConfirmPanel、SurfaceCard 等高频原语 |
 
 ## 复现与修复顺序
 
@@ -44,7 +55,9 @@
 
 ## OpenMigo 对照
 
-以下路径相对 OpenMigo 的 src，供复查调用场景。本轮同步了独立分栏手柄，其余场景仅作对照。
+以下路径相对 OpenMigo 的 src，供复查调用场景。如需重复扫描双方导出重叠、仅一方组件、消费导入流向及静态行为信号分歧，可运行可选只读命令 `npm run audit:parity -- --foundation <foundation目录> --app-src <src目录>`（详见[质量总控](../quality.md#openmigo-双向对照命令可选只读)）；同名、静态未见差异或直接导入均不作为行为一致或稳定态证据。
+
+- **2026-12-24 实测快照**：OpenMigo `2f4636a0` 的 `foundation` 共 35 个导出，对照本仓 `src/components` 65 个候选导出（其中正式注册 55 项），同名重叠 33 项（7 项静态信号差异、4 项 Props 差异、22 项静态未见差异），仅 OpenMigo 独有 `DiffViewer` 与 `DiffViewControls`；消费端直导快照为 SceneSpeak `32397da` 12 项注册资产、Ops 本地快照 22 项（切勿视作行为相同或稳定）。
 
 - `components/AssetsPanel.tsx` 使用 TabStrip 切换视图，`components/CastPanel.tsx` 使用 ConfirmPanel 处理确认。可据此设计关闭、取消和焦点恢复场景。
 - `App.tsx` 引用的是 `components/shell/ResizeHandle.tsx`。已复用其增量回调支持键盘调整。正式侧栏 E2E 覆盖瓷青 1280px 与曜石 960px。该实现独立于库，不计为包消费。

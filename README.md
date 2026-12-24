@@ -36,7 +36,7 @@ initMrcapRuntime()
 
 [查看六维能力矩阵、已知交互问题与业务边界](docs/modules/product-module-map.md)
 
-当前主分支已有 5 项稳定组件，分别为 ActionButton、TextField、SelectField、Switch 和 ModalShell。详见[真实产品验收记录](docs/quality.md#scenespeak-设置页验收)。
+当前主分支已有 6 项稳定组件，分别为 ActionButton、TextField、SelectField、Switch、ModalShell 和 ThemePicker。详见[真实产品验收记录](docs/quality.md#scenespeak-设置页验收)。
 
 ## 本地开发与展厅
 
