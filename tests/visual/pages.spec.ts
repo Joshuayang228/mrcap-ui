@@ -117,3 +117,20 @@ test('展厅导航、样张与偏好设置', async ({ page }, { project }) => {
   await checkWidth()
   await expect(page).toHaveScreenshot('large-dark.png', { mask: [badge] })
 })
+
+test('FloatingMenuItem 仅在粗指针下保障 44px 触控高度，桌面保持紧凑', async ({ page }, { project }) => {
+  await page.goto('/')
+  await page.getByRole('navigation', { name: '一级视图' }).getByRole('button', { name: '基础组件' }).click()
+  await page.getByRole('tab', { name: '布局与工具栏' }).click()
+  const trigger = page.getByRole('button', { name: '添加工作区内容' })
+  await trigger.scrollIntoViewIfNeeded()
+  await trigger.click()
+  const item = page.locator('[data-foundation="floating-menu-item"]').first()
+  await expect(item).toBeVisible()
+  if (project.name === 'touch') {
+    await expect(item).toHaveCSS('min-height', '44px')
+    await expect.poll(() => item.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+  } else {
+    await expect.poll(() => item.evaluate(el => el.getBoundingClientRect().height)).toBeLessThan(36)
+  }
+})

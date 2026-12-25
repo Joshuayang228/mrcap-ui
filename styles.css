@@ -180,6 +180,7 @@ html[data-font-scale="lg"] {
   [data-foundation="slider"] input,
   .foundation-date-field,
   [data-foundation="select-options"] [role="option"],
+  [data-foundation="floating-menu-item"],
   [data-foundation="segmented-control"] > button {
     min-height: var(--mobile-touch);
   }

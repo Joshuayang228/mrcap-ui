@@ -39,6 +39,7 @@ var ActionButton = forwardRef(function ActionButton2({
       ref,
       type: props.type ?? "button",
       disabled: disabled || busy,
+      "aria-busy": props["aria-busy"] ?? (busy || void 0),
       className: `foundation-action-button inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded border font-normal transition ${sz.text} ${sz.height} ${padding === "none" ? "p-0" : sz.pad} ${interactiveHover} disabled:cursor-not-allowed disabled:opacity-45 ${className}`.trim(),
       style: { ...colors, ...style },
       children: busy ? /* @__PURE__ */ jsxs("span", { className: "grid", children: [
@@ -60,7 +61,7 @@ function handleKey(event) {
     event.preventDefault();
     if (!event.repeat) top.dismiss?.();
   } else if (event.key === "Tab" && top.dialog) {
-    const targets = Array.from(top.dialog.querySelectorAll(focusable)).filter((el) => el.tabIndex >= 0 && !el.closest('[hidden], [inert], [aria-hidden="true"]') && el.getClientRects().length);
+    const targets = Array.from(top.dialog.querySelectorAll(focusable)).filter((el) => el.tabIndex >= 0 && !el.matches(":disabled") && !el.closest('[hidden], [inert], [aria-hidden="true"]') && el.getClientRects().length);
     const first = targets[0] ?? top.dialog;
     const last = targets.at(-1) ?? top.dialog;
     if (!targets.includes(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
@@ -74,12 +75,27 @@ function useOverlay(open, dismiss, modal = false, contained = false) {
   const parent = useContext(OverlayParent);
   const ref = useRef(null);
   const layer = useMemo(() => ({ parent, dialog: null }), [parent]);
+  const previousRef = useRef(null);
+  const committedOpenRef = useRef(false);
+  const strictFocusRef = useRef(null);
+  if (open && !committedOpenRef.current && typeof document !== "undefined") {
+    const active = document.activeElement;
+    if (!ref.current?.contains(active)) previousRef.current = active;
+  }
   useLayoutEffect(() => {
     layer.dismiss = dismiss;
   }, [layer, dismiss]);
   useLayoutEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement;
+    if (!open) {
+      committedOpenRef.current = false;
+      previousRef.current = null;
+      strictFocusRef.current = null;
+      return;
+    }
+    committedOpenRef.current = true;
+    const previous = previousRef.current ?? document.activeElement;
+    const resumeFocus = strictFocusRef.current;
+    strictFocusRef.current = null;
     const lock = modal && !contained;
     if (lock && lockCount++ === 0) {
       previousOverflow = document.body.style.overflow;
@@ -89,15 +105,22 @@ function useOverlay(open, dismiss, modal = false, contained = false) {
     if (!stack.length) window.addEventListener("keydown", handleKey);
     stack.splice(child < 0 ? stack.length : child, 0, layer);
     layer.dialog = modal ? ref.current : null;
-    if (layer.dialog && child < 0 && !layer.dialog.contains(previous)) {
-      layer.dialog.focus({ preventScroll: true });
+    if (layer.dialog && child < 0) {
+      if (resumeFocus && layer.dialog.contains(resumeFocus)) {
+        resumeFocus.focus({ preventScroll: true });
+      } else if (!layer.dialog.contains(document.activeElement)) {
+        layer.dialog.focus({ preventScroll: true });
+      }
     }
     return () => {
+      committedOpenRef.current = false;
+      const innerFocused = layer.dialog && document.activeElement instanceof HTMLElement && layer.dialog.contains(document.activeElement) ? document.activeElement : null;
       if (lock && --lockCount === 0) document.body.style.overflow = previousOverflow;
       const wasTop = stack.at(-1) === layer;
       stack.splice(stack.indexOf(layer), 1);
       if (!stack.length) window.removeEventListener("keydown", handleKey);
       if (wasTop && modal && previous instanceof HTMLElement && previous.isConnected) {
+        strictFocusRef.current = innerFocused;
         previous.focus({ preventScroll: true });
       }
       layer.dialog = null;
@@ -442,7 +465,7 @@ function PopoverSurface({
   children
 }) {
   const panelRef = useRef(null);
-  const { raised } = useOverlay(open && Boolean(onClose), closeOnEscape ? onClose : void 0);
+  const { layer, raised } = useOverlay(open && Boolean(onClose), closeOnEscape ? onClose : void 0);
   useEffect(() => {
     if (!open || !onClose) return;
     const handleMouseDown = (event) => {
@@ -457,11 +480,11 @@ function PopoverSurface({
     return () => {
       if (closeOnOutsideClick) document.removeEventListener("mousedown", handleMouseDown);
     };
-  }, [open, onClose, containerRef, closeOnOutsideClick, closeOnEscape]);
+  }, [open, onClose, containerRef, closeOnOutsideClick]);
   if (!open) return null;
   const computedPortalPos = portal && anchorRect ? computeViewportSafePosition(anchorRect, { width, estimatedHeight, gap, preferredSide }) : null;
   const placementClass = portal ? PLACEMENT_CLASSES.fixed : PLACEMENT_CLASSES[placement];
-  const content = /* @__PURE__ */ jsx(
+  const content = /* @__PURE__ */ jsx(OverlayParent.Provider, { value: layer, children: /* @__PURE__ */ jsx(
     "div",
     {
       ref: panelRef,
@@ -487,7 +510,7 @@ function PopoverSurface({
       },
       children
     }
-  );
+  ) });
   if (portal && typeof document !== "undefined") {
     return createPortal(content, document.body);
   }
@@ -522,6 +545,7 @@ var FloatingMenuItem = forwardRef(function FloatingMenuItem2({
       ref,
       type: "button",
       role,
+      "data-foundation": "floating-menu-item",
       "aria-checked": ariaChecked,
       "aria-expanded": ariaExpanded,
       "aria-haspopup": ariaHasPopup,
@@ -3080,10 +3104,19 @@ var SelectField = forwardRef(
     onClick,
     onChange,
     disabled,
+    required,
+    autoFocus,
+    tabIndex,
+    title,
     children,
     value,
     defaultValue,
     id,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalid,
+    "aria-required": ariaRequired,
     ...props
   }, forwardedRef) {
     const innerRef = useRef(null);
@@ -3245,12 +3278,12 @@ var SelectField = forwardRef(
         if (menuRef.current && e.target instanceof Node && menuRef.current.contains(e.target)) return;
         setOpen(false);
       };
-      document.addEventListener("mousedown", handlePointerDown);
+      document.addEventListener("mousedown", handlePointerDown, true);
       document.addEventListener("keydown", handleKeyDown);
       window.addEventListener("resize", handleScrollOrResize);
       window.addEventListener("scroll", handleScrollOrResize, true);
       return () => {
-        document.removeEventListener("mousedown", handlePointerDown);
+        document.removeEventListener("mousedown", handlePointerDown, true);
         document.removeEventListener("keydown", handleKeyDown);
         window.removeEventListener("resize", handleScrollOrResize);
         window.removeEventListener("scroll", handleScrollOrResize, true);
@@ -3268,7 +3301,14 @@ var SelectField = forwardRef(
           "aria-controls": open ? listId : void 0,
           "aria-activedescendant": open && active >= 0 ? listId + "-" + active : void 0,
           "aria-haspopup": "listbox",
-          "aria-label": props["aria-label"],
+          "aria-label": ariaLabel,
+          "aria-labelledby": ariaLabelledBy,
+          "aria-describedby": ariaDescribedBy,
+          "aria-invalid": ariaInvalid,
+          "aria-required": ariaRequired ?? (required ? true : void 0),
+          title,
+          tabIndex,
+          autoFocus,
           disabled,
           onMouseDown: handleTriggerMouseDown,
           onClick: handleTriggerClick,
@@ -3296,6 +3336,7 @@ var SelectField = forwardRef(
           value,
           defaultValue,
           disabled,
+          required,
           onChange: (e) => {
             onChange?.(e);
             if (value === void 0) syncSelectedLabel();
@@ -3315,8 +3356,12 @@ var SelectField = forwardRef(
             role: "listbox",
             id: listId,
             "data-foundation": "select-options",
-            "aria-label": props["aria-label"] || "\u4E0B\u62C9\u9009\u9879",
+            "aria-label": ariaLabel || (ariaLabelledBy ? void 0 : "\u4E0B\u62C9\u9009\u9879"),
+            "aria-labelledby": ariaLabel ? void 0 : ariaLabelledBy,
             "data-testid": "select-field-popover",
+            onMouseDown: (e) => {
+              e.stopPropagation();
+            },
             className: "scrollbar-hover fixed z-[var(--z-overlay-select)] overflow-y-auto rounded-[var(--radius-md)] border p-1 shadow-lg backdrop-blur-md",
             style: {
               top: menuRect.openUpward ? void 0 : menuRect.top,

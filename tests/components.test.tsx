@@ -1,3 +1,4 @@
+import { StrictMode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import {
@@ -12,18 +13,23 @@ import {
   CheckboxField,
   Combobox,
   CommandPalette,
+  ConfirmDialog,
   DataTable,
   Divider,
   Drawer,
   DropdownMenu,
   ErrorBoundary,
   FloatingActionButton,
+  FloatingMenuItem,
   FormField,
+  IconButton,
   ListCell,
   ListGroup,
   MobileTopBar,
   ModalShell,
   PageHeader,
+  PopoverSurface,
+  computeViewportSafePosition,
   Progress,
   RadioGroup,
   ResizeHandle,
@@ -668,4 +674,357 @@ it('Combobox 跳过禁用项，刷新列表后可确认，关闭时还原焦点'
   screen.getByRole('textbox').focus()
   fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' })
   expect(document.activeElement).toBe(trigger)
+})
+
+describe('OpenMigo 对照七组件行为回归与边界保护', () => {
+  it('ActionButton 保护默认 md 尺寸与非提交契约，busy 暴露 aria-busy', () => {
+    const submit = vi.fn((e: React.FormEvent) => e.preventDefault())
+    const { rerender } = render(
+      <form onSubmit={submit}>
+        <ActionButton>操作</ActionButton>
+        <ActionButton type="submit" size="sm" padding="none">保存</ActionButton>
+      </form>,
+    )
+    const defaultBtn = screen.getByRole('button', { name: '操作' })
+    expect(defaultBtn.getAttribute('data-action-size')).toBe('md')
+    expect(defaultBtn.getAttribute('data-action-padding')).toBe('default')
+    expect(defaultBtn.getAttribute('aria-busy')).toBeNull()
+    fireEvent.click(defaultBtn)
+    expect(submit).not.toHaveBeenCalled()
+
+    const submitBtn = screen.getByRole('button', { name: '保存' })
+    expect(submitBtn.getAttribute('data-action-size')).toBe('sm')
+    expect(submitBtn.getAttribute('data-action-padding')).toBe('none')
+    fireEvent.click(submitBtn)
+    expect(submit).toHaveBeenCalledTimes(1)
+
+    rerender(<ActionButton busy busyLabel="提交中…">操作</ActionButton>)
+    const busyBtn = screen.getByRole('button', { name: '提交中…' })
+    expect(busyBtn.hasAttribute('disabled')).toBe(true)
+    expect(busyBtn.getAttribute('aria-busy')).toBe('true')
+  })
+
+  it('IconButton 统一无障碍名称、固定尺寸、44px 触控变量与禁用态', () => {
+    const click = vi.fn()
+    const submit = vi.fn((e: React.FormEvent) => e.preventDefault())
+    const ref = { current: null as HTMLButtonElement | null }
+    const { rerender } = render(
+      <form onSubmit={submit}>
+        <IconButton ref={ref} label="刷新列表" onClick={click}><span>R</span></IconButton>
+        <IconButton label="返回" title="" size={44} onClick={click}><span>B</span></IconButton>
+      </form>,
+    )
+    const refresh = screen.getByRole('button', { name: '刷新列表' })
+    expect(ref.current).toBe(refresh)
+    expect(refresh.getAttribute('title')).toBe('刷新列表')
+    expect(refresh.style.width).toBe('28px')
+    expect(refresh.style.height).toBe('28px')
+    fireEvent.click(refresh)
+    expect(click).toHaveBeenCalledTimes(1)
+    expect(submit).not.toHaveBeenCalled()
+
+    const back = screen.getByRole('button', { name: '返回' })
+    expect(back.getAttribute('title')).toBe('')
+    expect(back.style.width).toBe('var(--mobile-touch)')
+    expect(back.style.height).toBe('var(--mobile-touch)')
+
+    rerender(<IconButton label="刷新列表" disabled onClick={click}><span>R</span></IconButton>)
+    fireEvent.click(screen.getByRole('button', { name: '刷新列表' }))
+    expect(click).toHaveBeenCalledTimes(1)
+  })
+
+  it('ModalShell 在 StrictMode 下含 autoFocus 子节点仍保持内部聚焦、关闭归焦，且 Tab 陷阱跳过禁用项', () => {
+    const close = vi.fn()
+    const view = (open: boolean) => (
+      <StrictMode>
+        <button type="button">打开设置</button>
+        <button type="button">次级入口</button>
+        <ModalShell open={open} onClose={close} ariaLabel="设置">
+          <input aria-label="密钥" autoFocus />
+          <button type="button" disabled tabIndex={0}>已禁用</button>
+          <button type="button">确定</button>
+        </ModalShell>
+      </StrictMode>
+    )
+    const { rerender } = render(view(false))
+    const trigger = screen.getByRole('button', { name: '打开设置' })
+    const secondTrigger = screen.getByRole('button', { name: '次级入口' })
+    trigger.focus()
+    expect(document.activeElement).toBe(trigger)
+
+    rerender(view(true))
+    const input = screen.getByRole('textbox', { name: '密钥' })
+    const disabledBtn = screen.getByRole('button', { name: '已禁用' })
+    const confirmBtn = screen.getByRole('button', { name: '确定' })
+    expect(document.activeElement).toBe(input)
+
+    // JSDOM 无布局引擎，为可见元素提供非空矩形以验证 Tab 陷阱跳过带 tabIndex 的禁用按钮
+    for (const el of [input, disabledBtn, confirmBtn]) {
+      vi.spyOn(el, 'getClientRects').mockReturnValue([new DOMRect(0, 0, 80, 32)] as unknown as DOMRectList)
+    }
+    confirmBtn.focus()
+    fireEvent.keyDown(confirmBtn, { key: 'Tab' })
+    expect(document.activeElement).toBe(input)
+    fireEvent.keyDown(input, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(confirmBtn)
+
+    rerender(view(false))
+    expect(document.activeElement).toBe(trigger)
+
+    // 换用第二个触发器重开再关闭，应归还到最新触发器而非旧引用
+    secondTrigger.focus()
+    rerender(view(true))
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: '密钥' }))
+    rerender(view(false))
+    expect(document.activeElement).toBe(secondTrigger)
+  })
+
+  it('ModalShell 遮罩与 Escape 开关可控，点击内容区不误关', () => {
+    const close = vi.fn()
+    const view = (allow: boolean) => (
+      <ModalShell open onClose={close} ariaLabel="受保护" closeOnBackdrop={allow} closeOnEscape={allow} testId="modal-bg">
+        <button type="button">内部按钮</button>
+      </ModalShell>
+    )
+    const { rerender } = render(view(false))
+    fireEvent.mouseDown(screen.getByTestId('modal-bg'))
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(close).not.toHaveBeenCalled()
+
+    rerender(view(true))
+    fireEvent.mouseDown(screen.getByRole('button', { name: '内部按钮' }))
+    expect(close).not.toHaveBeenCalled()
+    fireEvent.mouseDown(screen.getByTestId('modal-bg'))
+    expect(close).toHaveBeenCalledTimes(1)
+  })
+
+  it('ConfirmDialog 遵守禁用确认、保护策略与回调分流', () => {
+    const onClose = vi.fn()
+    const onConfirm = vi.fn()
+    const { rerender } = render(
+      <ConfirmDialog
+        open
+        tone="danger"
+        title="删除记录"
+        description="删除后不可撤销"
+        footerLeft="共 3 项"
+        confirmLabel="彻底删除"
+        cancelLabel="暂不删除"
+        confirmDisabled
+        closeOnBackdrop={false}
+        closeOnEscape={false}
+        testId="confirm-bg"
+        onClose={onClose}
+        onConfirm={onConfirm}
+      />,
+    )
+    expect(screen.getByRole('dialog', { name: '删除记录' })).toBeTruthy()
+    expect(screen.getByText('删除后不可撤销')).toBeTruthy()
+    expect(screen.getByText('共 3 项')).toBeTruthy()
+
+    const confirmBtn = screen.getByRole('button', { name: '彻底删除' })
+    expect(confirmBtn.hasAttribute('disabled')).toBe(true)
+    fireEvent.click(confirmBtn)
+    fireEvent.mouseDown(screen.getByTestId('confirm-bg'))
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onConfirm).not.toHaveBeenCalled()
+    expect(onClose).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: '暂不删除' }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <ConfirmDialog
+        open
+        tone="danger"
+        title="删除记录"
+        confirmLabel="彻底删除"
+        onClose={onClose}
+        onConfirm={onConfirm}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: '彻底删除' }))
+    expect(onConfirm).toHaveBeenCalledTimes(1)
+  })
+
+  it('PopoverSurface 嵌套子菜单提权且逐层 Escape，外部点击区分容器内外', () => {
+    const flipped = computeViewportSafePosition(
+      { top: 100, right: 380, bottom: 130, left: 320 },
+      { width: 200, estimatedHeight: 160, preferredSide: 'right', viewport: { width: 400, height: 600 } },
+    )
+    expect(flipped.side).toBe('left')
+    expect(flipped.left).toBeLessThanOrEqual(400 - 200 - 12)
+
+    const closeOuter = vi.fn()
+    const closeInner = vi.fn()
+    const onItem = vi.fn()
+    const containerRef = { current: null as HTMLDivElement | null }
+
+    const view = (innerOpen: boolean) => (
+      <div>
+        <button type="button">页面外部</button>
+        <div ref={(el) => { containerRef.current = el }}>
+          <button type="button">触发容器</button>
+          <PopoverSurface open onClose={closeOuter} containerRef={containerRef} role="menu" ariaLabel="主菜单">
+            <FloatingMenuItem
+              role="menuitemradio"
+              ariaChecked
+              active
+              description="当前激活"
+              trailing={<span>⌘1</span>}
+              onClick={onItem}
+            >
+              主菜单项
+            </FloatingMenuItem>
+            <FloatingMenuItem disabled danger onClick={onItem}>禁用危险项</FloatingMenuItem>
+            <PopoverSurface open={innerOpen} onClose={closeInner} portal role="menu" ariaLabel="子菜单">
+              <FloatingMenuItem onClick={onItem}>子菜单动作</FloatingMenuItem>
+            </PopoverSurface>
+          </PopoverSurface>
+        </div>
+      </div>
+    )
+
+    const { rerender } = render(view(true))
+    const submenu = screen.getByRole('menu', { name: '子菜单' })
+    expect(submenu.className).toContain('--z-overlay-select')
+    const subAction = screen.getByRole('menuitem', { name: '子菜单动作' })
+    expect(subAction.getAttribute('data-foundation')).toBe('floating-menu-item')
+
+    // 点击子菜单内部不关闭父弹层
+    fireEvent.mouseDown(subAction)
+    fireEvent.click(subAction)
+    expect(onItem).toHaveBeenCalledTimes(1)
+    expect(closeOuter).not.toHaveBeenCalled()
+
+    // 禁用菜单项不触发点击
+    fireEvent.click(screen.getByRole('menuitem', { name: '禁用危险项' }))
+    expect(onItem).toHaveBeenCalledTimes(1)
+
+    // 首次 Escape 仅关子菜单，二次 Escape 关闭父弹层
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(closeInner).toHaveBeenCalledTimes(1)
+    expect(closeOuter).not.toHaveBeenCalled()
+
+    rerender(view(false))
+    fireEvent.mouseDown(screen.getByRole('button', { name: '触发容器' }))
+    expect(closeOuter).not.toHaveBeenCalled()
+    fireEvent.mouseDown(screen.getByRole('button', { name: '页面外部' }))
+    expect(closeOuter).toHaveBeenCalledTimes(1)
+  })
+
+  it('SelectField 转发 FormField 无障碍属性，保留原生 select 真实事件契约，收起态首次 ↓ 展开定位当前项', () => {
+    const selectRef = { current: null as HTMLSelectElement | null }
+    const events: Array<{ type: string; tag: string; value: string; count: number }> = []
+    const record = (type: string) => (e: React.SyntheticEvent<HTMLSelectElement>) => {
+      events.push({
+        type,
+        tag: e.currentTarget.tagName,
+        value: e.currentTarget.value,
+        count: e.currentTarget.options.length,
+      })
+    }
+    render(
+      <>
+        <FormField label="模型" required error="必须选择模型">
+          {({ controlId, describedBy }) => (
+            <SelectField
+              ref={selectRef}
+              id={controlId}
+              aria-describedby={describedBy}
+              aria-invalid
+              required
+              title="选择模型"
+              autoFocus
+              onFocus={record('focus')}
+              onBlur={record('blur')}
+              onKeyDown={record('keydown')}
+              defaultValue="a"
+            >
+              <option value="a">模型甲</option>
+              <option value="b" disabled>模型乙</option>
+              <option value="c">模型丙</option>
+            </SelectField>
+          )}
+        </FormField>
+        <span id="ext-label">外部标题</span>
+        <SelectField aria-labelledby="ext-label" tabIndex={-1} defaultValue="x">
+          <option value="x">选项X</option>
+        </SelectField>
+      </>,
+    )
+    const trigger = screen.getByRole('combobox', { name: /模型/ })
+    const alert = screen.getByRole('alert')
+    expect(document.activeElement).toBe(trigger)
+    expect(trigger.getAttribute('aria-describedby')).toContain(alert.id)
+    expect(trigger.getAttribute('aria-invalid')).toBe('true')
+    expect(trigger.getAttribute('aria-required')).toBe('true')
+    expect(trigger.getAttribute('title')).toBe('选择模型')
+
+    // 收起态按 ↓ 仅展开并定位当前值（不伪造 HTMLSelectElement 按钮事件）；再按 ↓ 跳过禁用项，Enter 确认
+    fireEvent.focus(trigger)
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+    expect(screen.getByRole('listbox')).toBeTruthy()
+    expect(trigger.getAttribute('aria-activedescendant')).toBe(screen.getByRole('option', { name: '模型甲' }).id)
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+    fireEvent.keyDown(trigger, { key: 'Enter' })
+    expect(trigger.textContent).toBe('模型丙')
+    fireEvent.blur(trigger)
+    expect(events).toEqual([])
+
+    // 原生 <select> 事件保留真实 HTMLSelectElement currentTarget（value / options 准确）
+    expect(selectRef.current).toBeInstanceOf(HTMLSelectElement)
+    fireEvent.focus(selectRef.current!)
+    fireEvent.keyDown(selectRef.current!, { key: 'ArrowDown' })
+    fireEvent.blur(selectRef.current!)
+    expect(events).toEqual([
+      { type: 'focus', tag: 'SELECT', value: 'c', count: 3 },
+      { type: 'keydown', tag: 'SELECT', value: 'c', count: 3 },
+      { type: 'blur', tag: 'SELECT', value: 'c', count: 3 },
+    ])
+
+    const labelledTrigger = screen.getByRole('combobox', { name: '外部标题' })
+    expect(labelledTrigger.tabIndex).toBe(-1)
+    fireEvent.click(labelledTrigger)
+    expect(screen.getByRole('listbox', { name: '外部标题' })).toBeTruthy()
+  })
+
+  it('PopoverSurface 内的 SelectField 点选选项不误关父弹层，点父弹层空白可收起下拉，Escape 逐层退出', () => {
+    const closePopover = vi.fn()
+    const onChange = vi.fn()
+    render(
+      <PopoverSurface open onClose={closePopover} role="dialog" ariaLabel="筛选面板">
+        <button type="button">面板内其他区域</button>
+        <SelectField aria-label="排序" defaultValue="new" onChange={onChange}>
+          <option value="new">最新</option>
+          <option value="hot">最热</option>
+        </SelectField>
+      </PopoverSurface>,
+    )
+    const trigger = screen.getByRole('combobox', { name: '排序' })
+    fireEvent.click(trigger)
+    const hotOption = screen.getByRole('option', { name: '最热' })
+    fireEvent.mouseDown(hotOption)
+    fireEvent.click(hotOption)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(trigger.textContent).toBe('最热')
+    expect(closePopover).not.toHaveBeenCalled()
+
+    // 展开后点击父弹层内其他区域：应仅收起 SelectField，父 PopoverSurface 保持打开
+    fireEvent.click(trigger)
+    expect(screen.getByRole('listbox')).toBeTruthy()
+    fireEvent.mouseDown(screen.getByRole('button', { name: '面板内其他区域' }))
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(closePopover).not.toHaveBeenCalled()
+
+    // 再次展开后按 Escape 仅关闭 SelectField，父 PopoverSurface 保留
+    fireEvent.click(trigger)
+    expect(screen.getByRole('listbox')).toBeTruthy()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(closePopover).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(closePopover).toHaveBeenCalledTimes(1)
+  })
 })

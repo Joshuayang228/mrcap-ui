@@ -1,4 +1,4 @@
-import { useOverlay } from '../shared/overlay'
+import { OverlayParent, useOverlay } from '../shared/overlay'
 import { forwardRef, useEffect, useRef, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -133,7 +133,7 @@ export function PopoverSurface({
 }: PopoverSurfaceProps) {
   const panelRef = useRef<HTMLDivElement>(null)
 
-  const { raised } = useOverlay(open && Boolean(onClose), closeOnEscape ? onClose : undefined)
+  const { layer, raised } = useOverlay(open && Boolean(onClose), closeOnEscape ? onClose : undefined)
 
   useEffect(() => {
     if (!open || !onClose) return
@@ -149,7 +149,7 @@ export function PopoverSurface({
     return () => {
       if (closeOnOutsideClick) document.removeEventListener('mousedown', handleMouseDown)
     }
-  }, [open, onClose, containerRef, closeOnOutsideClick, closeOnEscape])
+  }, [open, onClose, containerRef, closeOnOutsideClick])
 
   if (!open) return null
 
@@ -159,32 +159,37 @@ export function PopoverSurface({
 
   const placementClass = portal ? PLACEMENT_CLASSES.fixed : PLACEMENT_CLASSES[placement]
 
+  // 背景：弹层内可能嵌套子菜单（PopoverSurface）或 SelectField。
+  // 设计意图：透传 OverlayParent 层级上下文，保证子浮层在弹层栈中位于父弹层之上并自动提权到 --z-overlay-select。
+  // 关键约束：无论是否经 Portal 渲染均保留 React 上下文链路，避免一次 Escape 误关父弹层。
   const content = (
-    <div
-      ref={panelRef}
-      role={role}
-      aria-label={ariaLabel}
-      aria-busy={ariaBusy}
-      data-testid={testId}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onKeyDown={onKeyDown}
-      onMouseDown={(event: ReactMouseEvent<HTMLDivElement>) => {
-        if (stopPropagation) event.stopPropagation()
-      }}
-      onClick={(event: ReactMouseEvent<HTMLDivElement>) => {
-        if (stopPropagation) event.stopPropagation()
-      }}
-      className={`${placementClass} motion-popover ${raised ? 'z-[var(--z-overlay-select)]' : 'z-[var(--z-popover)]'} rounded-lg border p-1 shadow-lg ${className}`}
-      style={{
-        borderColor: 'var(--border-color)',
-        background: 'var(--dropdown-bg)',
-        ...(computedPortalPos ? { top: computedPortalPos.top, left: computedPortalPos.left, width } : {}),
-        ...style,
-      }}
-    >
-      {children}
-    </div>
+    <OverlayParent.Provider value={layer}>
+      <div
+        ref={panelRef}
+        role={role}
+        aria-label={ariaLabel}
+        aria-busy={ariaBusy}
+        data-testid={testId}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+        onKeyDown={onKeyDown}
+        onMouseDown={(event: ReactMouseEvent<HTMLDivElement>) => {
+          if (stopPropagation) event.stopPropagation()
+        }}
+        onClick={(event: ReactMouseEvent<HTMLDivElement>) => {
+          if (stopPropagation) event.stopPropagation()
+        }}
+        className={`${placementClass} motion-popover ${raised ? 'z-[var(--z-overlay-select)]' : 'z-[var(--z-popover)]'} rounded-lg border p-1 shadow-lg ${className}`}
+        style={{
+          borderColor: 'var(--border-color)',
+          background: 'var(--dropdown-bg)',
+          ...(computedPortalPos ? { top: computedPortalPos.top, left: computedPortalPos.left, width } : {}),
+          ...style,
+        }}
+      >
+        {children}
+      </div>
+    </OverlayParent.Provider>
   )
 
   if (portal && typeof document !== 'undefined') {
@@ -259,6 +264,7 @@ export const FloatingMenuItem = forwardRef<HTMLButtonElement, FloatingMenuItemPr
       ref={ref}
       type="button"
       role={role}
+      data-foundation="floating-menu-item"
       aria-checked={ariaChecked}
       aria-expanded={ariaExpanded}
       aria-haspopup={ariaHasPopup}

@@ -84,6 +84,26 @@ npm run audit:parity -- --foundation <foundation目录> --app-src <src目录> --
 
 OpenMigo 按钮默认取 sm，UI 取 md。复用工具栏时显式指定 sm，复用中号设置按钮时使用 md 和 `foundation-compact-form`。下拉框的默认尺寸仍有差异。这里只测量所列样例，不推断各产品页面的最终布局或键盘行为。
 
+### 七组件行为对照与实证修复（2026-12-25）
+
+对照 OpenMigo `src/components/foundation/{ActionButton,IconButton,ModalShell,PopoverSurface,SelectField}.tsx` 与本仓对应 7 个导出组件，逐项区分有意保留差异与实证缺陷（不改变已发布默认尺寸、紧凑模式、44px 触控与成熟度等级）：
+
+| 组件 | 有意保留差异（不回退） | 实证缺陷与修复 / 回归测试 |
+| --- | --- | --- |
+| `ActionButton` | 默认 `size="md"`、`lg`/`xl` 档位、`busy`/`busyLabel`、语义字阶与紧凑/44px 触控契约 | `busy` 态补 `aria-busy`，补默认非提交、显式提交与尺寸属性回归测试 |
+| `IconButton` | `size={44}` 绑定 `--mobile-touch`、`active` 触屏按压反馈 | 无实现回退；补无障碍名称、`title` 覆盖、固定尺寸、44px 触控与禁用态测试 |
+| `ModalShell` | 弹层栈逐层 Escape、Tab 焦点陷阱、多弹窗滚动锁、安全区内边距与嵌套层级提权 | 修复 `useOverlay` 在子节点含 `autoFocus` 时误捕内部节点导致关闭失焦（用 `committedOpenRef` 防并发废弃渲染污染、`strictFocusRef` 保 React `StrictMode` 下内部聚焦不丢失），及 Tab 陷阱跳过带 `tabIndex` 的 `:disabled` 元素 |
+| `ConfirmDialog` | 语义字阶与默认 `md` 按钮（保护已发布尺寸与触控区） | 继承 `ModalShell` 焦点归还修复；补禁用确认、危险语义与遮罩/Escape 保护测试 |
+| `PopoverSurface` | 接入 `useOverlay` 防止嵌套弹窗内 Escape 穿透并自动提权至 `--z-overlay-select` | 修复未透传 `OverlayParent` 导致嵌套子菜单或内部 `SelectField` 丢失层级提权与栈序，并清理冗余 `useEffect` 依赖 |
+| `FloatingMenuItem` | `--type-caption` / `--type-meta` 语义字阶与桌面紧凑行高 | 仅对 `FloatingMenuItem` 补充 `data-foundation="floating-menu-item"` 与 `@media (pointer: coarse)` 44px 触控下限（不改变细指针桌面高度）；补单测与 Playwright 触屏/桌面高度断言 |
+| `SelectField` | 可见 `combobox` + `sr-only <select>` + Portal `listbox`、`<optgroup disabled>`、表单 `reset`、异步刷新；**收起态首次 `↓` 仅展开并定位当前值**（遵循 WAI-ARIA Select-Only Combobox，避免闭态盲改表单值并兼容既有设置页交互；展开后再按 `↓` 跳过禁用项、`Enter` 确认）；`onFocus`/`onBlur`/`onKeyDown` 保留在原生 `<select>` 不把按钮事件强转为 `HTMLSelectElement` 避免 `currentTarget.value`/`options` 失真；`data-testid` 仍保留在 `<select>` 以兼容既有 `selectOption` 宿主测试 | 修复 `aria-describedby`/`aria-labelledby`/`aria-invalid`/`aria-required`/`title`/`tabIndex`/`autoFocus` 未转发到可见触发器，阻断 Portal 浮层 `mousedown` 冒泡防误关父 `PopoverSurface`，并改为捕获阶段监听外部点击使父弹层内空白点击可正常收起下拉 |
+
+最终复跑 `npm run verify` 通过，含类型检查、55 项单测、生产打包、展厅构建与独立消费端离线安装。展厅浏览器测试 12 项全部通过，未修改截图基准。未新增产品实接记录，成熟度维持不变。
+
+使用 Chromium 隔离渲染同一组按钮、选择器、菜单与嵌套确认框，分别对照 OpenMigo 2f4636a0、UI 625a495 和本轮实现。1080px 桌面与 340px 触屏各采集初始、展开菜单、展开下拉、二级确认四个状态。UI 前后 8 组中 7 组 PNG 完全一致，触屏菜单项从 29.25px 增至 44px，桌面保持 29.25px。两层弹窗内加入自动聚焦输入框后，连续两次 Escape 在旧版丢失入口焦点，新版回到入口按钮。
+
+下拉样例中，英语与日语之间有禁用项。OpenMigo 收起时按 ↓ 再按 Enter 选中日语。UI 收起时首次 ↓ 先展开并定位当前项，Enter 保持英语。先按 Enter 展开，再按 ↓ 和 Enter 可跳过禁用项选中日语。此处保留现有组合框交互。
+
 ## 页面视觉回归
 
 修改组件、字号、间距、主题或布局后，在 Windows 上运行以下独立检查。使用锁定版本的 Playwright Chromium 和系统中文字体，其他系统的字体栅格化可能不同。

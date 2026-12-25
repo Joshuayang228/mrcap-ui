@@ -17,6 +17,11 @@
 
 ## 流水记录
 
+### 2026-12-25 OpenMigo 七组件行为对照与实证修复
+
+- **【完成】** 对照 OpenMigo 与 `mrcap-ui` 七组件（`ActionButton`、`IconButton`、`ConfirmDialog`、`ModalShell`、`FloatingMenuItem`、`PopoverSurface`、`SelectField`），区分有意保留的尺寸/触控/弹层栈/宿主差异与实证缺陷，完成 5 处定向修复：`ActionButton` `busy` 补 `aria-busy`；`overlay.ts` 以 `committedOpenRef` + `strictFocusRef` 修复 `ModalShell` 含 `autoFocus` 子节点在并发渲染及 `StrictMode` 下的聚焦与归焦时序，并令 Tab 陷阱跳过 `:disabled`；`PopoverSurface` 透传 `OverlayParent` 修复嵌套子菜单/下拉栈序与提权；`FloatingMenuItem` 仅在 `@media (pointer: coarse)` 补 44px 触控下限（桌面紧凑高度不变）；`SelectField` 转发 `FormField` 无障碍属性至可见触发器、保留原生 `<select>` 的 `onFocus`/`onBlur`/`onKeyDown` 真实事件契约与收起态首次 `↓` 定位当前值行为，并阻断 Portal 浮层 `mousedown` 冒泡兼捕获阶段监听外部点击。
+- **【完成】** 在 `tests/components.test.tsx` 与 `tests/visual/pages.spec.ts` 新增七组件可持续交互及触屏/桌面高度回归用例（单测 55/55、Playwright 12/12），同步更新 `docs/quality.md`；保持已发布尺寸契约、默认档位、44px 触控、截图基准与注册表成熟度（无新真实产品证据不晋级）不变。
+
 ### 2026-12-24 组件成熟度实证与 OpenMigo 只读对照
 
 - **【完成】** 复核 55 项注册资产并晋级 `ThemePicker` 为 `stable`（稳定 5 → 6，预览 50 → 49），依据 SceneSpeak `32397da`（依赖 `mrcap-ui v0.9.0`）设置页 `tests/visual/pages.spec.ts` 独立复跑结果（4 通过、2 按配置跳过；本仓展厅视觉回归 9/9 通过），覆盖 Enter 选曜石、点击瓷青、唯一按下态、标题不折与触屏高度，同步更新 README、单测与展厅浏览器回归。

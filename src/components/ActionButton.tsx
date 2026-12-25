@@ -81,6 +81,7 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(fun
       ref={ref}
       type={props.type ?? 'button'}
       disabled={disabled || busy}
+      aria-busy={props['aria-busy'] ?? (busy || undefined)}
       className={`foundation-action-button inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded border font-normal transition ${sz.text} ${sz.height} ${padding === 'none' ? 'p-0' : sz.pad} ${interactiveHover} disabled:cursor-not-allowed disabled:opacity-45 ${className}`.trim()}
       style={{ ...colors, ...style }}
     >

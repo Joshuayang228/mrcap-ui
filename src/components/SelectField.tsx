@@ -53,10 +53,19 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
       onClick,
       onChange,
       disabled,
+      required,
+      autoFocus,
+      tabIndex,
+      title,
       children,
       value,
       defaultValue,
       id,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
+      'aria-invalid': ariaInvalid,
+      'aria-required': ariaRequired,
       ...props
     },
     forwardedRef,
@@ -239,12 +248,13 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
         if (menuRef.current && e.target instanceof Node && menuRef.current.contains(e.target)) return
         setOpen(false)
       }
-      document.addEventListener('mousedown', handlePointerDown)
+      // 捕获阶段监听外部点击，避免 PopoverSurface 等父容器在冒泡阶段 stopPropagation 时拦截关闭。
+      document.addEventListener('mousedown', handlePointerDown, true)
       document.addEventListener('keydown', handleKeyDown)
       window.addEventListener('resize', handleScrollOrResize)
       window.addEventListener('scroll', handleScrollOrResize, true)
       return () => {
-        document.removeEventListener('mousedown', handlePointerDown)
+        document.removeEventListener('mousedown', handlePointerDown, true)
         document.removeEventListener('keydown', handleKeyDown)
         window.removeEventListener('resize', handleScrollOrResize)
         window.removeEventListener('scroll', handleScrollOrResize, true)
@@ -262,7 +272,14 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
           aria-controls={open ? listId : undefined}
           aria-activedescendant={open && active >= 0 ? listId + '-' + active : undefined}
           aria-haspopup="listbox"
-          aria-label={props['aria-label']}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          aria-describedby={ariaDescribedBy}
+          aria-invalid={ariaInvalid}
+          aria-required={ariaRequired ?? (required ? true : undefined)}
+          title={title}
+          tabIndex={tabIndex}
+          autoFocus={autoFocus}
           disabled={disabled}
           onMouseDown={handleTriggerMouseDown}
           onClick={handleTriggerClick}
@@ -283,6 +300,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
           value={value}
           defaultValue={defaultValue}
           disabled={disabled}
+          required={required}
           onChange={(e) => {
             onChange?.(e)
             // 宿主可以拒绝受控变更。待 React 恢复最终值再读取，避免短暂显示被拒绝的文案。
@@ -300,8 +318,15 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HT
               <div
                 ref={menuRef}
                 role="listbox" id={listId} data-foundation="select-options"
-                aria-label={props['aria-label'] || '下拉选项'}
+                aria-label={ariaLabel || (ariaLabelledBy ? undefined : '下拉选项')}
+                aria-labelledby={ariaLabel ? undefined : ariaLabelledBy}
                 data-testid="select-field-popover"
+                onMouseDown={(e) => {
+                  // 背景：SelectField 嵌在 PopoverSurface 内时，选项浮层经 Portal 挂到 body，不在父弹层 DOM 树中。
+                  // 设计意图：阻断 mousedown 冒泡至 document，避免父弹层的外部点击关闭逻辑抢先卸载 SelectField。
+                  // 关键约束：仅阻断浮层内 mousedown，不拦截点击触发器或页面其他区域的外部点击。
+                  e.stopPropagation()
+                }}
                 className="scrollbar-hover fixed z-[var(--z-overlay-select)] overflow-y-auto rounded-[var(--radius-md)] border p-1 shadow-lg backdrop-blur-md"
                 style={{
                   top: menuRect.openUpward ? undefined : menuRect.top,
